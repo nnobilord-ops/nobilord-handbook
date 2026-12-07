@@ -12,16 +12,18 @@ import { fileURLToPath } from 'node:url';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DOCS = join(HERE, '..');
 const today = new Date().toISOString().slice(0, 10);
+/** The docs the pages cite live in the main repo, not on the handbook's Pages site, so doc links point there on GitHub. */
+const DOCS_URL = 'https://github.com/nnobilord-ops/nobilord/blob/main/docs';
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-/** Markdown inline → HTML: code, bold, links (doc links point back to ../). */
+/** Markdown inline → HTML: code, bold, links (doc links point to the docs on GitHub). */
 function inline(md) {
   const codes = [];
   let s = md.replace(/`([^`]+)`/g, (_, c) => `\u0000${codes.push(c) - 1}\u0000`);
   s = esc(s)
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, text, href) => {
-      const url = /^https?:/.test(href) ? href : href.startsWith('#') ? href : `../${href.replace(/^\.\//, '').replace(/^docs\//, '')}`;
+      const url = /^https?:/.test(href) ? href : href.startsWith('#') ? href : `${DOCS_URL}/${href.replace(/^\.\//, '').replace(/^docs\//, '')}`;
       return `<a href="${url}">${text}</a>`;
     });
   return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${esc(codes[Number(i)])}</code>`);
@@ -95,7 +97,7 @@ for (const line of log.slice(start, stop)) {
 }
 const total = groups.reduce((s, g) => s + g.rows.length, 0);
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const decisionsBody = `    <p>Each decision as the decision log records it: what was decided, who decided it and when, and the ticket it belongs to. The log is the source: <a href="../decision-log-2026-11-16-17.md">decision-log-2026-11-16-17.md</a>, which also has what was built each day (Part 2).</p>
+const decisionsBody = `    <p>Each decision as the decision log records it: what was decided, who decided it and when, and the ticket it belongs to. The log is the source: <a href="${DOCS_URL}/decision-log-2026-11-16-17.md">decision-log-2026-11-16-17.md</a>, which also has what was built each day (Part 2).</p>
     <ul class="toc">${groups.map((g) => `<li><a href="#${slug(g.name)}">${esc(g.name)} (${g.rows.length})</a></li>`).join('')}</ul>
     <input class="search" type="search" placeholder="Search the ${total} decisions (a word, a ticket like NOB-1303, a number)" aria-label="Search decisions"> <span class="count source"></span>
 ${groups
@@ -153,7 +155,7 @@ for (let i = 0; i < spec.length; i++) {
 const LABEL = { done: ['Done', 'on'], built: ['Built', 'on'], partly: ['Partly done', 'off'], waiting: ['Waiting or on hold', 'off'], open: ['Open', 'no'], 'not-needed': ['Not needed', ''] };
 const all = epics.flatMap((e) => e.tickets);
 const counts = Object.fromEntries(Object.keys(LABEL).map((k) => [k, all.filter((t) => t.kind === k).length]));
-const ticketsBody = `    <p>Every ticket of the spec (v3), by epic, with its status as the ticket's own status line gives it. Source: <a href="../master-spec-v3-tickets.md">master-spec-v3-tickets.md</a>.</p>
+const ticketsBody = `    <p>Every ticket of the spec (v3), by epic, with its status as the ticket's own status line gives it. Source: <a href="${DOCS_URL}/master-spec-v3-tickets.md">master-spec-v3-tickets.md</a>.</p>
     <div class="cards">${Object.entries(LABEL)
       .map(([k, [label]]) => `<div class="card"><h3>${counts[k]}</h3><p>${label}</p></div>`)
       .join('')}</div>
