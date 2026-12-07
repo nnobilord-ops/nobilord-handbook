@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PAGE TITLE · NOBILORD handbook</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout">
+  <nav class="side"></nav>
+  <main>
+    <h1>PAGE TITLE</h1>
+    <p class="lede">One or two sentences: what this area is for and who uses it.</p>
+    <ul class="toc">
+      <li><a href="#section-id">Section</a></li>
+    </ul>
+
+    <h2 id="section-id">Section</h2>
+    <p>Plain words.</p>
+
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart LR
+  A["Fan sends a request"] --> B["Card authorised"]
+      </pre>
+      <div class="caption">What the diagram shows, in one line.</div>
+    </div>
+
+    <div class="table-wrap"><table>
+      <tr><th>Column</th><th>Column</th></tr>
+      <tr><td>…</td><td>…</td></tr>
+    </table></div>
+
+    <p class="note">A rule worth calling out.</p>
+    <p>Status tags: <span class="tag on">On</span> <span class="tag off">Built, off</span> <span class="tag no">Not built</span> <span class="tag">Proposed</span></p>
+
+    <h2 id="staff">What staff manage</h2>
+    <p>Links into <a href="admin.html#feature-rules">the admin dashboard</a>.</p>
+
+    <h2 id="sources">Sources</h2>
+    <p class="source">From <a href="../feature-rules.md">feature-rules.md</a>, decisions 12 and 40.</p>
+    <footer>NOBILORD handbook · written from the docs and code as of 6 December 2026.</footer>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="nav.js"></script>
+</body>
+</html>

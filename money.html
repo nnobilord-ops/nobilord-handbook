@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Payments, refunds and payouts · NOBILORD handbook</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout">
+  <nav class="side"></nav>
+  <main>
+    <h1>Payments, refunds and payouts</h1>
+    <p class="lede">How a Fan pays, how the money is recorded, how refunds and bank disputes work, and how a Personality's share is held and then paid out. Payments and payouts go through Stripe; finance staff watch it all from the admin dashboard.</p>
+    <ul class="toc">
+      <li><a href="#checkout">Checkout</a></li>
+      <li><a href="#underwriting">Underwriting</a></li>
+      <li><a href="#routing">Routing by platform</a></li>
+      <li><a href="#fx">Currencies and FX</a></li>
+      <li><a href="#money-path">The money's path</a></li>
+      <li><a href="#ledger">The ledger</a></li>
+      <li><a href="#refunds">Refunds</a></li>
+      <li><a href="#chargebacks">Chargebacks</a></li>
+      <li><a href="#holds">Payout holds</a></li>
+      <li><a href="#payouts">Payouts and withdrawals</a></li>
+      <li><a href="#web-earnings">Earnings on the web</a></li>
+      <li><a href="#reconciliation">Reconciliation</a></li>
+      <li><a href="#finance-queues">Finance queues</a></li>
+      <li><a href="#high-value">High-value checks</a></li>
+      <li><a href="#fees">The fees</a></li>
+      <li><a href="#stripe">Stripe status</a></li>
+      <li><a href="#reserves">Reserves</a></li>
+      <li><a href="#sources">Sources</a></li>
+    </ul>
+
+    <h2 id="checkout">Checkout: authorise, then capture</h2>
+    <p><span class="tag on">On</span> A Fan pays with a card saved through Stripe; card numbers never reach NOBILORD. For an experience, the card is <strong>authorised</strong> (held, not charged) when the Fan sends the request, and <strong>captured</strong> (charged) when the host accepts. The Fan accepts the price, the cancellation terms, the conduct rules and the agreements when sending the request; there is no second confirmation after the host accepts (decision 192).</p>
+    <ul>
+      <li><strong>The hold lasts up to 7 days</strong> at Stripe. A Fan can renew a hold that is about to lapse.</li>
+      <li><strong>Group event places</strong> are authorised when the Fan asks for a place and captured when they are admitted.</li>
+      <li><strong>Privilege</strong> is charged at once, not held (see <a href="membership.html">Privilege membership</a>).</li>
+      <li><strong>Charges made while the Fan isn't present</strong> (for example a host approving a guest change) use the saved card without the Fan.</li>
+      <li><strong>If capture fails</strong> at acceptance, the request moves to "payment failed", both sides are told, and the Fan can pay again until the acceptance lock runs out.</li>
+      <li><strong>A refused hold</strong> (declined, withdrawn, expired request) is voided, so the Fan's bank releases it.</li>
+    </ul>
+
+    <div class="diagram">
+      <pre class="mermaid">
+sequenceDiagram
+  participant F as Fan
+  participant A as App or website
+  participant N as NOBILORD
+  participant S as Stripe
+  F->>A: Sends a request and accepts the terms
+  A->>N: Request with a saved card
+  N->>N: Checks the platform and underwriting gates
+  N->>S: Payment intent with manual capture
+  alt The bank asks for 3-D Secure
+    S-->>N: Requires action
+    N-->>A: Asks the Fan to confirm with their bank
+    A->>S: Fan completes 3-D Secure
+    A->>N: Confirm the payment
+  end
+  S-->>N: Authorised, held for up to 7 days
+  N-->>F: Request sent, card held, nothing charged
+  Note over N: The host accepts
+  N->>S: Capture
+  S-->>N: Captured
+  N->>N: Booking confirmed and ledger lines posted
+      </pre>
+      <div class="caption">Checkout for a one-to-one request: authorise at the request, capture at acceptance.</div>
+    </div>
+
+    <h3>3-D Secure</h3>
+    <p>When the Fan's bank asks for a 3-D Secure check, the app or website shows the bank's own step and then confirms the payment with NOBILORD. If the check fails, the Fan sees "Your bank couldn't confirm it's you. Nothing was charged." For Privilege, if the app never comes back to confirm, Stripe's own success event finishes the sign-up.</p>
+    <p class="note">Event places don't offer the 3-D Secure step: if the bank asks for it, the hold is voided and the place is refused as "authentication failed". This is how the code behaves today.</p>
+
+    <h3>Declines</h3>
+    <p>Stripe's decline codes are turned into a short list of safe categories, which the apps and website word in plain language. The Fan never sees the provider's own text.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Category</th><th>What the Fan is told</th></tr>
+      <tr><td>Insufficient funds, card expired, incorrect details, declined by the bank, card not supported, processing error</td><td>"The card was declined. You weren't charged." with the category's own wording</td></tr>
+      <tr><td>Authentication required or failed</td><td>"Your bank couldn't confirm it's you. Nothing was charged."</td></tr>
+      <tr><td>Authorisation expired</td><td>"Your card hold expired."</td></tr>
+      <tr><td>Stripe unreachable</td><td>"Payments are temporarily unavailable. Nothing was charged."</td></tr>
+    </table></div>
+    <p>Staff manage: <a href="admin.html#requests">requests</a>.</p>
+
+    <h2 id="underwriting">Underwriting by kind of sale</h2>
+    <p><span class="tag off">Built, off</span> Live checkout of each kind of sale waits until Stripe has underwritten that kind in writing; approval of the account as a whole isn't enough (decision 12). The check applies only with a live Stripe key, so development, tests and staging are not affected. Until then, the Fan sees "Bookings open soon" or "Tickets go on sale soon", and nothing is held or recorded.</p>
+    <div class="table-wrap"><table>
+      <tr><th>What is sold</th><th>Kind of sale</th><th>Approval it waits for</th></tr>
+      <tr><td>In-person request, a renewed hold, extra time</td><td>In person</td><td>Stripe in-person underwriting</td></tr>
+      <tr><td>Paid in-person event place</td><td>In person (decision 13)</td><td>The same</td></tr>
+      <tr><td>Online one-to-one meeting</td><td>Virtual one-to-one</td><td>Stripe virtual one-to-one underwriting</td></tr>
+      <tr><td>Paid place at an online group event</td><td>Virtual group</td><td>Stripe virtual group underwriting</td></tr>
+      <tr><td>New Privilege, free month included</td><td>Subscription (decision 14)</td><td>Stripe subscription underwriting</td></tr>
+      <tr><td>Anything of USD 20,000 or more</td><td>Its own kind, plus</td><td>Stripe high-value underwriting (decision 15)</td></tr>
+      <tr><td>Corporate, charity, merchandise</td><td><span class="tag no">Not built</span></td><td>Their own, when they exist</td></tr>
+    </table></div>
+    <p><strong>Never gated</strong> (decision 15): a host accepting a request already held, Privilege renewals and their retries, refunds and payouts. The approvals live in the approvals register, where every Stripe approval starts as blocked (decision 47).</p>
+    <p>Staff manage: <a href="admin.html#dependencies">approvals register</a>.</p>
+
+    <h2 id="routing">Payment routing by platform</h2>
+    <p><span class="tag on">On</span> Each purchase is checked for whether it may be paid by card on the Fan's platform: the website, iOS or Android. Apple and Google expect their own in-app purchase for live online content sold to many people at once, which NOBILORD doesn't have yet (NOB-1306, NOB-1402).</p>
+    <div class="table-wrap"><table>
+      <tr><th>What is sold</th><th>Card on the website</th><th>Card in the iOS and Android apps</th></tr>
+      <tr><td>In-person meeting or event</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td>Online one-to-one meeting</td><td>Yes</td><td>Yes, by default</td></tr>
+      <tr><td>Place at a paid online group event</td><td>Yes</td><td><strong>No</strong>, by default</td></tr>
+      <tr><td>Privilege</td><td>Yes</td><td>Not sold in the apps</td></tr>
+      <tr><td>Corporate, charity, merchandise</td><td colspan="2"><span class="tag no">Not built</span></td></tr>
+    </table></div>
+    <ul>
+      <li><strong>Free events</strong> are not affected, online ones included.</li>
+      <li><strong>A refused purchase</strong> is stopped before anything is held or recorded. The app says only "This isn't available to buy in the app", never pointing to the website, because Apple forbids that.</li>
+      <li><strong>Charges while the Fan isn't present</strong> aren't judged by platform.</li>
+      <li><strong>Two feature rules</strong> hold the defaults. Staff change them per platform, country or state; switching one on needs a second staff member.</li>
+    </ul>
+    <p>Staff manage: <a href="admin.html#feature-rules">feature rules</a>.</p>
+
+    <h2 id="fx">Currencies and FX snapshots</h2>
+    <p><span class="tag on">On</span> A booking is always charged in the offer's currency. Conversions are only for showing a Fan a price in their own currency and for thresholds such as four-eyes; charges never convert (decision 130).</p>
+    <ul>
+      <li><strong>Rates are snapshots:</strong> stored, dated and unchangeable. A new rate is a new snapshot.</li>
+      <li><strong>Each sale keeps the snapshot it was quoted with,</strong> even if new rates arrive before the Fan sends the request, so what's stored is what was shown. The booking and its order version record it.</li>
+      <li><strong>Money is whole numbers</strong> in each currency's own smallest unit (cents, yen), with one written-down rounding. A host's share is rounded down; a Fan's refund is rounded up.</li>
+      <li><span class="tag off">Built, off</span> <strong>No rate provider is connected yet.</strong> The only snapshot is the reference set of rates shown since 1 October.</li>
+    </ul>
+
+    <h2 id="money-path">The money's path</h2>
+    <p>From the Fan's card to the Personality's bank, every step posts balanced lines in the ledger, and the share waits through a hold before anyone can withdraw it.</p>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  A["Card authorised at the request"] --> B["Captured when the host accepts"]
+  B --> C["Ledger: money in at Stripe, NOBILORD fee, host share, tax"]
+  B --> P["Stripe fee posted, paid by NOBILORD"]
+  C --> D["Host share waits for completion"]
+  D --> E["Completed, held 7 days"]
+  E --> X["Pauses and staff holds stop it here"]
+  E --> F{"Automatic payouts on?"}
+  F -->|No, the default| G["Available in the NOBILORD balance"]
+  G --> H["Withdrawn by the Personality or a permitted representative"]
+  F -->|Yes| I["Sent by the next payout run"]
+  H --> J["Ledger: host share moved to PAYOUTS"]
+  I --> J
+  J --> K["Transfer to the verified payout account of the Personality"]
+      </pre>
+      <div class="caption">The money's path from charge to ledger to hold to payout.</div>
+    </div>
+
+    <h2 id="ledger">The ledger</h2>
+    <p><span class="tag on">On</span> NOBILORD keeps a double-entry ledger in whole-number amounts: every transaction's debits equal its credits. It is <strong>append-only</strong> in the database itself: a trigger refuses any change, delete or truncate, whoever tries. A correction is a reversing entry, never an edit (decision 115).</p>
+    <div class="table-wrap"><table>
+      <tr><th>Account</th><th>What it records</th></tr>
+      <tr><td>Provider clearing</td><td>Money held at Stripe for NOBILORD: charges in; refunds, fees and payouts out</td></tr>
+      <tr><td>Platform revenue</td><td>NOBILORD's fee</td></tr>
+      <tr><td>Personality payable</td><td>What hosts are owed</td></tr>
+      <tr><td>Tax payable, VAT payable</td><td>US sales tax collected; VAT kept apart, ready for VAT markets</td></tr>
+      <tr><td>Refund liability, Fan receivable</td><td>Refunds owed and not yet sent; what a Fan owes before capture</td></tr>
+      <tr><td>Chargeback loss</td><td>Chargebacks NOBILORD absorbs</td></tr>
+      <tr><td>Processor fees</td><td>Stripe's fee on each charge, read from Stripe's own record</td></tr>
+      <tr><td>Payouts</td><td>Money sent to hosts. It nets to zero for every payout, and its lines match Stripe's transfers one for one</td></tr>
+      <tr><td>FX gain or loss, charity payable, gratuity payable</td><td>Ready for later features; gratuities aren't permitted today</td></tr>
+      <tr><td>Reserves</td><td>Deferred (NOB-1106)</td></tr>
+    </table></div>
+    <ul>
+      <li><strong>Stripe's fee</strong> is posted once per captured charge by a background job that looks back 45 days. NOBILORD bears it; hosts' shares don't change (decision 116).</li>
+      <li><strong>The health check</strong> reports unbalanced transactions, negative amounts, owed accounts below zero, and any host paid more than they earned.</li>
+    </ul>
+    <p>Staff manage: <a href="admin.html#reconciliation">reconciliation</a> (with the ledger's health).</p>
+
+    <h2 id="refunds">Refunds</h2>
+    <p><span class="tag on">On</span> Refunds go back to the Fan's card. They come from cancellations, no-show and report decisions, consumer-rights claims, and goodwill refunds by staff. The Fan sees each refund, its status and the date they were told to expect it (10 days after sending) on their refunds page.</p>
+
+    <h3>Refund resend when Stripe is unreachable</h3>
+    <p>A cancellation saves the new state first, then sends the money. If Stripe can't be reached at that moment, the refund is never lost (decision 185):</p>
+    <ul>
+      <li>The cancellation completes, the refund is recorded as being sent, and the ledger lines are posted. The Fan sees the refund in progress.</li>
+      <li>A background job sends it again with the <strong>same key</strong> after 5 minutes, then 30 minutes, then 2 hours. The same key means a refund that did reach Stripe the first time is never paid twice.</li>
+      <li>After the third resend fails, the refund is marked failed and shows in the staff refunds queue.</li>
+      <li>Only an outage is deferred. A refund Stripe answers as failed is failed at once, for staff. Goodwill refunds and disputes aren't deferred.</li>
+    </ul>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  A["A cancellation refunds the Fan"] --> B{"Stripe reachable?"}
+  B -->|Yes| C["Refund sent"]
+  B -->|No| D["Recorded as being sent, ledger posted"]
+  D --> E["Resend after 5 minutes with the same key"]
+  E -->|Sent| C
+  E -->|Still down| F["Resend 30 minutes later"]
+  F -->|Sent| C
+  F -->|Still down| G["Resend 2 hours later"]
+  G -->|Sent| C
+  G -->|Still down| H["Failed, in the staff refunds queue"]
+  H --> I["Staff send again with the same key"]
+      </pre>
+      <div class="caption">How a refund is resent when Stripe can't be reached during a cancellation.</div>
+    </div>
+
+    <h3>Failed refunds and goodwill refunds</h3>
+    <ul>
+      <li><strong>Sending a failed refund again</strong> is a new Stripe refund on the same record. The ledger already counted it, so nothing is counted twice.</li>
+      <li><strong>Goodwill refunds</strong> are paid by NOBILORD, never from the host's share, up to what is left on the payment, and never while a chargeback is open (decision 148). The Fan is told the amount and card.</li>
+      <li><span class="tag no">Not built</span> There's no "give up" for a refund that stays failed; it can only be sent again.</li>
+    </ul>
+    <p>Staff manage: <a href="admin.html#refunds">refunds</a>.</p>
+
+    <h2 id="chargebacks">Chargebacks and disputes</h2>
+    <p><span class="tag on">On</span> A chargeback is when a Fan's bank disputes a payment. Stripe tells NOBILORD, and the dispute is recorded with its amount, the bank's reason and the evidence deadline, which follows Stripe on every update.</p>
+    <ul>
+      <li><strong>When it opens,</strong> the booking's unpaid share pauses and the host is told. For a group event ticket, the whole event's payout pauses, unless it was already sent (decision 104). Both sides are told; the host is never told which Fan.</li>
+      <li><strong>Answering it:</strong> finance sends the evidence in Stripe's dashboard, then records here what was sent. The evidence pack gathers what NOBILORD already holds: the payment, when the Fan accepted the terms, check-ins, confirmations and the booking's history.</li>
+      <li><strong>Won or withdrawn:</strong> the pause ends and the share carries on, never earlier than its usual date.</li>
+      <li><strong>Lost after the meeting took place:</strong> NOBILORD absorbs the loss and the host is still paid in full (decision 105).</li>
+      <li><strong>Lost before anything was delivered:</strong> the booking or ticket ends, its shares are reversed, and no refund is sent because the bank already returned the money. A freed event seat goes to the waiting list.</li>
+      <li><strong>A fraud chargeback</strong> asks a verified Fan to verify their identity again (decision 188).</li>
+      <li><strong>A lost booking chargeback</strong> also ends the Fan's Privilege membership, if they have one.</li>
+    </ul>
+    <div class="diagram">
+      <pre class="mermaid">
+stateDiagram-v2
+  [*] --> OPENED : The bank opens a dispute
+  OPENED --> EVIDENCE_REQUIRED : Stripe asks for evidence
+  EVIDENCE_REQUIRED --> UNDER_REVIEW : Evidence sent from the Stripe dashboard
+  UNDER_REVIEW --> WON : Bank decides for NOBILORD
+  UNDER_REVIEW --> LOST : Bank decides for the Fan
+  OPENED --> CLOSED_WITHDRAWN : Dispute withdrawn
+  EVIDENCE_REQUIRED --> CLOSED_WITHDRAWN : Dispute withdrawn
+  WON --> [*]
+  LOST --> [*]
+  CLOSED_WITHDRAWN --> [*]
+      </pre>
+      <div class="caption">The dispute statuses NOBILORD records from Stripe's updates. Open ones pause the host's share.</div>
+    </div>
+    <div class="table-wrap"><table>
+      <tr><th>Deadline shown to staff</th><th>When</th></tr>
+      <tr><td>Overdue</td><td>Past Stripe's deadline, evidence not sent</td></tr>
+      <tr><td>Due soon</td><td>Within 3 days</td></tr>
+      <tr><td>On time</td><td>More than 3 days left</td></tr>
+      <tr><td>None</td><td>Evidence sent, closed, or no deadline</td></tr>
+    </table></div>
+    <p><span class="tag no">Not built</span> Sending evidence through the API: the payment adapter can't, so it is done in Stripe's dashboard.</p>
+    <p>Staff manage: <a href="admin.html#chargebacks">chargebacks</a>, <a href="admin.html#metrics">metrics</a> (the Stripe dispute ratio against Stripe's 0.75% warning level, decision 191).</p>
+
+    <h2 id="holds">Payout holds</h2>
+    <h3>The 7-day hold</h3>
+    <p><span class="tag on">On</span> A host's share is held for 7 days after the meeting or event is completed, and never released before that window closes (decision 9). This is the window for raising an issue about the meeting. An in-person event the host didn't finish is finished for them 2 hours after the end, and its share is held the usual 7 days (decision 176).</p>
+
+    <h3>Pauses and their reasons</h3>
+    <p>Some events pause a share that hasn't been paid yet. The host sees the reason in plain words on the share's hold page; a paused share can't be withdrawn.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Pause</th><th>What the host is told</th><th>When it ends</th></tr>
+      <tr><td>Bank dispute (chargeback)</td><td>The Fan's bank opened a dispute about this payment</td><td>When the dispute closes</td></tr>
+      <tr><td>Safety review (decision 10)</td><td>A safety report about this meeting is being reviewed</td><td>When every safety case is closed</td></tr>
+      <tr><td>Consumer-rights claim</td><td>The Fan made a claim about this cancelled booking</td><td>When staff decide it</td></tr>
+      <tr><td>No-show appeal (decision 74)</td><td>A problem was reported about this meeting</td><td>When the appeal is decided</td></tr>
+      <tr><td>An issue reported about the meeting</td><td>A problem was reported about this meeting</td><td>When staff review it</td></tr>
+    </table></div>
+    <p>The payout run also leaves out money it may not send: a host not yet approved, a closed place, a pending re-verification, a staff hold, no payout account, a prohibited country, or an unverified account. Finance sees each as the reason the host's money is waiting.</p>
+
+    <h3>Staff holds and second-person release</h3>
+    <p><span class="tag on">On</span> Staff can hold money back for a reason the system can't see itself (decision 113).</p>
+    <div class="table-wrap"><table>
+      <tr><th></th><th>Options</th></tr>
+      <tr><td>Type</td><td>Legal, policy, regulatory, safety, high value, fraud review</td></tr>
+      <tr><td>Scope</td><td>One booking's share, one group event's share, all of a host's money, or what goes to the host's current payout account</td></tr>
+      <tr><td>Reason</td><td>Staff's own words, 10 characters or more. The host never sees it; they are told only the kind of hold in plain words</td></tr>
+      <tr><td>Limit</td><td>A share already paid can't be held</td></tr>
+    </table></div>
+    <ul>
+      <li><strong>Ending a safety or fraud-review hold</strong> takes one staff member with a note.</li>
+      <li><strong>Ending a legal, policy, regulatory or high-value hold</strong> needs a second staff member to approve. No one person can release that money, Finance included (decision 114).</li>
+      <li>Ending any hold asks for a fresh two-step check. The host is told when it ends, and the money follows the usual schedule.</li>
+    </ul>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  A["Staff place a hold with a type, scope and reason"] --> B["Host told the kind of hold, never the reason"]
+  A --> C["Payout run leaves the held money out"]
+  C --> D["Staff end the hold with a note and a two-step check"]
+  D --> E{"Which type?"}
+  E -->|Safety or fraud review| F["Ends at once"]
+  E -->|Legal, policy, regulatory or high value| G["A second staff member approves"]
+  G --> F
+  F --> H["Host told, money follows the usual schedule"]
+      </pre>
+      <div class="caption">Placing and ending a staff payout hold, with the second-person rule.</div>
+    </div>
+    <p>Staff manage: <a href="admin.html#holds">holds</a>, <a href="admin.html#approvals">pending approvals</a>.</p>
+
+    <h2 id="payouts">Payouts to hosts and manual withdrawals</h2>
+    <p><span class="tag on">On</span> After the 7-day hold, the share sits in the Personality's NOBILORD balance until someone withdraws it (decision 178). Nothing leaves on its own unless the Personality switches automatic payouts on.</p>
+    <ul>
+      <li><strong>Who may withdraw:</strong> the Personality, or a representative they gave the "Withdraw earnings" permission, such as their agency.</li>
+      <li><strong>Where it goes:</strong> always the Personality's own verified payout account. A representative decides only when the money leaves, never where.</li>
+      <li><strong>All or nothing:</strong> a withdrawal sends every available share, one payout per currency. There is no partial amount.</li>
+      <li><strong>Automatic payouts</strong> are a switch, off by default, that only the Personality can change. When on, the payout run sends shares as before.</li>
+      <li><strong>Notices:</strong> "Earnings available" when the hold ends (or "Payout scheduled" with automatic payouts), then "Payout sent" when the money leaves.</li>
+      <li><strong>Safe retries:</strong> a payout whose outcome is unknown keeps its shares and repeats the same request with the same key, so it is paid at most once.</li>
+    </ul>
+    <div class="diagram">
+      <pre class="mermaid">
+stateDiagram-v2
+  [*] --> PENDING_COMPLETION : Booking confirmed
+  PENDING_COMPLETION --> HELD : Meeting completed
+  HELD --> SCHEDULED : 7 days pass
+  SCHEDULED --> RELEASED : Withdrawn, or sent by the automatic run
+  PENDING_COMPLETION --> PAUSED_DISPUTE : Dispute, safety case, claim or appeal
+  HELD --> PAUSED_DISPUTE : Dispute, safety case, claim or appeal
+  SCHEDULED --> PAUSED_DISPUTE : Dispute, safety case, claim or appeal
+  PAUSED_DISPUTE --> HELD : Pause ends
+  SCHEDULED --> FAILED : Transfer failed
+  FAILED --> SCHEDULED : Account fixed or staff retry
+  RELEASED --> REVERSED : Transfer reversed or shares reversed
+  RELEASED --> [*]
+      </pre>
+      <div class="caption">A host's share, stage by stage. SCHEDULED reads "Available to withdraw" when automatic payouts are off.</div>
+    </div>
+    <p>Staff manage: <a href="admin.html#payout-exceptions">payout exceptions</a>.</p>
+
+    <h2 id="web-earnings">The host's earnings on the web</h2>
+    <p><span class="tag on">On</span> Everything the Personality app shows about money is also in the website studio under Earnings.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Page</th><th>What it does</th></tr>
+      <tr><td>Overview</td><td>"Available to withdraw" with Withdraw, or why money can't leave; balances, period totals and recent transactions</td></tr>
+      <tr><td>Transactions</td><td>Each sale's breakdown, its payout stage, and "Download receipt"</td></tr>
+      <tr><td>Schedule and holds</td><td>Each booking's and event's share by stage, staff holds, and why a share is held or paused</td></tr>
+      <tr><td>Payouts</td><td>Each payout, with what it paid and any reversal or failure</td></tr>
+      <tr><td>Payout account</td><td>Set up on the payment partner's own page (bank details never pass through NOBILORD's forms), and the automatic-payouts switch</td></tr>
+      <tr><td>Tax details</td><td>The country's fields; the tax ID shown only masked</td></tr>
+      <tr><td>Statements and exports</td><td>Monthly statement, annual summary, tax summary or CSV export; downloads through a 10-minute link</td></tr>
+    </table></div>
+    <p><strong>Representatives</strong> with "See earnings" see every page except the payout account and tax details, which are the Personality's alone. With "Withdraw earnings" too, they also see the Withdraw button.</p>
+
+    <h2 id="reconciliation">Reconciliation</h2>
+    <p><span class="tag on">On</span> Every day is checked against Stripe's own records, both ways (decision 117). A day is reconciled once it has ended (UTC); records within 3 hours either side of midnight still count.</p>
+    <div class="table-wrap"><table>
+      <tr><th>What is matched</th><th>A mismatch</th></tr>
+      <tr><td>Captured charges</td><td>Missing on either side, or the amounts differ</td></tr>
+      <tr><td>Fees</td><td>Stripe's fee differs from the ledger's</td></tr>
+      <tr><td>Refunds</td><td>Missing on either side, or the amounts differ</td></tr>
+      <tr><td>Disputes</td><td>Dispute money on a payment NOBILORD doesn't know, or a decided dispute whose ledger lines don't match</td></tr>
+      <tr><td>Transfers to hosts</td><td>Missing on either side, or the amounts differ</td></tr>
+    </table></div>
+    <ul>
+      <li><strong>Each mismatch becomes a finance exception,</strong> opened once. A later run that finds it matching closes it; otherwise finance settles it with a note.</li>
+      <li><strong>The daily job</strong> runs yesterday once. Finance can also run a finished day themselves.</li>
+    </ul>
+    <p>Staff manage: <a href="admin.html#reconciliation">reconciliation</a>.</p>
+
+    <h2 id="finance-queues">Finance queues and payout exceptions</h2>
+    <p><span class="tag on">On</span> Three staff pages and a Finance card on the staff home keep money problems visible (NOB-2003).</p>
+    <ul>
+      <li><strong>Chargebacks:</strong> open ones, soonest deadline first, with the evidence pack (see <a href="#chargebacks">Chargebacks</a>).</li>
+      <li><strong>Refunds:</strong> those that failed, wait on details at Stripe, or are past the date the Fan was told. Staff can send a failed one again, and give goodwill refunds.</li>
+      <li><strong>Payout exceptions, outcome unknown:</strong> payouts Stripe neither confirmed nor failed within its 23-hour window. The run stops retrying them so they can't be paid twice. Finance checks with Stripe and records "sent" (settled as paid) or "not sent" (owed again).</li>
+      <li><strong>Hosts waiting:</strong> hosts whose owed money isn't leaving, longest first, with the reason. Staff can retry failed payouts or remind the host (once a day) to finish their payout account or add tax details.</li>
+      <li><strong>Paid this year without tax details:</strong> tax details don't block payouts, but they matter for year-end reporting.</li>
+    </ul>
+    <p><span class="tag no">Not built</span> A reversed payout marks the payout and bookings reversed but posts no ledger lines yet (deferred, NOB-1106).</p>
+    <p>Staff manage: <a href="admin.html#chargebacks">chargebacks</a>, <a href="admin.html#refunds">refunds</a>, <a href="admin.html#payout-exceptions">payout exceptions</a>.</p>
+
+    <h2 id="high-value">High-value checks</h2>
+    <p><span class="tag on">On</span> Large amounts get extra checks at three points.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Amount (USD equivalent)</th><th>Check</th><th>Decision</th></tr>
+      <tr><td>20,000 or more</td><td>Every money move by staff (goodwill refund, refund retry, settling an unknown payout, retrying failed payouts) waits for a second staff member</td><td>11, 148</td></tr>
+      <tr><td>20,000 or more</td><td>Live checkout also needs Stripe's high-value underwriting</td><td>15</td></tr>
+      <tr><td>50,000 or more</td><td>A high-value booking review before the host can answer the request</td><td>132</td></tr>
+    </table></div>
+    <p><strong>The high-value booking review:</strong> the card is held but nothing is captured. Staff call the Fan (a phone check), then finance and compliance each approve, as two different people. Only then does the host see a request they can answer, with their reply deadline extended by the time the review took. A failed check or a refusal declines the request and releases the hold; a review not finished by the offer's notice cutoff lets the request expire. Both sides only ever see "Additional review", never the reason.</p>
+    <p>Other currencies are converted at the snapshot rates; a currency without a rate counts as reaching the threshold.</p>
+    <p>Staff manage: <a href="admin.html#high-value-bookings">high-value bookings</a>, <a href="admin.html#high-value">high-value listings</a>, <a href="admin.html#approvals">pending approvals</a>.</p>
+
+    <h2 id="fees">The fees</h2>
+    <div class="table-wrap"><table>
+      <tr><th>Fee</th><th>Rule</th><th>Decision</th></tr>
+      <tr><td>NOBILORD's commission</td><td>25% in every market: the host gets 75%. Each sale settles by the fee definition it was sold under, so older sales keep 30/70</td><td>1, 2</td></tr>
+      <tr><td>Fan cancels after acceptance, or doesn't come</td><td>75% back at any time. The 25% kept is split 75/25 between host and NOBILORD. Hosts may set their own cancellation terms instead</td><td>3, 6</td></tr>
+      <tr><td>What the 25% applies to</td><td>The experience price plus companion fees. Undelivered extras are refunded in full, and taxes pro rata</td><td>4</td></tr>
+      <tr><td>Emergency waiver</td><td>Gives back the 25% kept, paid from NOBILORD's share</td><td>5</td></tr>
+      <tr><td>Consumer-rights overrides</td><td>Refund in full, nothing kept by NOBILORD</td><td>153</td></tr>
+      <tr><td>Stripe's processing fee</td><td>Paid by NOBILORD; hosts' shares don't change</td><td>116</td></tr>
+      <tr><td>Goodwill refunds</td><td>Paid by NOBILORD, never from the host's share</td><td>148</td></tr>
+    </table></div>
+    <p>The host's share is always rounded down to the smallest unit; the Fan's refund is rounded up.</p>
+
+    <h2 id="stripe">Stripe status: live vs fake</h2>
+    <p>NOBILORD talks to Stripe through two adapters: payments (cards, holds, captures, refunds, disputes) and payouts (Stripe Connect accounts and transfers to hosts). Each has a stand-in "fake" version that imitates Stripe.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Where</th><th>Payments and payouts run on</th><th>Status</th></tr>
+      <tr><td>Local development and the automated tests</td><td>The fake provider, by default</td><td><span class="tag on">On</span></td></tr>
+      <tr><td>Staging</td><td>The deploy script doesn't switch payments to Stripe, so the fake provider unless set on the server by hand</td><td><span class="tag">Not confirmed</span></td></tr>
+      <tr><td>Production</td><td>Stripe only: the server refuses to start with the fake providers</td><td><span class="tag off">Built, not launched</span></td></tr>
+      <tr><td>Tests against Stripe's test mode (<code>pnpm test:stripe</code>)</td><td>Real Stripe, test keys only; a live key is refused</td><td><span class="tag off">Built, not yet run</span> (decision 199)</td></tr>
+      <tr><td>Live checkout gate</td><td>Applies only with a live key, until each kind of sale is underwritten</td><td><span class="tag off">Built, waiting for approvals</span></td></tr>
+    </table></div>
+    <ul>
+      <li><strong>The fake provider's test cards</strong> cover a good card, a declined card, insufficient funds, a card that asks for 3-D Secure, and a hold that expires before capture. It charges a fee of 2.9% plus 30 in the smallest unit (30 cents for dollars) on captures, like Stripe's US card pricing, so the ledger and reconciliation work in tests.</li>
+      <li><strong>The test-mode suite</strong> covers authorise and capture, void, partial and full refunds, declines, 3-D Secure, a chargeback opened and won, transfers to a host's connected account and a payout. It hasn't been run yet, because no test key was available.</li>
+      <li><span class="tag no">Not built</span> A CI job for it (CI is out of credit), and store sandbox purchases (the apps don't sell Privilege).</li>
+    </ul>
+
+    <h2 id="reserves">Reserves</h2>
+    <p><span class="tag">Deferred</span> Stripe reserves (NOB-1106) are deferred.</p>
+
+    <h2 id="sources">Sources</h2>
+    <p class="source">From <a href="../payment-routing.md">payment-routing.md</a>, <a href="../ledger.md">ledger.md</a>, <a href="../refund-resend.md">refund-resend.md</a>, <a href="../payout-holds.md">payout-holds.md</a>, <a href="../manual-withdrawals.md">manual-withdrawals.md</a>, <a href="../web-earnings.md">web-earnings.md</a>, <a href="../reconciliation.md">reconciliation.md</a>, <a href="../finance-queues.md">finance-queues.md</a>, <a href="../fx-snapshots.md">fx-snapshots.md</a>, <a href="../high-value-bookings.md">high-value-bookings.md</a>, <a href="../event-disputes.md">event-disputes.md</a>, <a href="../feature-rules.md">feature-rules.md</a>, <a href="../payment-sandbox.md">payment-sandbox.md</a> and <a href="../release-test-matrix.md">release-test-matrix.md</a>, checked against the code in <code>apps/api/src/modules/payments</code> and <code>earnings</code>. Decisions 1 to 6, 9 to 15, 47, 104, 105, 113 to 117, 130, 132, 148, 153, 176, 178, 185, 188, 191, 192 and 199.</p>
+    <footer>NOBILORD handbook · written from the docs and code as of 6 December 2026.</footer>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="nav.js"></script>
+</body>
+</html>

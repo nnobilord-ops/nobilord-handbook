@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trust and safety · NOBILORD handbook</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout">
+  <nav class="side"></nav>
+  <main>
+    <h1>Trust and safety</h1>
+    <p class="lede">How NOBILORD keeps meetings safe and the marketplace honest: safety reports and cases, help during a meeting, account restrictions and screening, host conduct, moderation of messages and reviews, appeals, and the checks staff run on risky or valuable activity. Every step is told to the member in plain words and recorded with who decided and why.</p>
+    <ul class="toc">
+      <li><a href="#reports">Safety reports and cases</a></li>
+      <li><a href="#get-help">Get help during a meeting</a></li>
+      <li><a href="#end-for-safety">End for safety</a></li>
+      <li><a href="#legal-hold">Legal hold</a></li>
+      <li><a href="#coverage">Staff coverage of queues</a></li>
+      <li><a href="#sanctions">Restrictions and safety holds</a></li>
+      <li><a href="#screening">Sanctions, PEP and fraud screening</a></li>
+      <li><a href="#russia">Russia restrictions</a></li>
+      <li><a href="#host-conduct">Host conduct</a></li>
+      <li><a href="#message-moderation">Message moderation</a></li>
+      <li><a href="#reviews">Reviews</a></li>
+      <li><a href="#review-findings">Review findings</a></li>
+      <li><a href="#guest-reports">Guest reports</a></li>
+      <li><a href="#appeals">Appeals</a></li>
+      <li><a href="#risk-reverification">Risk re-verification</a></li>
+      <li><a href="#high-value">High-value checks</a></li>
+      <li><a href="#four-eyes">Four-eyes on sensitive decisions</a></li>
+      <li><a href="#decisions">The staff decision record</a></li>
+      <li><a href="#sources">Sources</a></li>
+    </ul>
+
+    <!-- ───────────────────────────── Reports -->
+    <h2 id="reports">Safety reports and cases</h2>
+    <p><strong>What it does.</strong> Any member can report a profile, an offer, a message, a person, a booking, a request, a review or a conversation. A report becomes a safety case that staff work in the safety console. Every safety response shows the local emergency number first: NOBILORD is not an emergency service. <span class="tag on">On</span></p>
+
+    <h3>How a case is graded</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Severity</th><th>When</th><th>First human response due</th></tr>
+      <tr><td>S1 life safety</td><td>Marked urgent, about feeling unsafe, a medical issue, harassment or threats</td><td>5 minutes, and the on-call channel is paged</td></tr>
+      <tr><td>S2 urgent</td><td>Marked urgent for another reason, or a "Get help" message</td><td>5 minutes, and the on-call channel is paged</td></tr>
+      <tr><td>S3 standard</td><td>Everything else, including automated chat flags</td><td>The next business day (weekends skipped)</td></tr>
+      <tr><td>S4 low</td><td>"Something else", not about a live meeting</td><td>The next business day</td></tr>
+    </table></div>
+    <p>Only some reasons can be marked "This is urgent": harassment, threats, sexual content or solicitation, feeling unsafe, conduct at the meeting, and someone else present. "Something else" always needs a description.</p>
+
+    <h3>Rules and limits</h3>
+    <ul>
+      <li><strong>Duplicates:</strong> the same thing reported again within 24 hours joins the first report's open case. Repeated taps on a live issue within 10 minutes update the same case.</li>
+      <li><strong>Live issues</strong> about a booking are accepted until 7 days after the meeting. An ordinary report stays open afterwards.</li>
+      <li><strong>The reporter</strong> can withdraw a case until staff pick it up, and add information while it's open.</li>
+      <li><strong>Money:</strong> an open safety case pauses that booking's unpaid share and blocks its completion until every case is closed (decision 10).</li>
+      <li><strong>Private safety feedback</strong> after a meeting (safe, some concerns, unsafe) is given once, within 14 days. Concerns, "unsafe", or a request to be contacted open a case.</li>
+      <li><strong>Appeal:</strong> the outcome of a closed case can be appealed once, within 14 days of closing.</li>
+      <li><strong>Privacy:</strong> where the reporter was is hidden from staff until they give a reason (see <a href="privacy-legal.html#sensitive-access">sensitive access</a>).</li>
+    </ul>
+
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  A["Member reports, or a chat flag, or Get help"] --> B["Safety case opens"]
+  B --> C{"Urgent (S1 or S2)?"}
+  C -->|"yes"| D["On-call paged, reply due in 5 minutes"]
+  C -->|"no"| E["Reply due next business day"]
+  D --> F["Staff triage and investigate"]
+  E --> F
+  F --> G["Staff may ask the reporter for more"]
+  G --> F
+  F --> H["Action taken (warning, hold, suspension, ban or referral)"]
+  F --> I["Closed with an outcome"]
+  H --> I
+  I --> J{"Appealed within 14 days?"}
+  J -->|"yes"| K["Appeal reviewed, case reopened or closed again"]
+  J -->|"no"| L["Final"]
+      </pre>
+      <div class="caption">A safety report flowing to a case, a decision and an appeal. The booking's payout waits while the case is open.</div>
+    </div>
+
+    <div class="diagram">
+      <pre class="mermaid">
+stateDiagram-v2
+  [*] --> Open
+  Open --> Withdrawn : reporter withdraws
+  Open --> Triaged
+  Triaged --> Investigating
+  Open --> Escalated
+  Triaged --> Escalated
+  Escalated --> Investigating
+  Investigating --> InfoRequested
+  InfoRequested --> Investigating
+  Investigating --> ActionTaken
+  ActionTaken --> Closed
+  Investigating --> Closed
+  Closed --> Appealed : outcome appealed
+  Appealed --> Investigating
+  Appealed --> Closed
+      </pre>
+      <div class="caption">The server's case states. Fans see a shorter set (received, under review, action taken, closed, appeal in review); Personalities see a few more.</div>
+    </div>
+    <p><strong>What staff manage:</strong> cases, replies, outcomes and the legal-hold switch on <a href="admin.html#safety">Safety</a>.</p>
+
+    <!-- ───────────────────────────── Get help -->
+    <h2 id="get-help">Get help during a meeting</h2>
+    <p><strong>What it does.</strong> "Get help" is a text chat with NOBILORD's on-duty team, tied to a booking, for both sides of a one-to-one meeting and for the host of a group event (decision 144). <span class="tag on">On</span></p>
+    <ul>
+      <li><strong>When:</strong> from 30 minutes before the start to 2 hours after the end. Outside that, "Report a problem" is the way in.</li>
+      <li><strong>Always urgent:</strong> the first message opens an urgent case and pages on-call staff, with a reply due within 5 minutes. Later messages continue the same case.</li>
+      <li><strong>Private:</strong> each side has its own thread; the other side never sees it. Staff replies appear; internal notes never do.</li>
+      <li><strong>One-tap reports:</strong> "Someone not on the pass is here" (from the host, this also files a <a href="#guest-reports">guest report</a>) and "I feel threatened" (always a life-safety case, and it always works).</li>
+      <li><strong>Why text, not phone:</strong> it works over a weak connection, leaves a record and needs no phone provider. The on-call line, when set up, is still shown.</li>
+    </ul>
+
+    <!-- ───────────────────────────── End for safety -->
+    <h2 id="end-for-safety">End for safety</h2>
+    <p><strong>What it does.</strong> Either the Fan or the Personality can end a live meeting at once for safety (decision 78). Staff are paged, the money is held, and staff decide what happens to it. Nothing is charged or paid automatically. <span class="tag on">On</span></p>
+    <ul>
+      <li><strong>Who:</strong> the Fan or the Personality. Representatives can't.</li>
+      <li><strong>When:</strong> from 30 minutes before the start until 30 minutes after the end. Outside that, a safety report can always be sent.</li>
+      <li><strong>Always confirmed first:</strong> the website and both apps ask before sending. In the apps, the confirmation sheet has a button to call the local emergency number.</li>
+    </ul>
+
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  A["Fan or Personality confirms End for safety"] --> B["Urgent safety case opens, on-call paged (first, so staff hear even if later steps fail)"]
+  B --> C["Booking ended for safety, then review required"]
+  C --> D["Host's payout held for the safety review"]
+  C --> E["Online meeting, video room closes for everyone"]
+  C --> F["Other side told in neutral words"]
+  D --> G["Staff review the booking"]
+  G --> H["Decision with a reason both sides see (completed, full refund, or a no-show)"]
+      </pre>
+      <div class="caption">What one press does. Pressing it again from either side opens nothing new.</div>
+    </div>
+    <p><strong>Nothing settles by itself</strong> (decision 80): no completion confirmations, no 24-hour job, no video-room records, no no-show reports, no late-cancellation warnings. The person who ended it is never charged automatically for doing so.</p>
+    <p><strong>A limit in the apps:</strong> the video opens in the phone's in-app browser, so the button can't be pressed from inside the call. Leave the call first.</p>
+    <p><strong>What staff manage:</strong> the case on <a href="admin.html#safety">Safety</a>; the booking decision on <a href="admin.html#booking-reviews">Booking reviews</a>.</p>
+
+    <!-- ───────────────────────────── Legal hold -->
+    <h2 id="legal-hold">Legal hold</h2>
+    <p><strong>What it does.</strong> Staff can put a safety case under legal hold to keep its evidence beyond the normal retention periods, for example for a law-enforcement request or a legal claim. <span class="tag on">On</span></p>
+    <div class="table-wrap"><table>
+      <tr><th>What a legal hold keeps</th><th>Effect</th></tr>
+      <tr><td>The safety case itself</td><td>Kept indefinitely (the normal proposed period is 6 years after closing).</td></tr>
+      <tr><td>The booking's chat messages</td><td>Not purged while the case is open or under legal hold.</td></tr>
+      <tr><td>The booking's call join and leave times</td><td>Not purged while the case is open or under legal hold.</td></tr>
+      <tr><td>The member's support tickets</td><td>Not purged while a safety case of theirs is under legal hold.</td></tr>
+      <tr><td>Account deletion</td><td>Blocked: a case under legal hold is one of the items that stop a deletion going ahead.</td></tr>
+    </table></div>
+    <p>See the full <a href="privacy-legal.html#retention">retention schedule</a> and <a href="privacy-legal.html#deletion">account deletion</a>.</p>
+
+    <!-- ───────────────────────────── Coverage -->
+    <h2 id="coverage">Staff coverage of queues</h2>
+    <p><strong>What it does.</strong> A "Live now" board shows the safety team every meeting and event under way or starting within the hour, by market, with any open case on top. Staff mark themselves on and off duty, and a job notices gaps (decision 145). <span class="tag on">On</span></p>
+    <div class="table-wrap"><table>
+      <tr><th>Gap</th><th>Raised when</th><th>Resolved when</th></tr>
+      <tr><td>No one on duty</td><td>Something is live (or starting within the hour) and no one is on duty</td><td>Someone goes on duty, or nothing is live</td></tr>
+      <tr><td>Reply overdue</td><td>An urgent (S1 or S2) case has no first reply past its deadline</td><td>Staff reply, or the case is closed</td></tr>
+    </table></div>
+    <ul>
+      <li><strong>Alerts, not blocks:</strong> every safety staff member gets a critical inbox item, and each escalation email address gets an email. Bookings are never held back for coverage.</li>
+      <li><strong>A toggle, not a schedule:</strong> a shift schedule can come later. Each gap is raised once and kept after it's resolved, for later review.</li>
+      <li><strong>Other queues</strong> have their own clocks: support tickets 24 hours (<a href="messaging.html#support-inbox">support inbox</a>), appeals 7 days, consumer-rights claims 5 days, privacy requests by law. Each queue has a card on the staff home page and shows only the actions the staff member's permissions allow (decision 147).</li>
+    </ul>
+    <p><strong>What staff manage:</strong> the live board and duty toggle on <a href="admin.html#safety">Safety</a>.</p>
+
+    <!-- ───────────────────────────── Sanctions -->
+    <h2 id="sanctions">Restrictions and safety holds</h2>
+    <p><strong>What it does.</strong> Staff can take a step against any account, Fan or Personality, on a fixed ladder (decision 88). Every step is told to the member at once by push and email, with the reason in plain words, what's restricted, until when, and how to appeal (decision 87). <span class="tag on">On</span></p>
+    <div class="table-wrap"><table>
+      <tr><th>Step</th><th>When staff use it</th><th>What it restricts</th></tr>
+      <tr><td>1. Warning</td><td>A first breach that harmed no one, such as trying to move contact off NOBILORD</td><td>Nothing. It counts for 12 months.</td></tr>
+      <tr><td>2. Temporary safety hold</td><td>An open safety case where new meetings or messages could put someone at risk</td><td>New bookings and messages</td></tr>
+      <tr><td>3. Suspension</td><td>A confirmed serious breach, or a repeat within 12 months of a warning or a confirmed hold</td><td>Signing in, bookings and messages</td></tr>
+      <tr><td>4. Ban</td><td>Violence, sexual misconduct, exploitation, serious fraud, or a breach repeated after a suspension</td><td>Everything, permanently. A second staff member must approve it.</td></tr>
+    </table></div>
+
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart LR
+  W["Warning"] --> H["Temporary safety hold (safety reasons only)"]
+  H --> S["Suspension"]
+  W -->|"other reasons"| S
+  S --> B["Ban (second staff member approves)"]
+  W -.->|"skip, with a serious reason and a written skip reason"| B
+      </pre>
+      <div class="caption">The escalation ladder. The next step is the one after where the account stands; going down is always allowed.</div>
+    </div>
+    <ul>
+      <li><strong>Where an account stands:</strong> the highest step still counting. A step counts for 12 months; a ban always counts; a step overturned on appeal never counts; an unreviewed safety hold counts only while in force.</li>
+      <li><strong>Skipping a step</strong> needs a serious reason (safety report, harassment, meeting conduct, false identity, payment abuse, legal requirement) and a written reason of at least 20 characters (decision 89).</li>
+      <li><strong>Reasons</strong> come from a fixed list of ten, each with the words the member reads. The member never sees staff's own note.</li>
+      <li><strong>Appeals:</strong> every step can be appealed, for 30 days by default, each on its own. Overturning ends only the step appealed (decision 91).</li>
+      <li><strong>The account stays usable</strong> during a warning or a hold. The member sees a banner and a status page with each notice.</li>
+    </ul>
+    <h3>The temporary safety hold</h3>
+    <p>A precaution, not a finding (decision 90). It must be linked to an open safety case and given for a safety reason. While it lasts the member can't send booking requests, accept counteroffers, request event tickets, accept requests (hosts) or send messages; support and safety help still work. A host on hold shows as "not taking new requests", with no reason. The member reads: "We're looking into a report. This is a temporary precaution, not a decision against you."</p>
+    <p>It ends after 7 days, or earlier when its case closes. A staff review can confirm it with a new end date within 30 days; it then runs to that date.</p>
+    <h3>Other account restrictions</h3>
+    <p>The older restriction route still exists for account security, verification, deletion and payment disputes, now with plain words instead of free text. A <a href="#screening">screening hold</a> is a separate kind and is lifted only by the screening decision. Lifting everything at once leaves warnings on the record.</p>
+    <p><strong>What staff manage:</strong> <a href="admin.html#sanctions">Sanctions</a> (find a member, apply, confirm or lift, holds to review, appeals to decide).</p>
+
+    <!-- ───────────────────────────── Screening -->
+    <h2 id="screening">Sanctions, PEP and fraud screening</h2>
+    <p><strong>What it does.</strong> Everyone with a verified legal name is screened against sanctions lists, politically exposed persons, adverse media and fraud registers, at key moments and again every 30 days. <span class="tag off">Built, stub</span> The screening vendor isn't chosen yet, so a stub stands in: it matches only a test watch list of made-up names (decision 134).</p>
+    <div class="table-wrap"><table>
+      <tr><th>Trigger</th><th>When</th></tr>
+      <tr><td>Identity verified</td><td>Staff verify an identity check (onboarding and every re-verification)</td></tr>
+      <tr><td>Legal name change</td><td>Staff approve a new legal name</td></tr>
+      <tr><td>Payout account change</td><td>A payout account is replaced</td></tr>
+      <tr><td>Tax name change</td><td>The legal name for tax is set or changed</td></tr>
+      <tr><td>Periodic</td><td>Every 30 days, in batches of 100</td></tr>
+      <tr><td>Staff request</td><td>Staff screen someone now</td></tr>
+    </table></div>
+
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  A["Screening runs"] --> B{"Answer"}
+  B -->|"clear"| C["Nothing happens"]
+  B -->|"no answer"| R["Nothing blocked, retried after an hour"]
+  B -->|"possible match"| D["Screening case opens and a screening hold is placed"]
+  D --> E["New bookings and payouts paused, a Personality's page hidden"]
+  E --> F{"Compliance decision with a note"}
+  F -->|"clear"| G["Hold lifted, member told the review is complete"]
+  F -->|"confirm"| H["Hold stays, any sanction decided separately"]
+      </pre>
+      <div class="caption">A possible match. One compliance decision clears or confirms; no second person is needed.</div>
+    </div>
+    <ul>
+      <li><strong>Still works during the hold:</strong> sign-in, messages, bookings already made, safety and support.</li>
+      <li><strong>The member is told only</strong> "Your account is under review", never sanctions, PEP or fraud. There is nothing to appeal while the review is open; questions go to Help.</li>
+      <li><strong>Records:</strong> each check is stored encrypted and can't be changed, and each decision is audited and recorded as a staff decision.</li>
+    </ul>
+    <p><strong>What staff manage:</strong> <a href="admin.html#screening">Screening</a> (open and decided cases, screen again now).</p>
+
+    <!-- ───────────────────────────── Russia -->
+    <h2 id="russia">Russia restrictions</h2>
+    <p><strong>What it does.</strong> NOBILORD doesn't operate in Russia, as a hard rule in code that staff can't switch on by mistake (decision 102). <span class="tag on">On</span></p>
+    <div class="table-wrap"><table>
+      <tr><th>Area</th><th>What happens</th></tr>
+      <tr><td>Residence</td><td>Russia isn't in the country list for sign-up, the storefront or identity details. There's no waitlist for it.</td></tr>
+      <tr><td>Places</td><td>A Russian city is refused for a Personality, so offers and events can't be there either.</td></tr>
+      <tr><td>Jurisdictions</td><td>Opening Russia, giving it offer types or allowing payouts is refused. Switching it off still works.</td></tr>
+      <tr><td>Cards</td><td>A card issued or billed in Russia is refused, and an older saved one isn't used.</td></tr>
+      <tr><td>Payouts</td><td>No payout account for Russia; an account there is never paid and its shares wait for staff.</td></tr>
+      <tr><td>Advertising</td><td>Sponsored placement is always off for a place in Russia.</td></tr>
+    </table></div>
+    <p><strong>Nationality isn't checked</strong> (decision 103): only where a person lives, where something happens, and where money comes from or goes. <strong>Not covered:</strong> phone numbers (+7 is shared with Kazakhstan) and a payout account's bank country, which the payout provider decides.</p>
+
+    <!-- ───────────────────────────── Host conduct -->
+    <h2 id="host-conduct">Host conduct</h2>
+    <p><strong>What it does.</strong> A host who cancels late or doesn't come gets a written warning. Repeated warnings go to staff, who may pause the host's new bookings for a while. The host is told at every step and can appeal. Nothing is suspended automatically (decisions 75 to 77). <span class="tag on">On</span></p>
+    <div class="table-wrap"><table>
+      <tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
+      <tr><td>Late cancellation</td><td>48 hours</td><td>A host cancellation less than this before the start records a warning</td></tr>
+      <tr><td>Warning life</td><td>12 months</td><td>A warning counts this long unless withdrawn</td></tr>
+      <tr><td>Review threshold</td><td>2 active warnings</td><td>A staff review opens; the host is told one more can lead to a pause</td></tr>
+      <tr><td>Suspension threshold</td><td>3 active warnings</td><td>Staff may pause new bookings (below it, they can't)</td></tr>
+      <tr><td>Pause length</td><td>30 days</td><td>Unless staff choose another length or lift it</td></tr>
+    </table></div>
+
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  A["Late cancellation or host no-show"] --> B["Written warning, host told"]
+  B --> C{"Active warnings"}
+  C -->|"1"| D["Recorded"]
+  C -->|"2"| E["Staff review opens"]
+  C -->|"3 or more"| F["Staff may pause new bookings for 30 days"]
+  S["Cancellation for a safety reason"] --> E
+  E --> G{"Staff decide"}
+  G -->|"no action"| D
+  G -->|"suspend"| F
+  F --> H["Host may appeal once within 14 days"]
+  B --> H
+      </pre>
+      <div class="caption">Warnings, review and a pause. Confirmed bookings and sold tickets go ahead during a pause.</div>
+    </div>
+    <ul>
+      <li><strong>The Fan's side is unchanged:</strong> a full refund, and the host is paid nothing.</li>
+      <li><strong>During a pause:</strong> Fans can't send new requests or buy tickets for the host's events, and the public pages say "Not taking new requests right now", with no reason.</li>
+      <li><strong>Appeals</strong> are decided by a different staff member. A no-show warning is appealed in its no-show case instead.</li>
+      <li><strong>Staff can always</strong> withdraw a warning or lift a pause early, with a reason of 10 characters or more that the host sees.</li>
+    </ul>
+    <p><strong>Not built yet:</strong> hosts' own emergency claims at cancellation (staff withdraw the warning instead), and a notice when a pause ends.</p>
+    <p><strong>What staff manage:</strong> <a href="admin.html#conduct-reviews">Conduct reviews</a>.</p>
+
+    <!-- ───────────────────────────── Message moderation -->
+    <h2 id="message-moderation">Message moderation</h2>
+    <p>Chat messages are checked before delivery: threats and sexual solicitation are held for review and open a safety case; payment outside NOBILORD and contact details are warned about first, then held or masked; repeat offenders' next flagged message isn't sent. The full rules and the flow are on the messaging page: <a href="messaging.html#message-checks">message checks and held messages</a>. <span class="tag on">On</span></p>
+    <p>Staff release, remove or confirm each flag, read only the context around it for a stated reason, and decide a flag under appeal through the appeal (decision 147). Repeated off-platform attempts can lead to a warning on the <a href="#sanctions">ladder</a> (reason "Contact or payment off NOBILORD").</p>
+    <p><strong>What staff manage:</strong> <a href="admin.html#messages">Messages</a>.</p>
+
+    <!-- ───────────────────────────── Reviews -->
+    <h2 id="reviews">Reviews</h2>
+    <p><strong>What it does.</strong> Fans review completed meetings. Reviews are sealed until both sides have spoken, can be removed only on narrow grounds, never for being negative, and every decision is logged and can be challenged. <span class="tag on">On</span></p>
+    <h3>Who can review, and the reveal</h3>
+    <ul>
+      <li><strong>Only completed meetings</strong> (decision 84). A meeting still waiting for confirmation or a staff decision, or ended for safety, can't be reviewed yet. Cancellations and no-shows can't be reviewed.</li>
+      <li><strong>Sealed</strong> (decision 85): a Fan's new review stays sealed until the Personality gives private feedback on the meeting, or until they no longer can (14 days after the meeting), whichever comes first. A review written after that is published at once.</li>
+      <li><strong>While sealed:</strong> it isn't public and doesn't count in the rating. The host sees only that a review exists, and can't respond or dispute yet. The author can still edit it within 24 hours.</li>
+    </ul>
+
+    <div class="diagram">
+      <pre class="mermaid">
+stateDiagram-v2
+  [*] --> Checked : Fan submits
+  Checked --> Refused : contact details or a threat
+  Checked --> HeldForModerator : sexual or payment wording
+  Checked --> Sealed : clear
+  HeldForModerator --> Sealed : moderator approves
+  Sealed --> Published : host gives private feedback
+  Sealed --> Published : 14 days after the meeting
+  Published --> Disputed : host disputes
+  Disputed --> Published : dispute rejected
+  Disputed --> Removed : dispute upheld on a ground
+  Removed --> Published : author's challenge overturned
+      </pre>
+      <div class="caption">A review's way from submission to publication, and through a dispute.</div>
+    </div>
+
+    <h3>Moderation and removal grounds</h3>
+    <p>At submission, reviews and host responses with contact details or threats are refused; sexual or off-platform payment wording waits for a moderator. A review, or part of it, can be removed, redacted or held for an edit only on one ground (decision 82):</p>
+    <div class="table-wrap"><table>
+      <tr><th>Ground</th><th>Meaning</th></tr>
+      <tr><td>Policy violation</td><td>It breaks a clause: RP-1 private information about someone else; RP-2 threats, harassment or hate; RP-3 contact details or arranging contact off the platform; RP-4 sexual or graphic content; RP-5 advertising or spam</td></tr>
+      <tr><td>Unlawful</td><td>For example defamatory: a false statement of fact, not an opinion</td></tr>
+      <tr><td>Impersonation</td><td>Someone pretending to be the Fan who met the host wrote it</td></tr>
+      <tr><td>Fraud</td><td>Paid for, written by a competitor, or about a meeting that didn't happen</td></tr>
+    </table></div>
+    <p class="note">A negative, unfair or unwelcome review is never a ground. A rejected dispute is recorded as a lawful review.</p>
+    <h3>Review disputes and response contests</h3>
+    <ul>
+      <li><strong>The host disputes privately</strong> (decision 81): a ground, the clause for a policy violation, an explanation (30 to 2,000 characters) and up to 5 evidence files that only staff see. Once per review, up to five a day. The review stays visible meanwhile and the payout isn't affected.</li>
+      <li><strong>Staff decide with a reason both sides see</strong> (decision 83): uphold removes the review on a ground; reject keeps it. Every removal goes in the removal log.</li>
+      <li><strong>The reviewer can contest a wrong statement</strong> in the host's public response, once (decision 86): the quoted words, an explanation and up to 3 files. Staff remove the response only on a ground, or keep it. The host isn't told about a rejected contest.</li>
+    </ul>
+    <p><strong>What staff manage:</strong> held reviews and responses on <a href="admin.html#reviews">Reviews</a>; disputes, response contests and the removal log on <a href="admin.html#review-disputes">Review disputes</a>.</p>
+
+    <!-- ───────────────────────────── Review findings -->
+    <h2 id="review-findings">Review findings</h2>
+    <p>"Review findings" is not about member reviews. It is the code review of 22 October 2026 that compared the product with the specification and listed what to fix. It is kept as a checklist: ticked items are fixed, unticked ones are open in the list. Items there that touch trust and safety and are still unticked:</p>
+    <div class="table-wrap"><table>
+      <tr><th>Item</th><th>What it says</th><th>Status in the list</th></tr>
+      <tr><td>P-04, I-O4</td><td>The safety pager is log and email only, with no SMS fallback; a real pager with drills is wanted.</td><td><span class="tag no">Open</span></td></tr>
+      <tr><td>E-04</td><td>Safety must never be blocked: the trusted-contacts route isn't exempt from gates, the report route isn't reachable signed out, and a duplicate report answers with a refusal instead of the existing case.</td><td><span class="tag no">Open</span></td></tr>
+      <tr><td>R-06</td><td>Banning a Personality doesn't cascade to their open requests and bookings.</td><td><span class="tag no">Open</span></td></tr>
+      <tr><td>R-09</td><td>Duplicate identities aren't detected; the under-18 block lasts 24 hours by device instead of 30 days.</td><td><span class="tag no">Open</span></td></tr>
+      <tr><td>V-01 to V-05</td><td>Privacy gaps in what Personalities, representatives and lock screens can see.</td><td><span class="tag no">Open</span></td></tr>
+    </table></div>
+    <p class="note">The list hasn't been kept fully up to date: some unticked items may have been fixed by later tickets. Treat it as a pointer, and check the code before relying on an item.</p>
+
+    <!-- ───────────────────────────── Guest reports -->
+    <h2 id="guest-reports">Guest reports</h2>
+    <p><strong>What it does.</strong> A host can report that more people came to a meeting than the Fan declared, or that a declared guest was swapped (decision 92). Staff compare the report with the guests the Fan declared, hear the Fan, and decide proportionately. Nothing is charged because of a report. Group event places are covered the same way (decision 165). <span class="tag on">On</span></p>
+
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  A["Host reports extra or swapped guests"] --> B["Fan told neutrally, 72 hours to answer"]
+  B --> C["Both sides can add to the thread"]
+  C --> D{"Fan answered or 72 hours passed?"}
+  D -->|"no"| C
+  D -->|"yes"| E["Staff decide (not confirmed, confirmed minor, confirmed serious)"]
+  E --> F["If confirmed, may carry a warning or suspension through the ladder"]
+  E --> G["Either side may appeal once within 14 days"]
+  F --> G
+      </pre>
+      <div class="caption">A guest report. Staff decide only after hearing the Fan (decision 93).</div>
+    </div>
+    <ul>
+      <li><strong>When:</strong> from 30 minutes before the start until 24 hours after the end, for a meeting that took place. One report per booking.</li>
+      <li><strong>What staff see:</strong> the declared guests and their invitation status next to the report, both statements, the check-ins, and where the Fan stands on the ladder.</li>
+      <li><strong>A sanction</strong> needs a confirmed finding and goes through the ladder's checks (decision 94). Overturning the Fan's appeal ends that step.</li>
+    </ul>
+    <p><strong>What staff manage:</strong> <a href="admin.html#guest-reports">Guest reports</a>.</p>
+
+    <!-- ───────────────────────────── Appeals -->
+    <h2 id="appeals">Appeals</h2>
+    <p><strong>What it does.</strong> Every unfavourable decision tells the member how to appeal; where an area has no formal appeal, it says to ask for another review through Help within 30 days (decision 112). Appeals are decided by a different staff member from the one who decided. A decision is due 7 days after the appeal is filed. <span class="tag on">On</span></p>
+    <div class="table-wrap"><table>
+      <tr><th>Decision</th><th>Who may appeal</th><th>Window</th></tr>
+      <tr><td>A message flag</td><td>The sender only</td><td>7 days, once</td></tr>
+      <tr><td>A safety case outcome</td><td>The reporter</td><td>14 days after closing, once</td></tr>
+      <tr><td>A ladder step (warning, hold, suspension, ban)</td><td>The member</td><td>30 days by default, each step on its own</td></tr>
+      <tr><td>A host conduct warning or pause</td><td>The host (not representatives)</td><td>14 days, once</td></tr>
+      <tr><td>A no-show decision</td><td>Either side</td><td>14 days, once</td></tr>
+      <tr><td>A guest report decision</td><td>Either side</td><td>14 days, once</td></tr>
+      <tr><td>A review removal, redaction or edit request</td><td>The review's author</td><td>30 days, once</td></tr>
+      <tr><td>A rejected review dispute</td><td>The host</td><td>30 days, once</td></tr>
+      <tr><td>An identity or application rejection</td><td>The member</td><td>30 days</td></tr>
+      <tr><td>Page, photo, offer and booking-review decisions</td><td>The member</td><td>Ask for another review through Help within 30 days</td></tr>
+      <tr><td>A screening hold</td><td>—</td><td>Nothing to appeal while the review is open; questions go to Help</td></tr>
+    </table></div>
+    <p class="note">The staff decision doc shows review-moderation appeals as 14 days, while the review disputes doc gives 30 days for both the author's challenge and the host's appeal. The table above follows the review disputes doc; check the code before quoting a number to a member.</p>
+    <p><strong>What staff manage:</strong> every open appeal on <a href="admin.html#appeals">Appeals</a>; appeals against restrictions also on <a href="admin.html#sanctions">Sanctions</a>.</p>
+
+    <!-- ───────────────────────────── Risk re-verification -->
+    <h2 id="risk-reverification">Risk re-verification</h2>
+    <p><strong>What it does.</strong> A fraud chargeback, a fraud flag or an upheld serious safety case can ask a member to check their identity again (decision 188). The reason is recorded for staff; the member is never told it. <span class="tag on">On</span></p>
+    <div class="table-wrap"><table>
+      <tr><th>Signal</th><th>When</th></tr>
+      <tr><td>Chargeback</td><td>The bank's reason is "fraudulent" or "unrecognized"</td></tr>
+      <tr><td>Fraud flag</td><td>Staff apply a sanction for payment misuse or a false identity</td></tr>
+      <tr><td>Safety case</td><td>Closed with a warning, a restriction or a referral, and it was urgent or about fraud, impersonation or a fake profile</td></tr>
+    </table></div>
+    <ul>
+      <li><strong>A verified Fan</strong> with an active account is asked at once, with 14 days. Personalities, representatives and restricted accounts wait for staff. Anyone verified again in the last 30 days is only recorded.</li>
+      <li><strong>Missing the deadline</strong> pauses new requests, and holds payouts for a Personality.</li>
+      <li><strong>No facial search:</strong> the check is the ordinary one, the member's ID against their own selfie, with consent. A report alone is never a signal.</li>
+    </ul>
+    <p><strong>Not covered:</strong> a sanction overturned on appeal doesn't cancel the request it caused; Personalities verify again in their app only.</p>
+    <p><strong>What staff manage:</strong> the risk signals list under <a href="admin.html#identity">Identity</a>.</p>
+
+    <!-- ───────────────────────────── High value -->
+    <h2 id="high-value">High-value checks</h2>
+    <p><strong>What it does.</strong> Very large requests and listings get extra human checks before they go ahead. Both sides see only a neutral "additional review", never the reason. <span class="tag on">On</span></p>
+    <div class="table-wrap"><table>
+      <tr><th>What</th><th>Threshold</th><th>The check</th></tr>
+      <tr><td>A booking request (decision 132)</td><td>USD 50,000 equivalent or more</td><td>The card is authorized but nothing is captured. Staff call the Fan (pass or fail), then finance and compliance each approve, as two different people. Only then does the host see it. A failure, a refusal or running out of time declines it and releases the card hold.</td></tr>
+      <tr><td>A listing (an offer or a change to a live offer)</td><td>Highest possible price USD 50,000 equivalent or more</td><td>An alert opens and the offer can't be approved until two staff members clear it (a four-eyes approval), granting any exception (no autograph, no photos).</td></tr>
+      <tr><td>A booking decision (complete, refund, no-show, platform cancellation)</td><td>USD 20,000 or more</td><td>A second staff member approves (see <a href="#four-eyes">four-eyes</a>).</td></tr>
+    </table></div>
+    <p>A currency without an exchange rate always counts as high value. A Fan with an open screening case can't be approved for a high-value booking.</p>
+    <p><strong>What staff manage:</strong> <a href="admin.html#high-value-bookings">High-value bookings</a> and <a href="admin.html#high-value">High-value listings</a>.</p>
+
+    <!-- ───────────────────────────── Four-eyes -->
+    <h2 id="four-eyes">Four-eyes on sensitive decisions</h2>
+    <p><strong>What it does.</strong> The riskiest staff actions don't run when asked. They wait as an approval request until another staff member with the same permission approves them within 48 hours, and then run once, with exactly the inputs requested (decisions 11 and 29). <span class="tag on">On</span></p>
+    <div class="table-wrap"><table>
+      <tr><th>Action</th><th>When</th></tr>
+      <tr><td>Booking decisions: review outcome, no-show upheld, full refund for a disruption, platform cancellation, consumer-rights approval</td><td>Booking total USD 20,000 or more</td></tr>
+      <tr><td>Emergency waiver paid by NOBILORD</td><td>Always</td></tr>
+      <tr><td>Granting Senior admin or Finance</td><td>Always</td></tr>
+      <tr><td>Banning an account</td><td>Always</td></tr>
+      <tr><td>Opening a country or state, or changing its offer types or payouts</td><td>Always (switching off is immediate)</td></tr>
+      <tr><td>Switching a feature rule on</td><td>Always (switching off is immediate)</td></tr>
+      <tr><td>Approving or extending an outside approval</td><td>Always (blocking or revoking is immediate)</td></tr>
+      <tr><td>Clearing a high-value listing; publishing a legal document</td><td>Always</td></tr>
+    </table></div>
+
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart LR
+  A["Staff member asks for the action"] --> B["Stored as an approval request with its exact inputs"]
+  B --> C{"Another staff member, same permission, within 48 hours"}
+  C -->|"approves"| D["Inputs checked unchanged, action runs once"]
+  C -->|"declines with a reason"| E["Nothing runs"]
+  C -->|"requester withdraws"| E
+  C -->|"48 hours pass"| E
+      </pre>
+      <div class="caption">A four-eyes approval. Nobody can approve their own request.</div>
+    </div>
+    <p>Approving a four-eyes request needs a fresh step-up (MFA or a passkey in the last 10 minutes), as do suspensions and bans (decision 107). Every step is in the audit log. <strong>Not built yet:</strong> high-value payout holds and releases, manual bank changes, staff data exports and finance overrides of legal or policy holds have no staff screens yet, so they aren't guarded.</p>
+    <p><strong>What staff manage:</strong> <a href="admin.html#approvals">Pending approvals</a>.</p>
+
+    <!-- ───────────────────────────── Staff decisions -->
+    <h2 id="decisions">The staff decision record</h2>
+    <p><strong>What it does.</strong> Every staff decision in eight areas (identity, application, profile, offer, review moderation, sanctions, no-show, booking review) leaves one record: who decided, any second approver, the reason, the policy version in force, any override and its justification, and the appeal path the member was shown (decision 110). <span class="tag on">On</span></p>
+    <ul>
+      <li><strong>Overrides need a written justification</strong> of 20 characters or more (decision 111): verifying an identity check the provider flagged, approving offer wording the content policy flagged, or skipping a ladder step.</li>
+      <li><strong>Approvals with no note</strong> record "Meets the policy" with its version.</li>
+      <li><strong>Page, photo and offer decisions now tell the member</strong> (PN-305, PN-306), with how to ask again (decision 112).</li>
+    </ul>
+    <p><strong>Not covered:</strong> venue suggestions, travel offers, representative authority and fallback identity reviews aren't recorded yet.</p>
+
+    <!-- ───────────────────────────── Sources -->
+    <h2 id="sources">Sources</h2>
+    <p class="source">From <a href="../end-for-safety.md">end-for-safety.md</a>, <a href="../meeting-help.md">meeting-help.md</a>, <a href="../sanctions.md">sanctions.md</a>, <a href="../screening.md">screening.md</a>, <a href="../russia-restrictions.md">russia-restrictions.md</a>, <a href="../host-conduct.md">host-conduct.md</a>, <a href="../review-reveal.md">review-reveal.md</a>, <a href="../review-disputes.md">review-disputes.md</a>, <a href="../review-findings.md">review-findings.md</a>, <a href="../guest-reports.md">guest-reports.md</a>, <a href="../event-guest-reports.md">event-guest-reports.md</a>, <a href="../risk-reverification.md">risk-reverification.md</a>, <a href="../high-value-bookings.md">high-value-bookings.md</a>, <a href="../high-value-listings.md">high-value-listings.md</a>, <a href="../four-eyes.md">four-eyes.md</a>, <a href="../staff-coverage.md">staff-coverage.md</a>, <a href="../staff-queues.md">staff-queues.md</a>, <a href="../staff-decisions.md">staff-decisions.md</a> and <a href="../data-retention.md">data-retention.md</a>, and the code in <code>apps/api/src/modules/safety</code> (report reasons, severities, case states, legal hold) and <code>apps/api/src/modules/messaging</code> (message and review checks).</p>
+    <p class="source">Decisions 10, 11, 29, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 102, 103, 107, 110, 111, 112, 132, 134, 144, 145, 147, 165 and 188.</p>
+    <footer>NOBILORD handbook · written from the docs and code as of 6 December 2026.</footer>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Places, feature rules and operations · NOBILORD handbook</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout">
+  <nav class="side"></nav>
+  <main>
+    <h1>Places, feature rules and operations</h1>
+    <p class="lede">Where NOBILORD is open, which features are switched on for whom, and how the product is kept running: background jobs, error tracking, the numbers staff watch, release checks, backups and security. For the founder, Senior admins, Compliance approvers and whoever ships a release.</p>
+    <ul class="toc">
+      <li><a href="#jurisdictions">Places: where NOBILORD is open</a></li>
+      <li><a href="#feature-rules">Feature rules</a></li>
+      <li><a href="#outside-approvals">Outside approvals and checkout underwriting</a></li>
+      <li><a href="#release-console">The release console: history and rollback</a></li>
+      <li><a href="#jobs">Background jobs, the outbox, webhooks and dead letters</a></li>
+      <li><a href="#sentry">Error tracking with Sentry</a></li>
+      <li><a href="#analytics">Product analytics and operations metrics</a></li>
+      <li><a href="#release-matrix">The release test matrix</a></li>
+      <li><a href="#backups">Backups and the restore drill</a></li>
+      <li><a href="#security">Security headers, dependencies and account isolation</a></li>
+      <li><a href="#parity">Website and app parity</a></li>
+      <li><a href="#staff">What staff manage</a></li>
+      <li><a href="#sources">Sources</a></li>
+    </ul>
+
+    <!-- ============ JURISDICTIONS ============ -->
+    <h2 id="jurisdictions">Places: where NOBILORD is open</h2>
+    <p>Paid transactions are <strong>off everywhere unless a place is switched on</strong> (decision 31). A place is a country, such as <code>US</code>, or a US state, such as <code>US-CA</code>. A state's record overrides its country's, so the US can be on while California is off. A place with no record is off.</p>
+
+    <h3 id="launch">The launch state</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Place</th><th>Status</th><th>What may be sold</th><th>Payouts</th></tr>
+      <tr><td>United States (<code>US</code>)</td><td><span class="tag on">On</span></td><td>One-to-one meetings, group events</td><td>Yes</td></tr>
+      <tr><td>California (<code>US-CA</code>)</td><td><span class="tag off">Off</span></td><td>Nothing</td><td>No</td></tr>
+      <tr><td>Florida (<code>US-FL</code>)</td><td><span class="tag off">Off</span></td><td>Nothing</td><td>No</td></tr>
+      <tr><td>EU-27, UK, Norway, Iceland, Liechtenstein, Switzerland, Andorra, Canada, Australia, New Zealand, Russia, Armenia</td><td><span class="tag off">Off</span>, with an explicit record</td><td>Nothing</td><td>No</td></tr>
+      <tr><td>Everywhere else</td><td><span class="tag off">Off</span> (no record)</td><td>Nothing</td><td>No</td></tr>
+    </table></div>
+    <p>The explicit "off" records change nothing in what is allowed. They make the decision visible on the Jurisdictions page, so opening any of these places is a recorded decision with a second approver (decisions 32, 33 and 38).</p>
+
+    <h3 id="signup">Sign-up, plans and payouts</h3>
+    <ul>
+      <li><strong>Sign-up is open in the US only</strong> (decision 39). In the UK, Armenia, France and Germany, Fan sign-up, Personality sign-up and payouts are off. A new sign-up there goes to the waitlist. Existing accounts keep signing in and browsing.</li>
+      <li><strong>Only US Privilege plans are sold</strong> (decision 40). Existing subscribers elsewhere keep renewing until they cancel.</li>
+      <li><strong>A host is paid only where they live allows payouts</strong> (decision 41). Otherwise their earnings wait, untouched, and are paid on the first payout run after the place opens. Their earnings screen says why.</li>
+      <li><strong>Russia is closed as a hard rule in code</strong> (NOB-208, decision 102): no residents, no places, no Russian cards or payouts, no advertising. A Russia record can never be opened, and sponsored placement can never be switched on there. Nationality is not checked, only where people live and where things happen (decision 103).</li>
+    </ul>
+
+    <h3 id="gate">The transaction gate</h3>
+    <p>Before every <strong>new</strong> payment, both places must be open for that kind of offer (decision 35): where the member lives (their sign-up country and the state from their identity details, never the storefront they picked), and where the meeting or event is.</p>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  A["Fan sends a request, buys a ticket or starts Privilege"] --> B{"Where they live: state record, else country record"}
+  B -->|no record or Off| X["Refused: bookings are not available where you live yet"]
+  B -->|On or Pilot| C{"Is this kind of offer allowed there?"}
+  C -->|No| X
+  C -->|Yes| D{"Where the meeting is: open for this kind of offer?"}
+  D -->|No| Y["Refused: not available in this place yet"]
+  D -->|Yes| E["Payment can go ahead"]
+  E --> F["Host paid only if where they live allows payouts"]
+      </pre>
+      <div class="caption">The gate in front of every new payment. Privilege checks only where the member lives.</div>
+    </div>
+    <ul>
+      <li><strong>What it checks:</strong> creating and sending a request, accepting a counteroffer, extra time, a companion accepting, event tickets and waitlists, and Privilege checkout.</li>
+      <li><strong>Bookings already made go ahead</strong> (decision 36). Switching a place off stops new payments only. A request already sent can still be accepted, and check-in, completion, payout and Privilege renewals carry on.</li>
+      <li><strong>Discovery hides closed places</strong> (decision 37): the directory, search, Explore, city and home rows, a Personality's experiences and event listings. A direct link still opens the page, but says "Bookings aren't available in this place yet" instead of offering a time.</li>
+      <li><strong>Seeded examples</strong> in Los Angeles, Miami, Paris, London and Yerevan stay hidden and unbookable, to show what a closed place looks like (decision 42).</li>
+    </ul>
+
+    <h3 id="opening">Opening and closing a place</h3>
+    <p>Compliance approvers and Senior admins (<code>jurisdiction.manage</code>) manage places on <a href="admin.html#jurisdictions">Jurisdictions</a>. Each place has a status (Off, Pilot or On; Pilot works like On and tells staff it is a trial), what may be sold (one-to-one meetings, group events, virtual calls, which are not built yet), whether payouts may go there, evidence links, a rollback rule and notes. Each place also sets when the masked call and chat open before a meeting (NOB-810): by default the call opens 120 minutes before, and the chat at confirmation (decision 171).</p>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart LR
+  S["Staff member changes a place, with a reason"] --> Q{"What kind of change?"}
+  Q -->|switch to Off| N["Applies at once: listings hide, new payments stop"]
+  Q -->|notes, evidence, rollback rule, call and chat times| N2["Applies at once"]
+  Q -->|Pilot or On, what is sold, payouts| W["Waits for a second Compliance approver"]
+  Q -->|open Russia| R["Refused: country prohibited"]
+  W -->|approved within 48 hours| O["Place opens, approver recorded"]
+  W -->|declined or expired| K["Nothing changes"]
+      </pre>
+      <div class="caption">Closing is immediate. Opening, or changing what is sold or payouts, needs a second approver (decision 34).</div>
+    </div>
+    <p>Every change is audited with the before and after, the reason and the approver. Not built yet: places do not wait for a recorded outside approval of their own, and a meeting cannot move to another city.</p>
+
+    <!-- ============ FEATURE RULES ============ -->
+    <h2 id="feature-rules">Feature rules</h2>
+    <p>Every feature is decided on the server by rules, per platform, place and offer type (NOB-204, decision 43). A feature with no rule is off. Senior admins (<code>feature.manage</code>) manage them on <a href="admin.html#feature-rules">Feature rules</a>.</p>
+    <p>A rule names a feature, a platform (website, iOS, Android, or any), optionally a country, a state and an offer type (one-to-one, group event, virtual), whether it is on, and the outside approvals it waits for.</p>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  A["A request asks: is this feature on for me?"] --> B["Find every rule of the feature that matches the platform, place and offer type"]
+  B --> C{"Any match?"}
+  C -->|No| NO1["Off: default deny"]
+  C -->|Yes| D["Most specific wins: state, then country, then everywhere. Then a named platform, then a named offer type"]
+  D --> E{"Is that rule on?"}
+  E -->|No| NO1
+  E -->|Yes| F{"Every approval it waits for approved and not expired?"}
+  F -->|No| NO2["Off: on, but waiting"]
+  F -->|Yes| YES1["On"]
+      </pre>
+      <div class="caption">How one feature is decided for one request.</div>
+    </div>
+    <div class="table-wrap"><table>
+      <tr><th>Input</th><th>Where it comes from</th></tr>
+      <tr><td>Platform</td><td>The website says it is the website. The apps send iOS or Android (decision 46). Older app builds count as "any platform".</td></tr>
+      <tr><td>Place</td><td>A signed-in member: where they live. A guest: the storefront's country. Background jobs: no place, so only rules that name no place apply.</td></tr>
+      <tr><td>Offer type</td><td>Passed where it is known: companions and extra time are one-to-one; group events, tickets and the waitlist are group events.</td></tr>
+    </table></div>
+    <ul>
+      <li><strong>Where it is enforced:</strong> every feature check in the API reads these rules. A route behind a feature that is off answers as if it did not exist. The website and apps read each feature, as it applies to that member, at start-up.</li>
+      <li><strong>Day one:</strong> each feature got one global rule at its old default, so nothing changed (decision 44).</li>
+      <li><strong>Emergency kill switch:</strong> the server setting <code>FEATURE_FLAGS</code> can only switch features off in production (decision 45).</li>
+      <li><strong>Speed:</strong> rules are re-read every 30 seconds, and at once after a staff change on the same server.</li>
+      <li><strong>Second person:</strong> switching a rule on, dropping an approval it waits for, or removing a rule that is off needs another Senior admin. Switching off, removing an "on" rule, and notes apply at once.</li>
+    </ul>
+    <p>The 33 features, with the global rule each started with. What is on today in a given environment is on the Feature rules page.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Started on</th><th>Started off</th></tr>
+      <tr><td><code>group_events_enabled</code>, <code>favorites_enabled</code>, <code>saved_searches_enabled</code>, <code>intro_video_enabled</code>, <code>ticket_tiers_enabled</code>, <code>waitlist_enabled</code>, <code>passkeys_enabled</code>, <code>team_enabled</code>, <code>online_offers_enabled</code>, <code>online_events_enabled</code>, <code>card_checkout_online_one_to_one_enabled</code>, <code>card_checkout_online_group_enabled</code> (off for iOS and Android by a later rule), <code>biometric_matching_enabled</code> (off per place until its data-protection approval)</td><td><code>travel_offers_enabled</code>, <code>private_appearance_enabled</code>, <code>external_calendar_sync_enabled</code>, <code>companions_enabled</code>, <code>minor_companions_enabled</code>, <code>delegate_can_accept</code>, <code>voice_call_enabled</code>, <code>extensions_enabled</code>, <code>location_checkin_enabled</code>, <code>referrals_enabled</code>, <code>sponsored_placement_enabled</code>, <code>venue_compliance_enforced</code>, <code>appearance_request_offers_enabled</code>, <code>charity_offers_enabled</code>, the five regulated-advice offers (<code>advice_medical</code>, <code>advice_legal</code>, <code>advice_financial</code>, <code>advice_mental_health</code>, <code>advice_other_regulated</code>), <code>analytics_client_events_enabled</code></td></tr>
+    </table></div>
+
+    <!-- ============ OUTSIDE APPROVALS ============ -->
+    <h2 id="outside-approvals">Outside approvals and checkout underwriting</h2>
+    <p>Some features wait for something outside NOBILORD: an underwriting letter, a legal opinion, a vendor contract (NOB-205). Each is a row in the register on <a href="admin.html#dependencies">External approvals</a>, managed by Compliance approvers and Senior admins (<code>dependency.manage</code>).</p>
+    <ul>
+      <li>Each approval is Blocked, Approved or Revoked, with the places and offer types it covers, an owner, an optional expiry date, evidence links and notes. Past its expiry it counts as blocked.</li>
+      <li>The register started from the spec's Appendix B, all Blocked (decision 47): Stripe underwriting for each kind of sale, EU and UK tax reporting (DAC7), talent-agency rules in California and Florida, US, EU and UK data-protection impact assessments, Illinois biometric rules (BIPA), and US rules for minors.</li>
+      <li><strong>Linked at launch:</strong> voice calls wait for the video vendor contract; private appearances wait for a corporate commission approval; biometric matching is off in the US, Illinois, the UK and each EU/EEA country until its assessment is approved.</li>
+      <li>A rule cannot be switched on while an approval it waits for is missing (decision 48). <strong>Blocking or revoking</strong> switches off every rule that waits for it at once and emails the staff who manage features and approvals.</li>
+      <li><strong>Approving or extending</strong> needs at least one evidence link and a second Compliance approver (decision 49).</li>
+    </ul>
+    <h3 id="underwriting">Checkout waits for Stripe's underwriting</h3>
+    <p>Live checkout of each kind of sale runs only once Stripe has underwritten that kind in writing (NOB-1107, decisions 12 to 15). Until then a new charge is refused before anything is authorised, and Fans see "Bookings open soon" or "Tickets go on sale soon".</p>
+    <div class="table-wrap"><table>
+      <tr><th>What is sold</th><th>Approval it needs</th></tr>
+      <tr><td>A one-to-one request (card hold), a refreshed hold, extra time, a paid event ticket</td><td>In-person underwriting</td></tr>
+      <tr><td>A new Privilege subscription, including the free month</td><td>Subscription underwriting</td></tr>
+      <tr><td>Anything of USD 20,000 or more</td><td>Its own kind, plus high-value underwriting</td></tr>
+      <tr><td>Virtual calls, corporate, charity, merchandise</td><td>Their own underwriting, once those products exist</td></tr>
+    </table></div>
+    <p>Not gated: a host accepting a request already sent, Privilege renewals, refunds and payouts. The check applies only with a live Stripe key, so development, tests and staging keep working.</p>
+
+    <!-- ============ RELEASE CONSOLE ============ -->
+    <h2 id="release-console">The release console: history and rollback</h2>
+    <p>Every place and every feature has a history (NOB-206). "Show history" under a place or a feature lists its latest 50 changes, each with the time, what changed (for example "Status: Off → Pilot"), who asked, who approved or that it applied at once, and the reason. The history comes from the audit log, so older changes are included.</p>
+    <ul>
+      <li><strong>"Roll back to before this"</strong> puts the place or rule back as it was before the chosen change. Later changes are undone with it, and the dialog warns about that. A reason (3 to 500 characters) is required.</li>
+      <li><strong>It is checked like the edit it amounts to.</strong> Going back to Off, or switching a rule off, applies at once. Reopening a place, switching a rule on, or removing an "off" rule waits for a second person; the request's summary starts with "Roll back:".</li>
+      <li>A change that created a rule is rolled back by removing the rule. The global rule is switched off instead. A removed rule can be put back.</li>
+      <li>If nothing would change, the answer is "Nothing to roll back".</li>
+      <li>Not covered: the outside approvals register has no history or rollback yet (its changes are in the audit log).</li>
+    </ul>
+
+    <!-- ============ JOBS ============ -->
+    <h2 id="jobs">Background jobs, the outbox, webhooks and dead letters</h2>
+    <p>Payouts, reminders, expiries, reconciliation, retention, safety coverage and about 30 other tasks run in the background on a job queue (NOB-2201, decisions 118 and 119).</p>
+    <ul>
+      <li><strong>Jobs:</strong> each runs on its schedule, one run at a time. A run that fails is retried 5 times, waiting 30 seconds and doubling each time.</li>
+      <li><strong>The outbox:</strong> events inside the product (for example "identity changed") are stored before they are delivered, and sent only if the change they belong to was saved. Each listener that fails is retried on its own, up to 8 times.</li>
+      <li><strong>Webhooks:</strong> payment and payout messages from the provider whose handling failed are retried by NOBILORD, up to 8 times. Identity and video-room webhooks still rely on their providers' retries.</li>
+      <li><strong>Dead letters:</strong> anything that gives up is recorded, audited, and alerts Senior admins at most once an hour per thing. They retry it on <a href="admin.html#jobs">Background jobs</a> once the cause is fixed.</li>
+      <li>Where background jobs are switched off (<code>BACKGROUND_JOBS_ENABLED</code>), the queue does not run, and the jobs page says so.</li>
+    </ul>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart LR
+  J["Scheduled job"] --> R1{"Run succeeded?"}
+  E["Event in the outbox"] --> R2{"Listener succeeded?"}
+  W["Failed payment webhook"] --> R3{"Handled on retry?"}
+  R1 -->|No| B1["Retry with a growing wait, 5 tries"]
+  R2 -->|No| B2["Retry that listener, 8 tries"]
+  R3 -->|No| B3["Retry, 8 tries"]
+  B1 --> D["Dead letter"]
+  B2 --> D
+  B3 --> D
+  D --> AL["Alert to Senior admins and Sentry"]
+  AL --> S["Senior admin fixes the cause and presses Retry"]
+  S --> Q["Back in the queue with a fresh count"]
+  R1 -->|Yes| OK["Done"]
+  R2 -->|Yes| OK
+  R3 -->|Yes| OK
+      </pre>
+      <div class="caption">Jobs, outbox events and webhooks retry on their own; what still fails becomes a dead letter that a Senior admin retries.</div>
+    </div>
+
+    <!-- ============ SENTRY ============ -->
+    <h2 id="sentry">Error tracking with Sentry <span class="tag off">Built, off</span></h2>
+    <p>The founder chose Sentry for errors and logs on 3 December (decision 187). It is built into the API, the website and both apps, and <strong>off until its connection key (DSN) is set</strong>. Until then everything behaves exactly as before. Setting it up on staging needs the founder's go-ahead.</p>
+    <div class="table-wrap"><table>
+      <tr><th>From</th><th>Errors</th><th>Logs</th></tr>
+      <tr><td>API</td><td>Unexpected errors, and dead letters</td><td>Every log line at info and above</td></tr>
+      <tr><td>Website (server)</td><td>Errors while rendering and in server actions</td><td>Warnings and errors</td></tr>
+      <tr><td>Website (browser)</td><td>Uncaught and rendering errors</td><td>None</td></tr>
+      <tr><td>Fan and Personality apps</td><td>Crashes and uncaught errors</td><td>None</td></tr>
+    </table></div>
+    <ul>
+      <li><strong>Nothing about people</strong> is collected: only the member's id, never names, emails, phone numbers, message text, headers, cookies or bodies. Everything is scrubbed again on the way out. There is no session replay and no screenshots.</li>
+      <li>Expected refusals (a form error, a 4xx) are not sent as errors. 5% of requests are sampled for performance.</li>
+      <li><strong>Job monitors:</strong> each of the 31 background jobs checks in with Sentry. An issue opens after 3 failed, missed or timed-out runs in a row.</li>
+      <li><strong>Set up in Sentry, not in code:</strong> uptime checks on the API, website and video service, and alerts for new errors, error spikes, the site going down, a failing job, a refund given up, a payout failing, the payment provider unreachable, and dead letters (NOB-2408). The on-call channel is still to choose.</li>
+    </ul>
+
+    <!-- ============ ANALYTICS ============ -->
+    <h2 id="analytics">Product analytics and operations metrics</h2>
+    <h3 id="product-analytics">Product analytics <span class="tag on">Server events on</span> <span class="tag off">Device events off</span></h3>
+    <p>NOBILORD records how members move through the product in its own database, with no third-party tracker (NOB-2401, decision 189). Members appear only as a keyed code; no email, name, phone, IP address or free text is stored.</p>
+    <ul>
+      <li><strong>Server events are on:</strong> sign-up, identity checks, follows, alerts, each step of a request and booking, tickets, reviews, safety reports and Privilege. Each is recorded once per action.</li>
+      <li><strong>Events from devices</strong> (page and screen views) are built but off everywhere, behind the feature rule <code>analytics_client_events_enabled</code>, until counsel settles consent (NOB-2404). Even then, a signed-in member's device sends them only if they turned "Analytics" on.</li>
+      <li>Raw events are kept 13 months, then only daily totals. A deleted account's own events are deleted.</li>
+      <li><strong>Staff</strong> (Senior admin, <code>analytics.view</code>) see event counts, a funnel, cohorts and supply by city on <a href="admin.html#analytics">Product events</a> (NOB-2403, decision 190). Any count from 1 to 9 is hidden. Every view and download is audited.</li>
+    </ul>
+    <h3 id="ops-metrics">Operations metrics</h3>
+    <p>One page, <a href="admin.html#metrics">Operations metrics</a>, shows how the marketplace is running, for Senior admin and Finance (<code>metrics.view</code>, NOB-2006, decision 191): supply, requests, host answers, delivery, Privilege, incidents and data breaches, disputes (with a warning at 0.75% of charges, Stripe's warning level), refunds per currency, and payouts paid within 2 days. Each figure sits next to the period before. Nothing on it claims a meeting or a member is "safe". Not measured yet: view-to-request conversion, merchandise returns and charity transfers.</p>
+
+    <!-- ============ RELEASE MATRIX ============ -->
+    <h2 id="release-matrix">The release test matrix</h2>
+    <p>Before each store submission of the apps, and before a website or API release, each kind of sale is checked on iOS, Android and the website, in the places that behave differently (NOB-1405, decision 198).</p>
+    <ol>
+      <li><code>pnpm release:check --label "…"</code> runs every automated suite (about 25 minutes) and writes a dated report to <code>docs/releases/</code>, with the manual checks left to tick.</li>
+      <li>Do the manual checks on the build being submitted (TestFlight, the Play internal track, the website on staging) and tick them in the report.</li>
+      <li>Go through the store's own list in <a href="../store-review.md">store-review.md</a>.</li>
+      <li>Commit the report. The releases log gets a row each run.</li>
+    </ol>
+    <p>A release goes out only when every automated step passed and every manual check is ticked, or the report says why one was not needed. The first trial run, on 6 December 2026, passed every automated step.</p>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart LR
+  A["pnpm release:check"] --> B["Wording check"]
+  B --> C["API: lint, types, unit and end-to-end tests"]
+  C --> D["Payments against Stripe test mode, when its key is set"]
+  D --> E["Contract matches the code"]
+  E --> F["Website: types, lint, unit tests, build"]
+  F --> G["Apps: analysis and every package's tests"]
+  G --> H["Dated report in docs/releases"]
+  H --> I["Manual checks ticked on the store builds"]
+  I --> J["Report committed, release goes out"]
+      </pre>
+      <div class="caption">What the release check runs, and the manual steps after it.</div>
+    </div>
+    <div class="table-wrap"><table>
+      <tr><th>Kind of sale</th><th>Built</th><th>Card on the website</th><th>Card in the iOS and Android apps</th></tr>
+      <tr><td>In-person one-to-one meeting</td><td><span class="tag on">Yes</span></td><td>Yes</td><td>Yes</td></tr>
+      <tr><td>In-person group event</td><td><span class="tag on">Yes</span></td><td>Yes</td><td>Yes</td></tr>
+      <tr><td>Online one-to-one meeting</td><td><span class="tag on">Yes</span></td><td>Yes</td><td>Yes</td></tr>
+      <tr><td>Online group event</td><td><span class="tag on">Yes</span></td><td>Yes</td><td>No: paid places are not sold in the apps; free ones are</td></tr>
+      <tr><td>Privilege subscription</td><td><span class="tag on">Yes</span></td><td>Yes</td><td>Not sold; the Fan app describes it and points nowhere else</td></tr>
+      <tr><td>Donations</td><td><span class="tag no">Not built</span></td><td>—</td><td>—</td></tr>
+      <tr><td>Physical and digital merchandise</td><td><span class="tag no">Not built</span></td><td>—</td><td>—</td></tr>
+    </table></div>
+    <div class="table-wrap"><table>
+      <tr><th>Place checked</th><th>What it shows</th></tr>
+      <tr><td>New York, US</td><td>Open: the full flow</td></tr>
+      <tr><td>California, US</td><td>A state not open: requests and checkout refused, browsing works</td></tr>
+      <tr><td>United Kingdom (or Armenia, France, Germany)</td><td>Sign-up closed: a new account goes to the waitlist</td></tr>
+      <tr><td>Russia</td><td>Refused everywhere: a Russian card is refused at checkout</td></tr>
+    </table></div>
+    <p>Not run by the release check: the website's browser tests and the apps' integration tests, which need a running API or a simulator. Run them when those flows change. One app test is known to be flaky about one run in three; run it again and note it.</p>
+
+    <!-- ============ BACKUPS ============ -->
+    <h2 id="backups">Backups and the restore drill</h2>
+    <p>The staging server backs itself up every night and checks once a week that the newest backup really restores (NOB-2107, decision 193). The scripts are written; they run once the schedule is installed on the server, which is a server change made on its own go-ahead.</p>
+    <div class="table-wrap"><table>
+      <tr><th>What</th><th>When</th><th>Kept</th></tr>
+      <tr><td>Database dump (checked before it counts) and uploaded files</td><td>Every night at 02:30 UTC</td><td>14 daily and 8 weekly sets, readable by root only</td></tr>
+      <tr><td>Restore drill: restore into a temporary database, check migrations, main tables and the audit chain, then drop it</td><td>Sundays at 04:00 UTC</td><td>A status file and the log</td></tr>
+    </table></div>
+    <p>Both report to Sentry job monitors once Sentry is on. A real restore happens only on a go-ahead, replaces everything since the backup, and ends with checking the audit chain and reconciling payments on <a href="admin.html#reconciliation">Reconciliation</a>. Not covered yet: copies off the server, and recovery to a point in time (up to a day can be lost).</p>
+
+    <!-- ============ SECURITY ============ -->
+    <h2 id="security">Security headers, dependencies and account isolation</h2>
+    <h3 id="headers">HTTPS and security headers</h3>
+    <ul>
+      <li><strong>Nothing is served over plain HTTP</strong> (NOB-2101, decision 54). Port 80 only redirects. TLS 1.3, with TLS 1.2 limited to modern ciphers. HSTS for a year; preload waits for a real domain.</li>
+      <li><strong>Strict headers</strong> (decision 55). The API allows nothing to render or frame it. The website's content policy allows only itself, the API's sockets, the online events' video rooms and listed origins. Camera, microphone and screen sharing are allowed only for the site and the video rooms; location is never allowed.</li>
+      <li><strong>Builds refuse an http:// API address</strong> (decision 56): the production website and app release builds.</li>
+      <li><strong>Forms never put their fields in a URL</strong> (fixed 3 December): every script-submitted form posts its fields, so a slow page can no longer put an email and password in the address bar. A lint rule and a browser test keep it that way.</li>
+      <li>Not built yet: nonce-based scripts, Stripe.js origins (card entry is test-only today), HSTS preload.</li>
+    </ul>
+    <h3 id="dependencies">Vulnerable dependencies</h3>
+    <p>Reviewed on 4 December 2026: findings fell from 109 to 19. In what ships, critical ones fell from 2 to none and high ones from 27 to 1. The fixes include Next.js (two critical remote code execution bugs), the photo library, live updates, the API's request parsing and email sending. What is left cannot be reached in how NOBILORD uses those packages, or waits for a major upgrade (zod 4, NestJS 11). New package versions are let in only once they are at least 14 days old.</p>
+    <h3 id="isolation">Account isolation tests</h3>
+    <p>One test suite checks every route the API serves (NOB-2205): no one reaches another member's records, and a representative reaches only what their permissions allow. It builds two unrelated groups (a Fan, a Personality and a representative each) and has one try the other's records. A new route is covered as soon as it exists.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Check</th><th>What must happen</th></tr>
+      <tr><td>Signed out</td><td>Every route refuses, except a listed set of public routes, each with its reason</td></tr>
+      <tr><td>Staff routes</td><td>Members are refused, and so are staff without the permission</td></tr>
+      <tr><td>Someone else's record</td><td>Refused exactly as for a record that does not exist</td></tr>
+      <tr><td>Someone else's record named in a request</td><td>Never attached or used</td></tr>
+      <tr><td>Every answer</td><td>Contains none of the other group's ids, emails, phone numbers or legal names</td></tr>
+      <tr><td>A representative</td><td>Only what their permissions allow; view-only changes nothing</td></tr>
+    </table></div>
+    <p>It found and fixed five problems, including view-only representatives adding statements to cases and a name-change request another member could move on. Not covered yet: checking that evidence files on reports, appeals and claims belong to the sender (a separate fix), and live updates over the socket.</p>
+
+    <!-- ============ PARITY ============ -->
+    <h2 id="parity">Website and app parity</h2>
+    <p>The mobile apps had account flows the website lacked. They were brought to the website in this order, all done on 12 October 2026:</p>
+    <div class="table-wrap"><table>
+      <tr><th>#</th><th>Flow</th><th>Website</th></tr>
+      <tr><td>1</td><td>Identity check: ID scan, live selfie, result (with "Upload a photo instead" for the document on the website)</td><td><span class="tag on">Done</span></td></tr>
+      <tr><td>2</td><td>Email and phone verification</td><td><span class="tag on">Done</span></td></tr>
+      <tr><td>3</td><td>Sign-up: account type, country, waitlist, details, password, agreements, under-18</td><td><span class="tag on">Done</span></td></tr>
+      <tr><td>4</td><td>Two-step setup: authenticator app, text messages, backup codes</td><td><span class="tag on">Done</span></td></tr>
+      <tr><td>5</td><td>"Confirm it's you" for sensitive actions</td><td><span class="tag on">Done</span></td></tr>
+      <tr><td>6</td><td>Appeal a restriction</td><td><span class="tag on">Done</span></td></tr>
+      <tr><td>7</td><td>Account recovery, including the identity check</td><td><span class="tag on">Done</span></td></tr>
+      <tr><td>8</td><td>Representative invitation</td><td><span class="tag on">Done</span>, except the authorisation document upload, which has no API yet</td></tr>
+    </table></div>
+    <p>Not on the website by earlier decision: social sign-in (deferred) and passkeys. In the other direction, some things are on the website only: Privilege is sold only there, and paid places at online group events are sold only there (see the <a href="#release-matrix">release matrix</a>). Feature rules can also differ by platform, so a feature can be on for the website and off in the apps.</p>
+
+    <h2 id="staff">What staff manage</h2>
+    <div class="table-wrap"><table>
+      <tr><th>Page</th><th>Who</th><th>Second person</th></tr>
+      <tr><td><a href="admin.html#jurisdictions">Jurisdictions</a></td><td>Senior admin, Compliance approver</td><td>Opening a place, changing what is sold or payouts</td></tr>
+      <tr><td><a href="admin.html#feature-rules">Feature rules</a></td><td>Senior admin</td><td>Switching on, dropping an approval, removing an "off" rule</td></tr>
+      <tr><td><a href="admin.html#dependencies">External approvals</a></td><td>Senior admin, Compliance approver</td><td>Approving or extending</td></tr>
+      <tr><td><a href="admin.html#approvals">Pending approvals</a></td><td>Every staff member</td><td>This is where the second person acts</td></tr>
+      <tr><td><a href="admin.html#jobs">Background jobs</a></td><td>Senior admin</td><td>No</td></tr>
+      <tr><td><a href="admin.html#analytics">Product events</a></td><td>Senior admin</td><td>Read-only</td></tr>
+      <tr><td><a href="admin.html#metrics">Operations metrics</a></td><td>Senior admin, Finance</td><td>Read-only</td></tr>
+    </table></div>
+    <p>Who holds which permission is on <a href="roles.html">Staff roles and permissions</a>.</p>
+
+    <h2 id="sources">Sources</h2>
+    <p class="source">From <a href="../jurisdictions.md">jurisdictions.md</a>, <a href="../feature-rules.md">feature-rules.md</a>, <a href="../release-console.md">release-console.md</a>, <a href="../job-queue.md">job-queue.md</a>, <a href="../ops-alerts.md">ops-alerts.md</a>, <a href="../sentry.md">sentry.md</a>, <a href="../analytics-events.md">analytics-events.md</a>, <a href="../analytics-insights.md">analytics-insights.md</a>, <a href="../operations-metrics.md">operations-metrics.md</a>, <a href="../release-test-matrix.md">release-test-matrix.md</a>, <a href="../releases/README.md">releases/README.md</a>, <a href="../backups.md">backups.md</a>, <a href="../security-headers.md">security-headers.md</a>, <a href="../dependency-security.md">dependency-security.md</a>, <a href="../account-isolation.md">account-isolation.md</a>, <a href="../web-parity.md">web-parity.md</a>, <a href="../russia-restrictions.md">russia-restrictions.md</a>, <a href="../four-eyes.md">four-eyes.md</a> and <a href="../decision-log-2026-11-16-17.md">the decision log</a> (decisions 12 to 15, 31 to 50, 54 to 56, 102, 103, 118, 119, 171, 187, 189 to 191, 193, 198). Code: <code>apps/api/src/modules/app-config/domain/feature-flags.ts</code> (the features and their starting defaults) and the admin pages for jurisdictions, feature rules, dependencies and jobs.</p>
+    <footer>NOBILORD handbook · written from the docs and code as of 6 December 2026.</footer>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="nav.js"></script>
+</body>
+</html>

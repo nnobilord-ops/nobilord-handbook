@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Staff roles and permissions · NOBILORD handbook</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout">
+  <nav class="side"></nav>
+  <main>
+    <h1>Staff roles and permissions</h1>
+    <p class="lede">Who on the NOBILORD team may do what. Staff get named permissions through seven roles. A few duties are never held by the same person, the riskiest actions need a second person, and sensitive records open only after a reason is given. This page is for the founder, Senior admins and anyone joining the team.</p>
+    <ul class="toc">
+      <li><a href="#roles">The seven roles</a></li>
+      <li><a href="#matrix">The permission matrix</a></li>
+      <li><a href="#separation">Separation of duties</a></li>
+      <li><a href="#managing">Granting, revoking and temporary roles</a></li>
+      <li><a href="#mfa">Staff two-step verification</a></li>
+      <li><a href="#reasons">Sensitive access reasons</a></li>
+      <li><a href="#second-person">When a second person must approve</a></li>
+      <li><a href="#records">Decision records and the audit log</a></li>
+      <li><a href="#days">What each role's day looks like</a></li>
+      <li><a href="#sources">Sources</a></li>
+    </ul>
+
+    <h2 id="roles">The seven roles</h2>
+    <p>Seven roles replaced the single "admin" role (decision 24). Every admin from before became a Senior admin. A person can hold several roles; their permissions add up, minus anything a separation-of-duties rule takes away. A new staff account starts with no role and cannot open any admin page until one is granted.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Role</th><th>Meant for</th></tr>
+      <tr><td><strong>Senior admin</strong></td><td>Runs the staff team. Everything except moving money (decision 25), plus granting and revoking roles. The only role for feature rules, background jobs and product analytics.</td></tr>
+      <tr><td><strong>Trust &amp; safety</strong></td><td>Safety cases, account restrictions, appeals, message and review moderation, booking decisions, and reviewing pages, photos, experiences, events and venues.</td></tr>
+      <tr><td><strong>Identity reviewer</strong></td><td>Identity checks and ID photos, name changes, account recovery, reading applications.</td></tr>
+      <tr><td><strong>Compliance approver</strong></td><td>Approving or rejecting Personality applications (including host re-reviews) and representatives, experiences, events, appeals, screening, where paid bookings are allowed, outside approvals, and legal documents.</td></tr>
+      <tr><td><strong>Finance</strong></td><td>Payouts, refunds, chargebacks, reconciliation, booking money decisions, and operations metrics. The only role that releases payouts.</td></tr>
+      <tr><td><strong>Privacy officer</strong></td><td>Privacy requests, data retention, the breach register, and checking the audit log and who opened sensitive records.</td></tr>
+      <tr><td><strong>Support</strong></td><td>The support inbox, and reading bookings.</td></tr>
+    </table></div>
+
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart LR
+  SA["Senior admin"] --> A1["Every page except releasing payouts"]
+  TS["Trust and safety"] --> A2["Safety, sanctions, moderation, content reviews, booking decisions"]
+  IR["Identity reviewer"] --> A3["Identity checks, ID photos, name changes, reading applications"]
+  CA["Compliance approver"] --> A4["Applications, screening, places, outside approvals, legal documents"]
+  FI["Finance"] --> A5["Refunds, chargebacks, payouts, reconciliation, metrics"]
+  PO["Privacy officer"] --> A6["Privacy requests, retention, breaches, audit log"]
+  SU["Support"] --> A7["Support inbox, reading bookings"]
+  A1 --> AP["Pending approvals: open to every staff member"]
+  A2 --> AP
+  A4 --> AP
+  A5 --> AP
+      </pre>
+      <div class="caption">Each role and the main areas it works in. Every staff member can see Pending approvals, and approves only what their own permissions cover.</div>
+    </div>
+
+    <h2 id="matrix">The permission matrix</h2>
+    <p>Every staff action needs one named permission. This table is the code's map (policy <code>staff-permissions@2026-12-01</code>), before any separation-of-duties rule removes something. Each admin page and each staff-home card appears only to people who hold its permission; anyone else gets "not found". The pages column links to <a href="admin.html">the admin dashboard</a>.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Permission</th><th>What it covers</th><th>Senior admin</th><th>Trust &amp; safety</th><th>Identity</th><th>Compliance</th><th>Finance</th><th>Privacy</th><th>Support</th><th>Pages</th></tr>
+      <tr><td><code>identity.review</code></td><td>Identity checks, name changes, re-verification</td><td>✓</td><td></td><td>✓</td><td></td><td></td><td></td><td></td><td><a href="admin.html#identity">identity</a>, <a href="admin.html#name-changes">name-changes</a></td></tr>
+      <tr><td><code>identity.images</code></td><td>ID document photos and selfies</td><td>✓</td><td></td><td>✓</td><td></td><td></td><td></td><td></td><td><a href="admin.html#identity">identity</a>, <a href="admin.html#profiles">profiles</a>, <a href="admin.html#media">media</a></td></tr>
+      <tr><td><code>recovery.decide</code></td><td>Account recovery decisions</td><td>✓</td><td></td><td>✓</td><td></td><td></td><td></td><td></td><td>No admin page found</td></tr>
+      <tr><td><code>application.review</code></td><td>Read applications, decide single checks, ask for more information</td><td>✓</td><td></td><td>✓</td><td>✓</td><td></td><td></td><td></td><td><a href="admin.html#applications">applications</a></td></tr>
+      <tr><td><code>application.decide</code></td><td>Approve or reject applications, host re-reviews, the policy review, representatives</td><td>✓</td><td></td><td></td><td>✓</td><td></td><td></td><td></td><td><a href="admin.html#applications">applications</a>, <a href="admin.html#host-reviews">host-reviews</a>, <a href="admin.html#representations">representations</a></td></tr>
+      <tr><td><code>profile.review</code></td><td>Personality pages: publication, public role, edits, credentials, visibility</td><td>✓</td><td>✓</td><td></td><td></td><td></td><td></td><td></td><td><a href="admin.html#profiles">profiles</a></td></tr>
+      <tr><td><code>media.review</code></td><td>Photos and videos: check and take down</td><td>✓</td><td>✓</td><td></td><td></td><td></td><td></td><td></td><td><a href="admin.html#media">media</a></td></tr>
+      <tr><td><code>experience.review</code></td><td>Experiences and high-value listings</td><td>✓</td><td>✓</td><td></td><td>✓</td><td></td><td></td><td></td><td><a href="admin.html#experiences">experiences</a>, <a href="admin.html#high-value">high-value</a></td></tr>
+      <tr><td><code>event.review</code></td><td>Group events, their documents, and events to check</td><td>✓</td><td>✓</td><td></td><td>✓</td><td></td><td></td><td></td><td><a href="admin.html#events">events</a>, <a href="admin.html#event-completions">event-completions</a></td></tr>
+      <tr><td><code>venue.review</code></td><td>Venue suggestions and venue and offer proof</td><td>✓</td><td>✓</td><td></td><td></td><td></td><td></td><td></td><td><a href="admin.html#venues">venues</a>, <a href="admin.html#compliance">compliance</a></td></tr>
+      <tr><td><code>booking.review</code></td><td>Read requests, bookings and booking queues; take cases, notes, status</td><td>✓</td><td>✓</td><td></td><td></td><td>✓</td><td></td><td>✓</td><td><a href="admin.html#requests">requests</a>, <a href="admin.html#booking-reviews">booking-reviews</a>, <a href="admin.html#no-show-reports">no-show-reports</a> and other booking queues</td></tr>
+      <tr><td><code>booking.decide</code></td><td>Money decisions on bookings, refunds sent again, goodwill refunds</td><td>✓</td><td>✓</td><td></td><td></td><td>✓</td><td></td><td></td><td><a href="admin.html#booking-reviews">booking-reviews</a>, <a href="admin.html#refunds">refunds</a>, <a href="admin.html#consumer-rights">consumer-rights</a></td></tr>
+      <tr><td><code>safety.incidents</code></td><td>Safety cases and Live now</td><td>✓</td><td>✓</td><td></td><td></td><td></td><td></td><td></td><td><a href="admin.html#safety">safety</a></td></tr>
+      <tr><td><code>users.view</code></td><td>Look up an account</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td><a href="admin.html#sanctions">sanctions</a> (read)</td></tr>
+      <tr><td><code>users.restrict</code></td><td>Apply, confirm and lift sanctions steps</td><td>✓</td><td>✓</td><td></td><td></td><td></td><td></td><td></td><td><a href="admin.html#sanctions">sanctions</a></td></tr>
+      <tr><td><code>appeals.decide</code></td><td>Appeals and their questions</td><td>✓</td><td>✓</td><td></td><td>✓</td><td></td><td></td><td></td><td><a href="admin.html#appeals">appeals</a>, <a href="admin.html#sanctions">sanctions</a></td></tr>
+      <tr><td><code>messages.moderate</code></td><td>Flagged messages, reading and locking conversations</td><td>✓</td><td>✓</td><td></td><td></td><td></td><td></td><td></td><td><a href="admin.html#messages">messages</a></td></tr>
+      <tr><td><code>reviews.moderate</code></td><td>Review moderation and disputes</td><td>✓</td><td>✓</td><td></td><td></td><td></td><td></td><td></td><td><a href="admin.html#reviews">reviews</a>, <a href="admin.html#review-disputes">review-disputes</a></td></tr>
+      <tr><td><code>support.tickets</code></td><td>Support tickets</td><td>✓</td><td></td><td></td><td></td><td></td><td></td><td>✓</td><td><a href="admin.html#support">support</a></td></tr>
+      <tr><td><code>payout.view</code></td><td>See refunds, chargebacks, payouts and reconciliation</td><td>✓</td><td></td><td></td><td></td><td>✓</td><td></td><td></td><td><a href="admin.html#refunds">refunds</a>, <a href="admin.html#chargebacks">chargebacks</a>, <a href="admin.html#payout-exceptions">payout-exceptions</a>, <a href="admin.html#reconciliation">reconciliation</a></td></tr>
+      <tr><td><code>payout.release</code></td><td>Settle unknown payouts, retry failed ones</td><td></td><td></td><td></td><td></td><td>✓</td><td></td><td></td><td><a href="admin.html#payout-exceptions">payout-exceptions</a></td></tr>
+      <tr><td><code>payout.beneficiary</code></td><td>Change a payout beneficiary</td><td></td><td></td><td></td><td></td><td>✓</td><td></td><td></td><td>No admin page found</td></tr>
+      <tr><td><code>payout.hold</code></td><td>Place and end payout holds</td><td>✓</td><td>✓</td><td></td><td>✓</td><td>✓</td><td></td><td></td><td><a href="admin.html#holds">holds</a></td></tr>
+      <tr><td><code>payout.disputes</code></td><td>Record chargeback evidence sent</td><td>✓</td><td></td><td></td><td></td><td>✓</td><td></td><td></td><td><a href="admin.html#chargebacks">chargebacks</a></td></tr>
+      <tr><td><code>high_value.view</code></td><td>The high-value booking queue</td><td>✓</td><td>✓</td><td></td><td>✓</td><td>✓</td><td></td><td></td><td><a href="admin.html#high-value-bookings">high-value-bookings</a></td></tr>
+      <tr><td><code>high_value.finance</code></td><td>Finance's approval of a high-value booking</td><td>✓</td><td></td><td></td><td></td><td>✓</td><td></td><td></td><td><a href="admin.html#high-value-bookings">high-value-bookings</a></td></tr>
+      <tr><td><code>high_value.compliance</code></td><td>Compliance's approval of a high-value booking (never the same person as Finance's)</td><td>✓</td><td></td><td></td><td>✓</td><td></td><td></td><td></td><td><a href="admin.html#high-value-bookings">high-value-bookings</a></td></tr>
+      <tr><td><code>screening.review</code></td><td>Sanctions, PEP and fraud screening cases</td><td>✓</td><td></td><td></td><td>✓</td><td></td><td></td><td></td><td><a href="admin.html#screening">screening</a></td></tr>
+      <tr><td><code>privacy.requests</code></td><td>Privacy requests and data retention runs</td><td>✓</td><td></td><td></td><td></td><td></td><td>✓</td><td></td><td><a href="admin.html#privacy">privacy</a>, <a href="admin.html#retention">retention</a></td></tr>
+      <tr><td><code>breach.manage</code></td><td>The breach register</td><td>✓</td><td></td><td></td><td></td><td></td><td>✓</td><td></td><td><a href="admin.html#breaches">breaches</a></td></tr>
+      <tr><td><code>audit.view</code></td><td>Search and export the audit log, check its chain, see sensitive access</td><td>✓</td><td></td><td></td><td></td><td></td><td>✓</td><td></td><td><a href="admin.html#audit">audit</a>, <a href="admin.html#sensitive-access">sensitive-access</a></td></tr>
+      <tr><td><code>legal.manage</code></td><td>Draft and publish legal documents</td><td>✓</td><td></td><td></td><td>✓</td><td></td><td></td><td></td><td><a href="admin.html#legal">legal</a></td></tr>
+      <tr><td><code>jurisdiction.manage</code></td><td>Where paid bookings, events and payouts are open</td><td>✓</td><td></td><td></td><td>✓</td><td></td><td></td><td></td><td><a href="admin.html#jurisdictions">jurisdictions</a></td></tr>
+      <tr><td><code>dependency.manage</code></td><td>The register of outside approvals</td><td>✓</td><td></td><td></td><td>✓</td><td></td><td></td><td></td><td><a href="admin.html#dependencies">dependencies</a></td></tr>
+      <tr><td><code>feature.manage</code></td><td>Feature rules</td><td>✓</td><td></td><td></td><td></td><td></td><td></td><td></td><td><a href="admin.html#feature-rules">feature-rules</a></td></tr>
+      <tr><td><code>jobs.manage</code></td><td>Background jobs and dead letters</td><td>✓</td><td></td><td></td><td></td><td></td><td></td><td></td><td><a href="admin.html#jobs">jobs</a></td></tr>
+      <tr><td><code>analytics.view</code></td><td>Product events, funnels, cohorts, supply</td><td>✓</td><td></td><td></td><td></td><td></td><td></td><td></td><td><a href="admin.html#analytics">analytics</a></td></tr>
+      <tr><td><code>metrics.view</code></td><td>Operations metrics</td><td>✓</td><td></td><td></td><td></td><td>✓</td><td></td><td></td><td><a href="admin.html#metrics">metrics</a></td></tr>
+      <tr><td><code>staff.manage</code></td><td>Grant and revoke staff roles</td><td>✓</td><td></td><td></td><td></td><td></td><td></td><td></td><td><a href="admin.html#staff">staff</a></td></tr>
+    </table></div>
+    <p class="note">Three pages need no permission, only a staff account with two-step verification confirmed: the staff home, <a href="admin.html#approvals">Pending approvals</a> and <a href="admin.html#access-reason">the reason page</a>.</p>
+
+    <h2 id="separation">Separation of duties</h2>
+    <p>Three duties must never sit with the same person (NOB-302, decision 26). The system refuses a grant that would combine them, and on every request it still withholds the forbidden permission, even if a bad combination were put in the database by hand.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Rule</th><th>What it means</th><th>How it works</th></tr>
+      <tr><td><code>IDENTITY_NO_PAYOUTS</code></td><td>Identity staff cannot issue payouts.</td><td>Anyone holding <code>identity.review</code> or <code>identity.images</code> never gets <code>payout.release</code>.</td></tr>
+      <tr><td><code>FINANCE_NO_ID_IMAGES</code></td><td>Finance cannot view identity documents.</td><td>Anyone with the Finance role never gets <code>identity.images</code>.</td></tr>
+      <tr><td><code>TRUST_NO_BENEFICIARY</code></td><td>Trust &amp; safety cannot change a payout beneficiary.</td><td>Anyone with the Trust &amp; safety role never gets <code>payout.beneficiary</code>.</td></tr>
+    </table></div>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart LR
+  I["Holds identity review or ID photos"] -->|never gets| R["Release payouts"]
+  F["Holds the Finance role"] -->|never gets| M["See ID photos"]
+  T["Holds the Trust and safety role"] -->|never gets| B["Change a payout beneficiary"]
+  G["A grant that would break a rule"] --> X["Refused with STAFF_ROLE_CONFLICT"]
+      </pre>
+      <div class="caption">The three separation-of-duties rules, and what happens to a grant that would break one.</div>
+    </div>
+    <p>Examples: Finance plus Identity reviewer, or Finance plus Senior admin, breaks the first two rules. Finance plus Trust &amp; safety breaks the third. Senior admins hold no payout-release or beneficiary permission, so the identity rule never bites them. There is no temporary access to ID photos for Finance (decision 27).</p>
+
+    <h2 id="managing">Granting, revoking and temporary roles</h2>
+    <p>Senior admins manage roles on <a href="admin.html#staff">Staff roles</a> (<code>/admin/staff</code>).</p>
+    <ul>
+      <li><strong>Grant</strong> a role with a reason (3 to 300 characters) and, for a <strong>temporary role</strong>, an end date in the future. A temporary role shows "until" its date and stops working then, for example to cover a weekend.</li>
+      <li><strong>Revoke</strong> a role with a reason. It applies from the person's next request.</li>
+      <li><strong>Staff accounts only.</strong> Only accounts with the staff role can hold roles.</li>
+      <li><strong>Always one Senior admin.</strong> The last one cannot be removed. Grant the role to someone else first.</li>
+      <li><strong>Fresh code.</strong> Both grant and revoke need the two-step code entered in the last 10 minutes.</li>
+      <li><strong>Second person.</strong> Granting Senior admin or Finance waits for another Senior admin in Pending approvals. Every other grant, and every revoke, applies at once.</li>
+      <li><strong>Audited.</strong> Every grant and revoke is written to the audit log with who did it and why.</li>
+    </ul>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  A["Senior admin picks a person, a role, an optional end date and a reason"] --> B["Code again if the last one is over 10 minutes old"]
+  B --> C{"Would it break a separation-of-duties rule?"}
+  C -->|Yes| D["Refused at once"]
+  C -->|No| E{"Senior admin or Finance role?"}
+  E -->|No| G["Granted at once"]
+  E -->|Yes| F["Waits in Pending approvals for another Senior admin"]
+  F -->|approved within 48 hours| G
+  F -->|declined or expired| N["Not granted"]
+  G --> H["Audited, applies on the next request"]
+  H --> T{"End date set?"}
+  T -->|Yes| U["Stops working on that date"]
+  T -->|No| V["Stays until revoked"]
+      </pre>
+      <div class="caption">How a role is granted: the duty check, the second Senior admin for the two most powerful roles, and temporary roles.</div>
+    </div>
+
+    <h2 id="mfa">Staff two-step verification</h2>
+    <p>Staff pages need two-step verification, confirmed in the session itself (NOB-306, decision 106). The switch <code>STAFF_MFA_REQUIRED</code> is on by default.</p>
+    <ul>
+      <li><strong>Not set up:</strong> every admin page shows "Turn on two-step verification" with a link to the sign-in and security page. An authenticator app, a text message code or a passkey counts.</li>
+      <li><strong>Set up, but this session was signed in without it:</strong> "Confirm it's you". Entering the code once opens staff pages for the rest of the session.</li>
+      <li>"Trust this device for 30 days" never skips the code for staff. A passkey-only staff member confirms on the website with a backup code.</li>
+      <li>The staff home hides its cards until this is done.</li>
+    </ul>
+    <p>Some actions need the code again, within the last 10 minutes (decision 107):</p>
+    <div class="table-wrap"><table>
+      <tr><th>Action</th><th>Page</th></tr>
+      <tr><td>Approving a four-eyes request</td><td><a href="admin.html#approvals">approvals</a></td></tr>
+      <tr><td>Seeing ID photos</td><td><a href="admin.html#identity">identity</a>, <a href="admin.html#profiles">profiles</a>, <a href="admin.html#media">media</a></td></tr>
+      <tr><td>Granting or revoking a staff role</td><td><a href="admin.html#staff">staff</a></td></tr>
+      <tr><td>A suspension or a ban (a warning or a safety hold does not need it)</td><td><a href="admin.html#sanctions">sanctions</a></td></tr>
+      <tr><td>Sending a refund again, a goodwill refund</td><td><a href="admin.html#refunds">refunds</a></td></tr>
+      <tr><td>Settling an unknown payout, retrying failed payouts</td><td><a href="admin.html#payout-exceptions">payout-exceptions</a></td></tr>
+      <tr><td>Ending a payout hold</td><td><a href="admin.html#holds">holds</a></td></tr>
+    </table></div>
+    <p>Reading, declining or withdrawing a request, warnings and safety holds do not need it.</p>
+
+    <h2 id="reasons">Sensitive access reasons</h2>
+    <p>Before opening a member's ID photos, legal name, where they were, evidence files or guests' names, a staff member says why (NOB-305, decisions 108 and 109). Files and photos are refused without a reason. Names and locations inside staff views are hidden instead ("Hidden · Say why to see it"), so the queues keep working. Queues never show legal names.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Reason</th><th>What else is needed</th></tr>
+      <tr><td>A safety incident</td><td rowspan="5">The case reference</td></tr>
+      <tr><td>A guest, no-show or review report</td></tr>
+      <tr><td>A booking under review</td></tr>
+      <tr><td>An appeal</td></tr>
+      <tr><td>A legal or law-enforcement request</td></tr>
+      <tr><td>Reviewing their identity check</td><td rowspan="2">Nothing more</td></tr>
+      <tr><td>Reviewing their page or a photo</td></tr>
+      <tr><td>A fraud or payment check</td><td rowspan="3">Their own words, 10 characters or more</td></tr>
+      <tr><td>The member's own request</td></tr>
+      <tr><td>Something else</td></tr>
+    </table></div>
+    <ul>
+      <li>One reason covers that member's records for <strong>30 minutes</strong> (<code>SENSITIVE_ACCESS_MINUTES</code>). It belongs to the staff member who gave it; a colleague gives their own.</li>
+      <li>ID photos also need <code>identity.images</code> and a fresh code.</li>
+      <li>Every record shown is logged with the reason. If the log row cannot be written, the record is not shown.</li>
+      <li>Reading the conversation around a flagged message asks for its own reason on <a href="admin.html#messages">Flagged messages</a>.</li>
+      <li>The Privacy officer and Senior admins see who opened what, and why, on <a href="admin.html#sensitive-access">Sensitive record access</a>.</li>
+    </ul>
+
+    <h2 id="second-person">When a second person must approve</h2>
+    <p>The riskiest actions wait for a second staff member who holds the same permission, on <a href="admin.html#approvals">Pending approvals</a>, within 48 hours (NOB-303, decision 29). Nobody can approve their own request. The money line is USD 20,000 (decision 11). The full list, with the page each action is on, is in <a href="admin.html#four-eyes-path">the admin dashboard</a>. In short:</p>
+    <ul>
+      <li>money decisions on bookings of USD 20,000 or more, including large refunds and payouts;</li>
+      <li>emergency waivers, bans, and ending a legal, policy, regulatory or high-value payout hold;</li>
+      <li>granting Senior admin or Finance;</li>
+      <li>clearing a high-value listing, and publishing a legal document;</li>
+      <li>opening a place, switching a feature rule on, and approving an outside approval.</li>
+    </ul>
+    <p>Because the approver must hold the same permission, some approvals can only come from certain roles. A payout settled on Payout exceptions needs <code>payout.release</code>, so only another Finance staff member can approve it. Granting Senior admin or Finance needs a second Senior admin.</p>
+
+    <h2 id="records">Decision records and the audit log</h2>
+    <ul>
+      <li><strong>Audit log.</strong> Every staff write is recorded before it runs and after, with the person, their roles, the permission, the reason and the policy version (decision 28). If the first row cannot be written, the action does not happen. The log is append-only and hash-chained; Senior admins and the Privacy officer can check the chain on <a href="admin.html#audit">Audit log</a>.</li>
+      <li><strong>Decision records.</strong> Decisions on identity, applications, pages and photos, offers, review moderation, sanctions, no-shows and booking reviews each leave one record: who decided, any four-eyes approver, the reason, the policy version, any override with its justification, and the appeal path the member saw (NOB-307, decisions 110 to 112).</li>
+      <li><strong>Overrides.</strong> Going against what the system recommends needs a written justification of 20 characters or more: verifying a flagged identity check, approving flagged offer wording, or skipping a sanctions step.</li>
+    </ul>
+
+    <h2 id="days">What each role's day looks like</h2>
+    <p>Every role starts on the staff home, sees only its own cards, and can open <a href="admin.html#approvals">Pending approvals</a>. Every role can also look a member up on <a href="admin.html#sanctions">Sanctions</a> (read only, through <code>users.view</code>).</p>
+
+    <h3 id="day-senior-admin">Senior admin</h3>
+    <p>Can open every page. In practice: watches <a href="admin.html#approvals">Pending approvals</a> as the second person for other Senior admins; manages the team on <a href="admin.html#staff">Staff roles</a>; switches features on <a href="admin.html#feature-rules">Feature rules</a>; checks <a href="admin.html#jobs">Background jobs</a> for dead letters; reads <a href="admin.html#analytics">Product events</a> and <a href="admin.html#metrics">Operations metrics</a>. The last four are theirs alone (metrics shared with Finance). They can step into any queue. What they cannot do: release or settle payouts (<a href="admin.html#payout-exceptions">Payout exceptions</a> shows them no buttons), change a payout beneficiary, or give both the Finance and the Compliance approval on one <a href="admin.html#high-value-bookings">high-value booking</a>.</p>
+
+    <h3 id="day-trust-safety">Trust &amp; safety</h3>
+    <ul>
+      <li><strong>Live safety:</strong> go on duty on <a href="admin.html#safety">Live now</a>, answer urgent cases on <a href="admin.html#safety">Safety cases</a>.</li>
+      <li><strong>Accounts:</strong> apply, confirm and lift steps on <a href="admin.html#sanctions">Sanctions</a> (a ban needs a second person); decide <a href="admin.html#appeals">Appeals</a>.</li>
+      <li><strong>Moderation:</strong> <a href="admin.html#messages">Flagged messages</a>, <a href="admin.html#reviews">Review moderation</a>, <a href="admin.html#review-disputes">Review disputes</a>.</li>
+      <li><strong>Content:</strong> <a href="admin.html#profiles">Personality pages</a>, <a href="admin.html#media">Photos and videos</a>, <a href="admin.html#experiences">Experiences</a>, <a href="admin.html#high-value">High-value listings</a>, <a href="admin.html#events">Events</a>, <a href="admin.html#event-completions">Events to check</a>, <a href="admin.html#venues">Venues</a>, <a href="admin.html#compliance">Venue and offer proof</a>.</li>
+      <li><strong>Bookings:</strong> decide <a href="admin.html#booking-reviews">Meeting reviews</a>, <a href="admin.html#no-show-reports">No-show reports</a>, <a href="admin.html#guest-reports">Guest reports</a>, <a href="admin.html#conduct-reviews">Conduct reviews</a>, <a href="admin.html#roster-changes">Companion changes</a>, <a href="admin.html#access-support">Access support</a>, <a href="admin.html#consumer-rights">Consumer-rights claims</a>; read <a href="admin.html#requests">Booking requests</a>; do the phone check on <a href="admin.html#high-value-bookings">High-value bookings</a>.</li>
+      <li><strong>Money:</strong> place and end <a href="admin.html#holds">Payout holds</a>. No access to the finance queues.</li>
+      <li>Never: ID photos, or changing a payout beneficiary.</li>
+    </ul>
+
+    <h3 id="day-identity">Identity reviewer</h3>
+    <ul>
+      <li>Work through <a href="admin.html#identity">Identity reviews</a>, including documents no longer accepted and risk signals.</li>
+      <li>Decide <a href="admin.html#name-changes">Name changes</a>.</li>
+      <li>On <a href="admin.html#applications">Personality applications</a>: read, decide single checks (except the policy review), ask for more information. The final decision belongs to a Compliance approver.</li>
+      <li>Account recovery decisions are theirs too, but no admin page for them was found.</li>
+      <li>Never: releasing payouts.</li>
+    </ul>
+
+    <h3 id="day-compliance">Compliance approver</h3>
+    <ul>
+      <li>Decide <a href="admin.html#applications">Personality applications</a>, <a href="admin.html#host-reviews">Host re-reviews</a> and <a href="admin.html#representations">Representative authority</a>.</li>
+      <li>Review <a href="admin.html#experiences">Experiences</a>, <a href="admin.html#high-value">High-value listings</a>, <a href="admin.html#events">Events</a> and <a href="admin.html#event-completions">Events to check</a>.</li>
+      <li>Clear or confirm <a href="admin.html#screening">Screening</a> cases; give the Compliance approval on <a href="admin.html#high-value-bookings">High-value bookings</a>.</li>
+      <li>Decide <a href="admin.html#appeals">Appeals</a>; place and end <a href="admin.html#holds">Payout holds</a>.</li>
+      <li>Run the rules: open and close places on <a href="admin.html#jurisdictions">Jurisdictions</a>, keep <a href="admin.html#dependencies">External approvals</a> up to date, draft and publish <a href="admin.html#legal">Legal documents</a>. Each opening or publishing waits for a second Compliance approver (or Senior admin).</li>
+    </ul>
+
+    <h3 id="day-finance">Finance</h3>
+    <ul>
+      <li>Work the finance queues: <a href="admin.html#refunds">Refunds</a> (send again, goodwill), <a href="admin.html#chargebacks">Chargebacks</a> (record evidence), <a href="admin.html#payout-exceptions">Payout exceptions</a> (the only role that settles and retries payouts).</li>
+      <li>Check <a href="admin.html#reconciliation">Reconciliation</a> and ledger health; place and end <a href="admin.html#holds">Payout holds</a>.</li>
+      <li>Give the Finance approval on <a href="admin.html#high-value-bookings">High-value bookings</a>.</li>
+      <li>Decide money on bookings: <a href="admin.html#booking-reviews">Meeting reviews</a>, <a href="admin.html#no-show-reports">No-show reports</a>, <a href="admin.html#consumer-rights">Consumer-rights claims</a> and the other booking queues.</li>
+      <li>Read <a href="admin.html#metrics">Operations metrics</a>.</li>
+      <li>Never: ID photos.</li>
+    </ul>
+
+    <h3 id="day-privacy">Privacy officer</h3>
+    <ul>
+      <li>Answer <a href="admin.html#privacy">Privacy requests</a> before their legal deadline.</li>
+      <li>Run and check <a href="admin.html#retention">Data retention</a>.</li>
+      <li>Keep the <a href="admin.html#breaches">breach register</a>: record, assess, record notices.</li>
+      <li>Check the <a href="admin.html#audit">Audit log</a> and its chain, and review <a href="admin.html#sensitive-access">Sensitive record access</a>.</li>
+    </ul>
+
+    <h3 id="day-support">Support</h3>
+    <ul>
+      <li>Work the <a href="admin.html#support">Support inbox</a>: assign, reply, resolve, close.</li>
+      <li>Read <a href="admin.html#requests">Booking requests</a> and the booking queues to answer members. On <a href="admin.html#booking-reviews">Meeting reviews</a> they can take a case, set its status and add notes; on <a href="admin.html#no-show-reports">No-show reports</a> they can ask either side a question. Decisions belong to Trust &amp; safety, Finance or a Senior admin.</li>
+    </ul>
+
+    <h2 id="sources">Sources</h2>
+    <p class="source">From <a href="../staff-roles.md">staff-roles.md</a>, <a href="../four-eyes.md">four-eyes.md</a>, <a href="../staff-mfa.md">staff-mfa.md</a>, <a href="../sensitive-access.md">sensitive-access.md</a>, <a href="../staff-decisions.md">staff-decisions.md</a>, <a href="../staff-queues.md">staff-queues.md</a>, <a href="../audit-log.md">audit-log.md</a>, <a href="../finance-queues.md">finance-queues.md</a> and <a href="../decision-log-2026-11-16-17.md">the decision log</a> (decisions 11, 24 to 29, 106 to 112). Code: <code>apps/api/src/modules/staff/domain/permissions.ts</code> (the matrix), the admin pages under <code>apps/web/src/app/(site)/admin/</code> and the staff home.</p>
+    <footer>NOBILORD handbook · written from the docs and code as of 6 December 2026.</footer>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="nav.js"></script>
+</body>
+</html>

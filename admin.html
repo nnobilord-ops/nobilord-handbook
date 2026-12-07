@@ -1,0 +1,941 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The admin dashboard · NOBILORD handbook</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout">
+  <nav class="side"></nav>
+  <main>
+    <h1>The admin dashboard</h1>
+    <p class="lede">Every staff page on the website, grouped by job. For each page: its address, what staff see there, what they can do or change, the permission it needs, and whether a second staff member must approve. Staff use these pages. Founders can use this page to see what the team can and cannot do.</p>
+    <ul class="toc">
+      <li><a href="#overview">The groups at a glance</a></li>
+      <li><a href="#getting-in">How staff get in</a></li>
+      <li><a href="#home">The staff home and its cards</a></li>
+      <li><a href="#four-eyes-path">Four-eyes: the second person</a></li>
+      <li><a href="#sensitive">Saying why before opening a record</a></li>
+      <li><a href="#configurable">Everything staff can configure</a></li>
+      <li><a href="#g-people">People and identity</a></li>
+      <li><a href="#g-content">Content and listings</a></li>
+      <li><a href="#g-bookings">Bookings and events</a></li>
+      <li><a href="#g-money">Money</a></li>
+      <li><a href="#g-safety">Safety, conduct and support</a></li>
+      <li><a href="#g-privacy">Privacy and legal</a></li>
+      <li><a href="#g-platform">Platform</a></li>
+      <li><a href="#gaps">Gaps found while writing this page</a></li>
+      <li><a href="#sources">Sources</a></li>
+    </ul>
+
+    <h2 id="overview">The groups at a glance</h2>
+    <p>There are 50 staff pages under <code>/admin</code>. Staff reach them from cards on their home page. Each card and each page appears only when the staff member's role gives the permission it needs (see <a href="roles.html">Staff roles and permissions</a>). The riskiest actions on several pages do not run straight away. They wait in <a href="#approvals">Pending approvals</a> for a second staff member.</p>
+
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart LR
+  H["Staff home: one card per page the person may use"]
+  H --> P["People and identity: 7 pages"]
+  H --> C["Content and listings: 8 pages"]
+  H --> B["Bookings and events: 8 pages"]
+  H --> M["Money: 6 pages"]
+  H --> S["Safety, conduct and support: 7 pages"]
+  H --> L["Privacy and legal: 7 pages"]
+  H --> X["Platform: 7 pages"]
+  P -->|Senior admin or Finance grants| A["Pending approvals"]
+  C -->|high-value listings| A
+  B -->|decisions of USD 20,000 or more| A
+  M -->|large refunds, payouts, serious holds| A
+  S -->|bans| A
+  L -->|publishing a legal document| A
+  X -->|opening places, switching features on| A
+      </pre>
+      <div class="caption">The seven groups of staff pages, and the kinds of action that go to a second person.</div>
+    </div>
+
+    <div class="table-wrap"><table>
+      <tr><th>Group</th><th>Pages</th></tr>
+      <tr><td><a href="#g-people">People and identity</a></td><td><a href="#identity">identity</a>, <a href="#applications">applications</a>, <a href="#profiles">profiles</a>, <a href="#name-changes">name-changes</a>, <a href="#representations">representations</a>, <a href="#host-reviews">host-reviews</a>, <a href="#staff">staff</a></td></tr>
+      <tr><td><a href="#g-content">Content and listings</a></td><td><a href="#experiences">experiences</a>, <a href="#high-value">high-value</a>, <a href="#events">events</a>, <a href="#media">media</a>, <a href="#venues">venues</a>, <a href="#compliance">compliance</a>, <a href="#reviews">reviews</a>, <a href="#review-disputes">review-disputes</a></td></tr>
+      <tr><td><a href="#g-bookings">Bookings and events</a></td><td><a href="#requests">requests</a>, <a href="#high-value-bookings">high-value-bookings</a>, <a href="#booking-reviews">booking-reviews</a>, <a href="#no-show-reports">no-show-reports</a>, <a href="#guest-reports">guest-reports</a>, <a href="#roster-changes">roster-changes</a>, <a href="#access-support">access-support</a>, <a href="#event-completions">event-completions</a></td></tr>
+      <tr><td><a href="#g-money">Money</a></td><td><a href="#refunds">refunds</a>, <a href="#chargebacks">chargebacks</a>, <a href="#payout-exceptions">payout-exceptions</a>, <a href="#holds">holds</a>, <a href="#reconciliation">reconciliation</a>, <a href="#consumer-rights">consumer-rights</a></td></tr>
+      <tr><td><a href="#g-safety">Safety, conduct and support</a></td><td><a href="#safety">safety</a>, <a href="#sanctions">sanctions</a>, <a href="#screening">screening</a>, <a href="#messages">messages</a>, <a href="#conduct-reviews">conduct-reviews</a>, <a href="#appeals">appeals</a>, <a href="#support">support</a></td></tr>
+      <tr><td><a href="#g-privacy">Privacy and legal</a></td><td><a href="#privacy">privacy</a>, <a href="#retention">retention</a>, <a href="#breaches">breaches</a>, <a href="#legal">legal</a>, <a href="#audit">audit</a>, <a href="#sensitive-access">sensitive-access</a>, <a href="#access-reason">access-reason</a></td></tr>
+      <tr><td><a href="#g-platform">Platform</a></td><td><a href="#feature-rules">feature-rules</a>, <a href="#jurisdictions">jurisdictions</a>, <a href="#dependencies">dependencies</a>, <a href="#approvals">approvals</a>, <a href="#jobs">jobs</a>, <a href="#analytics">analytics</a>, <a href="#metrics">metrics</a></td></tr>
+    </table></div>
+
+    <h2 id="getting-in">How staff get in</h2>
+    <p>A staff account is a member account with the staff role. It needs three things before it can use a page.</p>
+    <ol>
+      <li><strong>Two-step verification, confirmed in this session</strong> (NOB-306, decision 106). Until then, every admin page shows a card in place of the page:
+        <ul>
+          <li><strong>"Turn on two-step verification"</strong> when no method is set up. Its button, "Go to sign-in and security", opens <code>/account/security</code>. An authenticator app or a text message code both work.</li>
+          <li><strong>"Confirm it's you"</strong> when the session was signed in without the code. "Confirm with your code" opens the usual code dialog. Confirming once lasts the whole session.</li>
+        </ul>
+        "Trust this device" never skips the code for staff. A staff member who uses only passkeys confirms on the website with a backup code. The API refuses every staff call the same way (<code>STAFF_MFA_REQUIRED</code>).</li>
+      <li><strong>A role.</strong> A new staff account starts with no role and cannot open any admin page. A Senior admin grants roles on <a href="#staff">Staff roles</a>.</li>
+      <li><strong>The page's permission.</strong> Without it, the page answers "not found", exactly as it does for a member who is not staff. The API checks the same permission again on every call.</li>
+    </ol>
+    <p>Some actions also need a <strong>fresh code</strong>: the code entered in the last 10 minutes (decision 107). These are approving a four-eyes request, seeing ID photos, granting or revoking a staff role, a suspension or a ban, and the money actions marked "step-up" below. The website asks for the code and then runs the action again.</p>
+    <p>Every staff change is written to the audit log before it runs and after (decision 28). If the first row cannot be written, the action does not happen. Actions marked "reason required" below refuse to run without a written reason.</p>
+
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  A["Staff member signs in"] --> B{"Two-step verification turned on?"}
+  B -->|No| C["Card: Turn on two-step verification"]
+  C --> D["Sign-in and security page"]
+  D --> B
+  B -->|Yes| E{"Session confirmed with the code?"}
+  E -->|No| F["Card: Confirm it is you"]
+  F --> G["Enter the code once for the session"]
+  G --> H
+  E -->|Yes| H["Staff home with the cards their roles allow"]
+  H --> I{"Holds the page permission?"}
+  I -->|No| J["Page answers not found"]
+  I -->|Yes| K["Admin page opens"]
+  K --> L{"Sensitive action?"}
+  L -->|Yes| M["Code again if the last one is over 10 minutes old"]
+  L -->|No| N["Action runs and is audited"]
+  M --> N
+      </pre>
+      <div class="caption">From sign-in to an admin page: the two-step gate, the role and permission check, and the fresh code for sensitive actions.</div>
+    </div>
+
+    <h2 id="home">The staff home and its cards</h2>
+    <p>Staff land on <code>/home</code>. It shows one card per staff page they may use. A card is highlighted when its count is above zero. Until two-step verification is ready, no cards or counts show; the two-step prompt takes their place. Some cards show no count on purpose: the Data breaches card, for example, because every read of the register is audited.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Card</th><th>Opens</th><th>Permission</th><th>Shows</th></tr>
+      <tr><td>Safety cases</td><td><a href="#safety">/admin/safety</a>, Live now</td><td><code>safety.incidents</code></td><td>Open and urgent cases, what is live, your duty state, coverage gaps</td></tr>
+      <tr><td>Support</td><td><a href="#support">/admin/support</a></td><td><code>support.tickets</code></td><td>Open and overdue tickets</td></tr>
+      <tr><td>Applications and identity</td><td><a href="#applications">applications</a>, <a href="#representations">representations</a>, <a href="#name-changes">name-changes</a></td><td><code>application.review</code>, <code>application.decide</code>, <code>identity.review</code></td><td>Waiting applications</td></tr>
+      <tr><td>Messages</td><td><a href="#messages">/admin/messages</a></td><td><code>messages.moderate</code></td><td>Flags waiting</td></tr>
+      <tr><td>Reviews</td><td><a href="#reviews">/admin/reviews</a></td><td><code>reviews.moderate</code></td><td>Held reviews</td></tr>
+      <tr><td>Appeals</td><td><a href="#appeals">/admin/appeals</a></td><td><code>appeals.decide</code></td><td>Open appeals</td></tr>
+      <tr><td>Identity reviews</td><td><a href="#identity">/admin/identity</a></td><td><code>identity.review</code></td><td>Checks waiting</td></tr>
+      <tr><td>Experience reviews</td><td><a href="#experiences">/admin/experiences</a>, <a href="#high-value">high-value</a></td><td><code>experience.review</code></td><td>Waiting count</td></tr>
+      <tr><td>Venue suggestions</td><td><a href="#venues">/admin/venues</a></td><td><code>venue.review</code></td><td>Waiting count</td></tr>
+      <tr><td>Venue and offer proof</td><td><a href="#compliance">/admin/compliance</a></td><td><code>venue.review</code></td><td>Proof to check and expired</td></tr>
+      <tr><td>Event reviews</td><td><a href="#events">/admin/events</a></td><td><code>event.review</code>, and group events switched on</td><td>Waiting count</td></tr>
+      <tr><td>Events to check</td><td><a href="#event-completions">/admin/event-completions</a></td><td><code>event.review</code></td><td>Waiting count</td></tr>
+      <tr><td>Pending approvals</td><td><a href="#approvals">/admin/approvals</a></td><td>Any staff member</td><td>How many requests wait for you</td></tr>
+      <tr><td>Jurisdictions</td><td><a href="#jurisdictions">/admin/jurisdictions</a></td><td><code>jurisdiction.manage</code></td><td>No count</td></tr>
+      <tr><td>Feature rules</td><td><a href="#feature-rules">/admin/feature-rules</a></td><td><code>feature.manage</code></td><td>No count</td></tr>
+      <tr><td>External approvals</td><td><a href="#dependencies">/admin/dependencies</a></td><td><code>dependency.manage</code></td><td>No count</td></tr>
+      <tr><td>Product events</td><td><a href="#analytics">/admin/analytics</a></td><td><code>analytics.view</code></td><td>No count</td></tr>
+      <tr><td>Operations metrics</td><td><a href="#metrics">/admin/metrics</a></td><td><code>metrics.view</code></td><td>No count</td></tr>
+      <tr><td>Data breaches</td><td><a href="#breaches">/admin/breaches</a></td><td><code>breach.manage</code></td><td>No count (each read is audited)</td></tr>
+      <tr><td>Background jobs</td><td><a href="#jobs">/admin/jobs</a></td><td><code>jobs.manage</code></td><td>No count</td></tr>
+      <tr><td>High-value bookings</td><td><a href="#high-value-bookings">/admin/high-value-bookings</a></td><td><code>high_value.view</code></td><td>Open count</td></tr>
+      <tr><td>Screening</td><td><a href="#screening">/admin/screening</a></td><td><code>screening.review</code></td><td>Open count</td></tr>
+      <tr><td>Finance</td><td><a href="#chargebacks">chargebacks</a>, <a href="#refunds">refunds</a>, <a href="#payout-exceptions">payout-exceptions</a></td><td><code>payout.view</code></td><td>Finance queue counts</td></tr>
+      <tr><td>Reconciliation</td><td><a href="#reconciliation">/admin/reconciliation</a></td><td><code>payout.view</code></td><td>No count</td></tr>
+      <tr><td>Payout holds</td><td><a href="#holds">/admin/holds</a></td><td><code>payout.hold</code></td><td>No count</td></tr>
+      <tr><td>Privacy requests</td><td><a href="#privacy">/admin/privacy</a></td><td><code>privacy.requests</code></td><td>Open and overdue</td></tr>
+      <tr><td>Data retention</td><td><a href="#retention">/admin/retention</a></td><td><code>privacy.requests</code></td><td>The last run</td></tr>
+      <tr><td>Legal documents</td><td><a href="#legal">/admin/legal</a></td><td><code>legal.manage</code></td><td>Drafts</td></tr>
+      <tr><td>Sensitive record access</td><td><a href="#sensitive-access">/admin/sensitive-access</a></td><td><code>audit.view</code></td><td>No count</td></tr>
+      <tr><td>Audit log</td><td><a href="#audit">/admin/audit</a></td><td><code>audit.view</code></td><td>No count</td></tr>
+      <tr><td>Staff roles</td><td><a href="#staff">/admin/staff</a></td><td><code>staff.manage</code></td><td>No count</td></tr>
+      <tr><td>Host re-reviews</td><td><a href="#host-reviews">/admin/host-reviews</a></td><td><code>application.decide</code></td><td>Count</td></tr>
+      <tr><td>Meeting reviews</td><td><a href="#booking-reviews">/admin/booking-reviews</a></td><td><code>booking.review</code></td><td>Count</td></tr>
+      <tr><td>No-show reports</td><td><a href="#no-show-reports">/admin/no-show-reports</a></td><td><code>booking.review</code></td><td>Count</td></tr>
+      <tr><td>Guest reports</td><td><a href="#guest-reports">/admin/guest-reports</a></td><td><code>booking.review</code></td><td>Count</td></tr>
+      <tr><td>Conduct reviews</td><td><a href="#conduct-reviews">/admin/conduct-reviews</a></td><td><code>booking.review</code></td><td>Count</td></tr>
+      <tr><td>Consumer-rights claims</td><td><a href="#consumer-rights">/admin/consumer-rights</a></td><td><code>booking.review</code></td><td>Open and overdue</td></tr>
+      <tr><td>Companion changes</td><td><a href="#roster-changes">/admin/roster-changes</a></td><td><code>booking.review</code></td><td>Count</td></tr>
+      <tr><td>Access support</td><td><a href="#access-support">/admin/access-support</a></td><td><code>booking.review</code></td><td>Count</td></tr>
+      <tr><td>Review disputes</td><td><a href="#review-disputes">/admin/review-disputes</a></td><td><code>reviews.moderate</code></td><td>Disputes and contests</td></tr>
+      <tr><td>Sanctions</td><td><a href="#sanctions">/admin/sanctions</a></td><td><code>users.view</code></td><td>Safety holds to review</td></tr>
+      <tr><td>Booking requests</td><td><a href="#requests">/admin/requests</a></td><td><code>booking.review</code></td><td>Open count</td></tr>
+      <tr><td>Personality page reviews</td><td><a href="#profiles">/admin/profiles</a></td><td><code>profile.review</code></td><td>Pages waiting</td></tr>
+      <tr><td>Photos and videos</td><td><a href="#media">/admin/media</a></td><td><code>media.review</code></td><td>Items waiting</td></tr>
+    </table></div>
+    <p class="note">Two pages have no card of their own: <a href="#access-reason">the reason page</a>, which staff reach from a hidden record, and the sub-pages under identity, experiences, safety and compliance, which they reach from their parent page.</p>
+
+    <h2 id="four-eyes-path">Four-eyes: the second person</h2>
+    <p>The riskiest actions need a second staff member who holds the same permission (NOB-303, decision 29). The action does not run when it is asked for. It is stored as a request with its exact inputs. Another staff member approves it on <a href="#approvals">Pending approvals</a> within 48 hours, and it then runs once, with exactly those inputs. The person who asked stays the decider in the records; the approver is recorded too. For bookings and refunds, the money line is USD 20,000 (decision 11). Other currencies are converted at reference rates, and a currency with no rate always needs a second person.</p>
+
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  A["Staff member takes a guarded action"] --> B{"Does the rule need a second person?"}
+  B -->|No| C["Runs at once and is audited"]
+  B -->|Yes| D["Stored as a request with its exact inputs"]
+  D --> E["Page shows: sent for approval"]
+  D --> F["Listed in Pending approvals for others with the same permission"]
+  F --> G{"Within 48 hours"}
+  G -->|Approve and run| H["Fresh code within 10 minutes"]
+  H --> I["Checks: not the requester, holds the permission, not expired, inputs unchanged"]
+  I --> J["Runs once with the stored inputs"]
+  J --> K["Done, or Failed with a code"]
+  G -->|Decline with a note| N["Nothing runs"]
+  G -->|Requester withdraws| N
+  G -->|No one acts| O["Expired, nothing runs"]
+      </pre>
+      <div class="caption">The four-eyes path: request, second person, checks, and the single run.</div>
+    </div>
+
+    <div class="diagram">
+      <pre class="mermaid">
+stateDiagram-v2
+  [*] --> Waiting
+  Waiting --> Approved : a second staff member approves
+  Approved --> Done : the action ran
+  Approved --> Failed : the action was refused when it ran
+  Waiting --> Declined : the second person declines with a note
+  Waiting --> Withdrawn : the requester withdraws
+  Waiting --> Expired : 48 hours pass
+  Done --> [*]
+  Failed --> [*]
+  Declined --> [*]
+  Withdrawn --> [*]
+  Expired --> [*]
+      </pre>
+      <div class="caption">The states an approval request can be in, as Pending approvals labels them.</div>
+    </div>
+
+    <p>What goes to a second person today, from the code:</p>
+    <div class="table-wrap"><table>
+      <tr><th>Action</th><th>When</th><th>Page</th><th>Both people hold</th></tr>
+      <tr><td>Meeting-review decision</td><td>Booking total USD 20,000 or more</td><td><a href="#booking-reviews">booking-reviews</a></td><td><code>booking.decide</code></td></tr>
+      <tr><td>No-show decision</td><td>USD 20,000 or more</td><td><a href="#no-show-reports">no-show-reports</a></td><td><code>booking.decide</code></td></tr>
+      <tr><td>Disruption or issue refund, platform cancellation</td><td>USD 20,000 or more</td><td>API only (no staff page found)</td><td><code>booking.decide</code></td></tr>
+      <tr><td>Emergency waiver</td><td>Always</td><td>API only (no staff page found)</td><td><code>booking.decide</code></td></tr>
+      <tr><td>Approving a consumer-rights claim</td><td>Booking total USD 20,000 or more</td><td><a href="#consumer-rights">consumer-rights</a></td><td><code>booking.decide</code></td></tr>
+      <tr><td>Goodwill refund, sending a failed refund again</td><td>USD 20,000 or more</td><td><a href="#refunds">refunds</a></td><td><code>booking.decide</code></td></tr>
+      <tr><td>Settling an unknown payout, retrying failed payouts</td><td>USD 20,000 or more</td><td><a href="#payout-exceptions">payout-exceptions</a></td><td><code>payout.release</code></td></tr>
+      <tr><td>Ending a legal, policy, regulatory or high-value payout hold</td><td>Always</td><td><a href="#holds">holds</a></td><td><code>payout.hold</code></td></tr>
+      <tr><td>Clearing a high-value listing</td><td>Always</td><td><a href="#high-value">high-value</a></td><td><code>experience.review</code></td></tr>
+      <tr><td>Banning an account</td><td>Always</td><td><a href="#sanctions">sanctions</a></td><td><code>users.restrict</code></td></tr>
+      <tr><td>Granting Senior admin or Finance</td><td>Always</td><td><a href="#staff">staff</a></td><td><code>staff.manage</code></td></tr>
+      <tr><td>Publishing a legal document</td><td>Always</td><td><a href="#legal">legal</a></td><td><code>legal.manage</code></td></tr>
+      <tr><td>Opening a place, or changing what is sold there or its payouts</td><td>Always (switching off is at once)</td><td><a href="#jurisdictions">jurisdictions</a></td><td><code>jurisdiction.manage</code></td></tr>
+      <tr><td>Switching a feature rule on, dropping an approval it waits for, removing an "off" rule</td><td>Always (switching off is at once)</td><td><a href="#feature-rules">feature-rules</a></td><td><code>feature.manage</code></td></tr>
+      <tr><td>Approving an outside approval, or extending its expiry</td><td>Always (blocking or revoking is at once)</td><td><a href="#dependencies">dependencies</a></td><td><code>dependency.manage</code></td></tr>
+    </table></div>
+    <p class="note">Two pages have their own two-person rule that does not use Pending approvals. On <a href="#high-value-bookings">High-value bookings</a>, Finance and Compliance must be two different people. On <a href="#appeals">Appeals</a>, the person who made a conduct, no-show or guest-report decision cannot decide its appeal.</p>
+
+    <h2 id="sensitive">Saying why before opening a record</h2>
+    <p>Some records stay hidden until a staff member says why they need them (NOB-305, decisions 108 and 109): ID photos, a legal name, where a reporter was, evidence files and guests' names. A hidden name shows "Hidden · Say why to see it". The link opens <a href="#access-reason">the reason page</a>. One reason covers that member's records for 30 minutes and belongs only to the staff member who gave it. Every record shown is logged with the reason, and the Privacy officer sees the log on <a href="#sensitive-access">Sensitive record access</a>.</p>
+    <div class="diagram">
+      <pre class="mermaid">
+sequenceDiagram
+  participant S as Staff member
+  participant P as Admin page
+  participant R as Reason page
+  participant A as API
+  S->>P: Opens a case with a hidden name or a file
+  P->>S: Hidden - say why to see it
+  S->>R: Picks a reason, adds a case reference or words
+  R->>A: Records the reason for this member
+  A-->>R: Reason good for 30 minutes
+  R->>P: Back to the page
+  P->>A: Asks for the record
+  A->>A: Logs who opened what and why
+  A-->>P: The record, or nothing if the log fails
+      </pre>
+      <div class="caption">The reason flow: a reason first, then every record opened is logged. ID photos also need a fresh code.</div>
+    </div>
+
+    <h2 id="configurable">Everything staff can configure</h2>
+    <p>Most pages are queues where staff decide cases. These are the places where staff change how the product behaves.</p>
+    <div class="table-wrap"><table>
+      <tr><th>What</th><th>Page</th><th>Who</th><th>What can be set</th><th>Second person?</th></tr>
+      <tr><td>Feature rules</td><td><a href="#feature-rules">/admin/feature-rules</a></td><td>Senior admin</td><td>For each of 33 features: on or off by platform (any, website, iPhone, Android), country, state and offer type (any, one-to-one, group events, virtual); the outside approvals it waits for; notes. History and rollback.</td><td>Switching on, dropping an approval key from an "on" rule, removing an "off" rule. Switching off is at once.</td></tr>
+      <tr><td>Jurisdictions (places)</td><td><a href="#jurisdictions">/admin/jurisdictions</a></td><td>Senior admin, Compliance approver</td><td>For each country or state: Off, Pilot or On; what may be sold (one-to-one meetings, group events, virtual calls); payouts allowed; when the masked call and chat open; evidence links, rollback rule, notes. History and rollback.</td><td>Opening (Pilot or On) or changing what is sold or payouts. Switching off is at once.</td></tr>
+      <tr><td>External approvals</td><td><a href="#dependencies">/admin/dependencies</a></td><td>Senior admin, Compliance approver</td><td>Each outside approval (underwriting, legal opinions, vendor contracts): status Blocked, Approved or Revoked; owner; expiry; evidence links; notes. Add a new one.</td><td>Approving, or extending the expiry. Blocking or revoking is at once and switches off every rule that waits for it.</td></tr>
+      <tr><td>Legal documents</td><td><a href="#legal">/admin/legal</a></td><td>Senior admin, Compliance approver</td><td>Drafts of terms, notices and policies by place, with a date they come into force; a privacy notice's disclosures.</td><td>Publishing, always.</td></tr>
+      <tr><td>Data retention runs</td><td><a href="#retention">/admin/retention</a></td><td>Senior admin, Privacy officer</td><td>A dry run, or "Run now" of the purge. The schedule itself is read-only here.</td><td>No: one person confirms.</td></tr>
+      <tr><td>Staff roles</td><td><a href="#staff">/admin/staff</a></td><td>Senior admin</td><td>Grant or revoke any of the seven roles, permanently or until a date.</td><td>Granting Senior admin or Finance.</td></tr>
+      <tr><td>Payout holds</td><td><a href="#holds">/admin/holds</a></td><td>Senior admin, Trust &amp; safety, Compliance approver, Finance</td><td>Hold one booking, one event, all of a host's money, or one payout account, with a kind and a reason.</td><td>Ending a legal, policy, regulatory or high-value hold.</td></tr>
+      <tr><td>Safety duty</td><td><a href="#safety">/admin/safety/live</a></td><td>Senior admin, Trust &amp; safety</td><td>Each person goes on or off duty.</td><td>No.</td></tr>
+      <tr><td>Conversation locks</td><td><a href="#messages">/admin/messages</a></td><td>Senior admin, Trust &amp; safety</td><td>Lock or unlock a conversation, with a reason.</td><td>No.</td></tr>
+      <tr><td>Page visibility</td><td><a href="#profiles">/admin/profiles</a></td><td>Senior admin, Trust &amp; safety</td><td>Hide or restore a Personality's page, with a reason.</td><td>No.</td></tr>
+    </table></div>
+    <p>Settings that live on the server (for example <code>STAFF_MFA_REQUIRED</code>, <code>SENSITIVE_ACCESS_MINUTES</code> and <code>SAFETY_ESCALATION_EMAILS</code>) are not changed from any staff page. See <a href="platform.html">Places, feature rules and operations</a>.</p>
+
+    <!-- ===================== PEOPLE ===================== -->
+    <h2 id="g-people">People and identity</h2>
+    <p>Who members are, whether Personalities may host, who may act for them, and who on the staff may do what. Area pages: <a href="accounts.html">Accounts, identity and applications</a> and <a href="offers.html">Personalities, offers and discovery</a>.</p>
+
+    <h3 id="identity">Identity reviews</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Routes</th><td><code>/admin/identity</code> (the queue), <code>/admin/identity/[id]</code> (one check), <code>/admin/identity/documents</code> (NOB-401), <code>/admin/identity/risk</code> (NOB-408)</td></tr>
+      <tr><th>Who can open it</th><td><code>identity.review</code>: Senior admin, Identity reviewer. ID photos also need <code>identity.images</code> (same roles; never Finance).</td></tr>
+      <tr><th>Second person</th><td>No</td></tr>
+      <tr><th>Read more</th><td><a href="accounts.html">Accounts</a> · <a href="../admin-reviews.md">admin-reviews.md</a>, <a href="../identity-review-outcomes.md">identity-review-outcomes.md</a>, <a href="../identity-documents.md">identity-documents.md</a>, <a href="../risk-reverification.md">risk-reverification.md</a></td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> Every identity check waiting for a person, oldest first, with the email, account type, document type and the date sent. A note flags when the REAL ID star was not confirmed. Two links sit at the top: "Documents no longer accepted" (only when there are some) and "Risk signals".</p>
+    <p><strong>One check</strong> shows the account (email, type, country, date of birth, document) and the name read from the ID, hidden until a reason is given. The ID photos and three selfies (facing, head turned right, head turned left) load only after a reason and a fresh code.</p>
+    <p><strong>What staff can do on one check:</strong></p>
+    <ul>
+      <li><strong>Verify identity:</strong> type the legal given and family name exactly as printed (up to 100 characters each). If the provider flagged the check (face mismatch, REAL ID not confirmed), "Why you verify it anyway" is required (20 to 1,000 characters). It is kept as an override in the decision record.</li>
+      <li><strong>Ask for a correction:</strong> pick at least one of "ID photo unclear", "Selfie unclear", "Document can't be used", "Document expired", "Selfie doesn't match the ID", with an optional message (300 characters).</li>
+      <li><strong>Reject check:</strong> "Altered or forged document", "Someone else's document", "Under 18", "Already verified on another account" or "Other" (a message is required for Other). A dialog confirms. The member cannot start a new check and can appeal within 30 days.</li>
+      <li>All three outcomes delete the photos (NOB-2102, decision 150).</li>
+    </ul>
+    <p><strong>Documents no longer accepted</strong> (tabs: To decide, Asked to verify again, Kept): members verified with a document no longer accepted where they live. "Ask to verify again" gives them 14 days. "Keep the verification" needs a note (3 to 500 characters). Nobody is blocked automatically.</p>
+    <p><strong>Risk signals</strong> (tabs: To decide, Asked to verify again, Kept, Recorded only): a fraud chargeback, a fraud flag or an upheld safety case (decision 188). Verified Fans are asked to verify again automatically. Staff decide for Personalities, representatives and restricted accounts, with the same two buttons. "Ask to verify again" is off while the account is restricted. The member is never told what triggered it.</p>
+
+    <h3 id="applications">Personality applications</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Routes</th><td><code>/admin/applications</code> (with a status filter), <code>/admin/applications/[id]</code></td></tr>
+      <tr><th>Who can open it</th><td><code>application.review</code>: Senior admin, Identity reviewer, Compliance approver. The final decision and the policy-review check need <code>application.decide</code>: Senior admin, Compliance approver.</td></tr>
+      <tr><th>Second person</th><td>No</td></tr>
+      <tr><th>Read more</th><td><a href="accounts.html">Accounts</a> · <a href="../staff-queues.md">staff-queues.md</a> (NOB-2002)</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> Every submitted application not yet approved, longest waiting first. The filter offers All waiting, Submitted, Public role review, Video verification, More information requested, Policy review, Identity pending, Payment onboarding, Page approval, Appeal in review, Rejected and Suspended. The waiting time turns amber after 4 days and red after 7. Re-reviews of bulk approvals are marked.</p>
+    <p><strong>One application</strong> (opening it is logged) shows:</p>
+    <ul>
+      <li>the eight checks: Identity, Public role, Evidence, Social accounts, Video verification, Payment onboarding, Policy review, Page approval. Identity is decided on <a href="#identity">Identity reviews</a>, page approval on <a href="#profiles">profile reviews</a>, and payment onboarding by the payout provider;</li>
+      <li>the legal identity (hidden until a reason is given), the role claim, evidence items, social accounts, requests for information, video calls, cases and history.</li>
+    </ul>
+    <p><strong>What staff can do:</strong></p>
+    <ul>
+      <li><strong>Public role:</strong> type the verified public role (80 characters), then "Approve the role" or "Reject the role".</li>
+      <li><strong>Video verification:</strong> "Require a video call", then mark "Passed", "Inconclusive" or "No show" (the last two ask the applicant to book again).</li>
+      <li><strong>Policy review:</strong> "Clear the policy review" (needs <code>application.decide</code>).</li>
+      <li><strong>Evidence:</strong> Accept, or Reject with an optional reason. <strong>Social accounts:</strong> "Ownership proven" or "Not proven".</li>
+      <li><strong>Ask for more information:</strong> what it is about (More evidence, Name doesn't match, A clearer document, Clarification), a message, 1 to 10 items each marked required or not, days to answer (1 to 30, default 7), and whether to accept late answers. Any open request can be closed.</li>
+      <li><strong>Approve</strong> (with an optional staff note) once the required checks are complete. A re-review needs only identity and the public role.</li>
+      <li><strong>Reject</strong> with a reason (Identity not verified, Public role not verified, Not eligible under the policy, Country not supported, Information incomplete, Compliance review, Other), up to 10 lines of "What to change" shown to the applicant, and a staff note. The applicant can appeal within 30 days.</li>
+      <li>Approving or rejecting is refused while a <a href="#screening">screening case</a> is open.</li>
+    </ul>
+
+    <h3 id="profiles">Personality page reviews</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Routes</th><td><code>/admin/profiles</code>, <code>/admin/profiles/[userId]</code></td></tr>
+      <tr><th>Who can open it</th><td><code>profile.review</code>: Senior admin, Trust &amp; safety</td></tr>
+      <tr><th>Second person</th><td>No</td></tr>
+      <tr><th>Read more</th><td><a href="offers.html">Personalities and offers</a> · <a href="../admin-reviews.md">admin-reviews.md</a></td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> One row per Personality with something waiting: "New page", "Edits to a live page" or a number of credentials. One page's review shows the account (email, legal name behind a reason, identity verified date, status), any ID photos still kept (behind a reason and a fresh code; usually none since NOB-2102), the page fields with pending edits as "now → after approval", photos and videos with links to <a href="#media">media</a>, and credentials.</p>
+    <p><strong>What staff can do:</strong></p>
+    <ul>
+      <li><strong>New page:</strong> "Approve and publish" with the public role (2 to 80 characters), or "Don't approve".</li>
+      <li><strong>Edits to a live page:</strong> "Approve the edits" or "Don't approve". Reasons: Name doesn't match their public identity, Public standing couldn't be verified, Text breaks the content rules, Links not allowed or not theirs, Wrong category, Other (a message is required for Other).</li>
+      <li><strong>Credentials:</strong> "Verify", or "Don't verify" with Couldn't be verified, Evidence missing or broken, Not a credential we show, or Other.</li>
+      <li><strong>Visibility:</strong> "Hide the page" takes it off at once, and the Personality cannot edit it until it is restored. "Restore the page" brings it back. Both need a reason (3 to 300 characters).</li>
+    </ul>
+
+    <h3 id="name-changes">Name changes</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Route</th><td><code>/admin/name-changes</code></td></tr>
+      <tr><th>Who can open it</th><td><code>identity.review</code>: Senior admin, Identity reviewer</td></tr>
+      <tr><th>Second person</th><td>No</td></tr>
+      <tr><th>Read more</th><td><a href="accounts.html">Accounts</a> · <a href="../staff-queues.md">staff-queues.md</a></td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> Open requests to change a legal, professional or payout name, oldest first. Each shows the type, the member's public name, a status (Submitted, Waiting for the member to verify again, Ready to decide, and the closed states), how long it has waited, the new name (a new legal name stays hidden until a reason is given), the member's reason (Marriage, Court order, Correction, Other), and any documents and links.</p>
+    <p><strong>What staff can do.</strong> Approve or Reject, with an optional reason (500 characters). Approving applies the new name at once. A legal or payout name can be approved only after the member has verified their identity again.</p>
+
+    <h3 id="representations">Representative authority</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Route</th><td><code>/admin/representations</code>, with tabs Waiting, Approved, Rejected</td></tr>
+      <tr><th>Who can open it</th><td><code>application.decide</code>: Senior admin, Compliance approver</td></tr>
+      <tr><th>Second person</th><td>No</td></tr>
+      <tr><th>Read more</th><td><a href="accounts.html">Accounts</a> · <a href="../staff-queues.md">staff-queues.md</a></td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> Agents and managers asking to act for a Personality, oldest first: the representative, the Personality (or "invited by email or phone, no account yet"), the relationship (Agent, Manager, Publicist, Assistant, Lawyer, Other), the organisation, the permissions asked for, whether the Personality has confirmed, and the documents with their validity dates.</p>
+    <p><strong>What staff can do.</strong> Approve, or Reject with a reason (The document couldn't be read, The document doesn't match the people involved, The document had expired, Other). An optional staff note (500 characters) goes to the audit log. The representative is told either way. Renewals of existing authority have no page yet.</p>
+
+    <h3 id="host-reviews">Host re-reviews</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Route</th><td><code>/admin/host-reviews</code></td></tr>
+      <tr><th>Who can open it</th><td><code>application.decide</code>: Senior admin, Compliance approver</td></tr>
+      <tr><th>Second person</th><td>No</td></tr>
+      <tr><th>Read more</th><td><a href="accounts.html">Accounts</a> · <a href="../staff-queues.md">staff-queues.md</a>, decision 22 (NOB-409)</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> Hosts whose page was live before applications existed. They were approved in bulk, and their payouts wait for this review. Oldest bulk approval first, with name, email and the date.</p>
+    <p><strong>What staff can do.</strong> "Approve" in one click: the hold clears and payouts resume on the next run. It is refused if identity or the public role is not verified yet. "Reject" with a reason (the same list as applications), then "Reject and take the page down".</p>
+
+    <h3 id="staff">Staff roles</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Route</th><td><code>/admin/staff</code></td></tr>
+      <tr><th>Who can open it</th><td><code>staff.manage</code>: Senior admin only</td></tr>
+      <tr><th>Second person</th><td>Granting Senior admin or Finance (another Senior admin approves). Other grants and every revoke apply at once.</td></tr>
+      <tr><th>Read more</th><td><a href="roles.html">Staff roles and permissions</a> · <a href="../staff-roles.md">staff-roles.md</a>, <a href="../four-eyes.md">four-eyes.md</a></td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> Every staff account, its roles (a temporary one shows "until" a date), and the permissions it adds up to. Accounts with no role say they cannot use any admin page. A catalogue lists what each role allows.</p>
+    <p><strong>What staff can do:</strong></p>
+    <ul>
+      <li><strong>Grant</strong> a role: pick it (Support by default), an optional end date for a temporary role, and a reason (3 to 300 characters).</li>
+      <li><strong>Revoke</strong> a role, with the same reason field. It applies from the person's next request.</li>
+      <li>Both need a fresh code. A grant that breaks a separation-of-duties rule is refused at once, and the last Senior admin cannot be removed.</li>
+    </ul>
+
+    <!-- ===================== CONTENT ===================== -->
+    <h2 id="g-content">Content and listings</h2>
+    <p>What Personalities publish (pages, experiences, events, photos), the venues they meet at with their proof, and the reviews Fans write. Area pages: <a href="offers.html">Personalities, offers and discovery</a>, <a href="events.html">Group events</a> and <a href="trust-safety.html">Trust and safety</a>.</p>
+
+    <h3 id="experiences">Experience reviews</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Routes</th><td><code>/admin/experiences</code>, <code>/admin/experiences/[id]</code>, <code>/admin/experiences/policy-matches</code> (read-only)</td></tr>
+      <tr><th>Who can open it</th><td><code>experience.review</code>: Senior admin, Trust &amp; safety, Compliance approver</td></tr>
+      <tr><th>Second person</th><td>No (but a high-value listing must first be cleared by two people on <a href="#high-value">High-value listings</a>)</td></tr>
+      <tr><th>Read more</th><td><a href="offers.html">Offers</a> · <a href="../experiences.md">experiences.md</a>, <a href="../offer-content-policy.md">offer-content-policy.md</a>, decisions 97 to 99, 110, 111</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> New experiences and changes to live ones, oldest first, flagged wording first. Pills mark "Flagged · N words" (content policy, NOB-1602) and "High-value listing". One review shows each changed field as old → new, a preview of what Fans will see, every detail (category, regulated advice field, setting, city, description, venue types, languages, accessibility, length, price, notice, guests, inclusions, rules, schedule), and the content-policy findings with matched words highlighted.</p>
+    <p><strong>What staff can do:</strong></p>
+    <ul>
+      <li><strong>Approve:</strong> a new experience goes live; changes apply at once. If wording was flagged, "Why you approve the flagged wording" is required (20 to 1,000 characters). Approval is refused while a high-value alert is open, or for regulated advice without an open field and a verified licence (NOB-1603).</li>
+      <li><strong>Ask for changes</strong> with a reason: The text needs changing, Price or what it covers is unclear, Venue type or area not approved, Describes something not allowed, Other, or a content-policy clause (OP-1 sexual content or access, OP-2 romantic companionship, OP-3 unsafe activity, OP-4 contact beyond the meeting). A message (500 characters) is required for Other. A live experience stays as it is.</li>
+      <li><strong>Policy matches</strong> lists live and paused offers whose wording matches the policy. It is read-only: nothing is taken down automatically.</li>
+    </ul>
+
+    <h3 id="high-value">High-value listings</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Route</th><td><code>/admin/high-value</code></td></tr>
+      <tr><th>Who can open it</th><td><code>experience.review</code>: Senior admin, Trust &amp; safety, Compliance approver</td></tr>
+      <tr><th>Second person</th><td><strong>Yes, always.</strong> Another staff member with <code>experience.review</code> approves the clearance.</td></tr>
+      <tr><th>Read more</th><td><a href="offers.html">Offers</a> · <a href="../high-value-listings.md">high-value-listings.md</a>, decision 131 (NOB-606)</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> Offers priced at USD 50,000 or more (or the equivalent), oldest first: title, host, new or changed, the price with its USD value, and a warning when the listing leaves out an included autograph or photos. A currency with no exchange rate is treated as high value.</p>
+    <p><strong>What staff can do.</strong> "Clear for approval" with "What you checked" (10 to 1,000 characters), ticking an exception for every inclusion the listing leaves out. It goes to Pending approvals. Once cleared, the offer itself is still approved on <a href="#experiences">Experience reviews</a>.</p>
+
+    <h3 id="events">Event reviews</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Routes</th><td><code>/admin/events</code>, <code>/admin/events/[id]</code></td></tr>
+      <tr><th>Who can open it</th><td><code>event.review</code>: Senior admin, Trust &amp; safety, Compliance approver. The group events feature must also be on, or the pages answer "not found".</td></tr>
+      <tr><th>Second person</th><td>No</td></tr>
+      <tr><th>Read more</th><td><a href="events.html">Group events</a> · <a href="../staff-roles.md">staff-roles.md</a></td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> Group events waiting for review, oldest first, with how many documents are still to check. One event shows the Personality, when, format, description, "What will happen" and "What won't happen", the venue, tickets (capacity, admission type, tiers), accessibility, staffing, and five documents (Venue agreement, Event permit, Insurance, Emergency plan, Staffing plan), each with its state and files.</p>
+    <p><strong>What staff can do:</strong></p>
+    <ul>
+      <li>For each document sent: "Approve" or "Ask for changes" (a message up to 500 characters is required to ask for changes).</li>
+      <li>For the event: "Approve event" (only once every document is approved), "Ask for changes" or "Reject". A message (up to 1,000 characters) is required for the last two.</li>
+    </ul>
+
+    <h3 id="media">Photos and videos</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Routes</th><td><code>/admin/media</code>, <code>/admin/media/[id]</code></td></tr>
+      <tr><th>Who can open it</th><td><code>media.review</code>: Senior admin, Trust &amp; safety</td></tr>
+      <tr><th>Second person</th><td>No</td></tr>
+      <tr><th>Read more</th><td><a href="offers.html">Offers</a> · <a href="../admin-reviews.md">admin-reviews.md</a>, decision 179</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> Since 1 December (decision 179), gallery photos and videos and Fan profile photos go live without review. The page lists what was added in the last 14 days (Personality gallery or Fan profile photo, photo or video), plus any items still waiting from before. One item shows the photo or video, the member's verified ID photos where kept (behind a reason and a fresh code), where and when it was recorded (never shown publicly; viewing is recorded), and the legal name behind a reason.</p>
+    <p><strong>What staff can do.</strong> For an item still waiting: "Approve" or "Don't approve". For a live item: "Take down", which removes it from the page, the profile and Explore at once. Reasons for a Personality's item: watermark from another owner, doesn't show the Personality, others without consent or a minor, shows contact details, not allowed, too blurry or dark, other. For a Fan's photo: doesn't match the ID, face not clearly visible, other people in it, too blurry or dark, not allowed, other. A message (500 characters) is required for Other; the member sees the reason.</p>
+
+    <h3 id="venues">Venue suggestions</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Routes</th><td><code>/admin/venues</code> (tabs Waiting, Approved, Not approved), <code>/admin/venues/[id]</code></td></tr>
+      <tr><th>Who can open it</th><td><code>venue.review</code>: Senior admin, Trust &amp; safety</td></tr>
+      <tr><th>Second person</th><td>No</td></tr>
+      <tr><th>Read more</th><td><a href="offers.html">Offers</a> · <a href="../staff-roles.md">staff-roles.md</a></td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> Venues Personalities suggest for an experience or an event, oldest first (up to 100): name, city, area, address, contact, website and when sent.</p>
+    <p><strong>What staff can do:</strong></p>
+    <ul>
+      <li><strong>Approve venue:</strong> pick the type (Café, Restaurant, Bookshop, Gallery or museum café, Cultural venue), confirm the street address (200 characters; it stays private until a booking is confirmed), tick only the accessibility features checked (step-free entrance, lift, accessible toilet, hearing loop, quiet space, staff who sign), and add an optional message. The venue becomes one Personalities can choose in that city.</li>
+      <li><strong>Don't approve:</strong> Not a public place, Not suitable for meetings, Already on the list, Details couldn't be confirmed, Other (a message is required for Other).</li>
+    </ul>
+
+    <h3 id="compliance">Venue and offer proof</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Routes</th><td><code>/admin/compliance</code> (tabs To check, Expiring, Expired, Decided, Venues), <code>/admin/compliance/venues/[id]</code>, <code>/admin/compliance/documents/[id]</code></td></tr>
+      <tr><th>Who can open it</th><td><code>venue.review</code>: Senior admin, Trust &amp; safety</td></tr>
+      <tr><th>Second person</th><td>No</td></tr>
+      <tr><th>Read more</th><td><a href="offers.html">Offers</a> · <a href="../venue-compliance.md">venue-compliance.md</a>, <a href="../regulated-offers.md">regulated-offers.md</a>, decisions 155 and 157</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> A banner says whether proof is required anywhere yet. It is not: missing proof only stops new requests where the <code>venue_compliance_enforced</code> feature rule is on, and it is off everywhere. The document lists show the kind (permit or licence, liability insurance, accessibility, crowd-safety attestation, safety-staff attestation, professional licence), what it is for, who sent it, its state and expiry. The Venues tab shows each venue's proof as On file, Expires soon, Expired, Being checked or Not on file.</p>
+    <p><strong>What staff can do:</strong></p>
+    <ul>
+      <li><strong>Add a document</strong> to a venue: the kind (permit, liability insurance, accessibility), an expiry date (required for insurance), "What it is" (5 to 1,000 characters), and 1 to 10 files (PDF, JPG, PNG, WebP, up to 10 MB each). It counts at once.</li>
+      <li><strong>Check a host's document:</strong> "Approve" (only while it is current) or "Send back" with a note (10 to 1,000 characters). A dialog confirms, and the host is told.</li>
+    </ul>
+
+    <h3 id="reviews">Review moderation</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Route</th><td><code>/admin/reviews</code> (tab Waiting), <code>/admin/reviews?tab=removals</code> (Removal log, read-only); a Disputes tab opens <a href="#review-disputes">review-disputes</a></td></tr>
+      <tr><th>Who can open it</th><td><code>reviews.moderate</code>: Senior admin, Trust &amp; safety</td></tr>
+      <tr><th>Second person</th><td>No</td></tr>
+      <tr><th>Read more</th><td><a href="trust-safety.html">Trust and safety</a> · <a href="../staff-queues.md">staff-queues.md</a>, decisions 82 and 83</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> Reviews and hosts' responses that screening held for a moderator, oldest first (up to 100 of each), with why each was held: possible sexual content, a possible payment outside NOBILORD, a possible threat, possible contact details, or a moderator asked for an edit.</p>
+    <p><strong>What staff can do.</strong> "Approve" or "Remove" a review; "Publish the response" or "Remove the response". Removing needs a ground (a review-policy clause, Unlawful, Impersonation, Fraud) and, for a policy breach, the clause (RP-1 private information, RP-2 threats, harassment or hate, RP-3 contact details or off-platform contact, RP-4 sexual or graphic content, RP-5 advertising or spam). The page reminds staff that a negative opinion is never a ground. A dialog confirms. The author can challenge; challenges go to <a href="#appeals">Appeals</a>.</p>
+
+    <h3 id="review-disputes">Review disputes</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Route</th><td><code>/admin/review-disputes</code></td></tr>
+      <tr><th>Who can open it</th><td><code>reviews.moderate</code>: Senior admin, Trust &amp; safety</td></tr>
+      <tr><th>Second person</th><td>No</td></tr>
+      <tr><th>Read more</th><td><a href="trust-safety.html">Trust and safety</a> · <a href="../review-disputes.md">review-disputes.md</a>, <a href="../review-reveal.md">review-reveal.md</a>, decisions 81 to 83 and 86</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> Three sections. Hosts asking for a review to come down (the review, the host's reason and clause, their staff-only explanation, evidence). Fans reporting a wrong statement in a host's public response. And a read-only removal log.</p>
+    <p><strong>What staff can do:</strong></p>
+    <ul>
+      <li>On a host's dispute: "Uphold: remove the review" (with a ground and clause; the author may challenge within 30 days) or "Keep the review" (the host may appeal within 30 days).</li>
+      <li>On a Fan's report: "Remove the response" (the host may appeal) or "Keep the response".</li>
+      <li>Every decision needs a reason (10 to 1,000 characters) and a confirming dialog. Both sides are told.</li>
+    </ul>
+
+    <!-- ===================== BOOKINGS ===================== -->
+    <h2 id="g-bookings">Bookings and events</h2>
+    <p>Requests on their way to becoming bookings, meetings that need a decision before the host is paid, and reports from either side. Area pages: <a href="bookings.html">One-to-one bookings</a>, <a href="events.html">Group events</a> and <a href="online.html">Online meetings, events and calls</a>.</p>
+
+    <h3 id="requests">Booking requests</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Routes</th><td><code>/admin/requests</code>, <code>/admin/requests/[id]</code></td></tr>
+      <tr><th>Who can open it</th><td><code>booking.review</code>: Senior admin, Trust &amp; safety, Finance, Support</td></tr>
+      <tr><th>Second person</th><td>Not applicable: <strong>read-only</strong></td></tr>
+      <tr><th>Read more</th><td><a href="bookings.html">Bookings</a> · <a href="../staff-roles.md">staff-roles.md</a></td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> Every request Fans send, newest first, 25 per page. A search box takes a reference, the Fan's email, or the Personality's name or email. Tabs: All, Open, High-value review, Needs a reply, Waiting for the Fan, Payment, Booked, Closed, Drafts. Each row shows who the request waits on, and flags one past its reply deadline.</p>
+    <p><strong>One request</strong> shows the summary and deadlines, the Fan (verified legal name hidden until a reason is given), the Personality, the meeting, price and payment (card brand and last four digits only), any decline with its private note, questions, proposed times and the timeline. Opening one is recorded. Staff cannot change anything here.</p>
+
+    <h3 id="high-value-bookings">High-value bookings</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Route</th><td><code>/admin/high-value-bookings</code> (open reviews only)</td></tr>
+      <tr><th>Who can open it</th><td><code>high_value.view</code>: Senior admin, Trust &amp; safety, Compliance approver, Finance. Each form needs its own permission (below).</td></tr>
+      <tr><th>Second person</th><td>Built in: Finance and Compliance must approve as <strong>two different people</strong>. Pending approvals is not used.</td></tr>
+      <tr><th>Read more</th><td><a href="bookings.html">Bookings</a> · <a href="../high-value-bookings.md">high-value-bookings.md</a>, decision 132 (NOB-607)</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> Requests of USD 50,000 or more (or the equivalent). The card stays authorised and nothing is charged. Each shows the stage (Phone check, Finance and compliance, Sent to the Personality, Closed), the meeting, the deadline to finish the review, the price, the phone check, the screening result and each approval with its note.</p>
+    <p><strong>What staff can do:</strong></p>
+    <ul>
+      <li><strong>Book the call</strong> and record the outcome, "Passed" or "Not passed: decline the request", with what the call established (10 to 1,000 characters). Needs <code>booking.review</code>. Not passed declines the request and releases the card hold.</li>
+      <li><strong>Finance approval</strong> (<code>high_value.finance</code>: Senior admin, Finance) and <strong>Compliance approval</strong> (<code>high_value.compliance</code>: Senior admin, Compliance approver): "Approve" or "Refuse: decline the request", with a note. Compliance is blocked while a screening case on the Fan is open. Both approvals send the request to the host; either refusal declines it.</li>
+    </ul>
+
+    <h3 id="booking-reviews">Meeting reviews</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Routes</th><td><code>/admin/booking-reviews</code> (tabs To decide, Mine, Unassigned, Decided), <code>/admin/booking-reviews/[id]</code></td></tr>
+      <tr><th>Who can open it</th><td><code>booking.review</code>: Senior admin, Trust &amp; safety, Finance, Support. Deciding needs <code>booking.decide</code>: Senior admin, Trust &amp; safety, Finance.</td></tr>
+      <tr><th>Second person</th><td>Yes when the booking total is USD 20,000 or more</td></tr>
+      <tr><th>Read more</th><td><a href="bookings.html">Bookings</a> · <a href="../light-confirmations.md">light-confirmations.md</a>, <a href="../end-for-safety.md">end-for-safety.md</a>, decision 175</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> Meetings whose payout is on hold until staff decide: the Fan did not confirm in time, the Fan reported a discrepancy, a report or safety case is open, someone never joined the video room, the room was used for less than the booked time, or the meeting was ended early for safety. A reason filter narrows the list. One case shows the meeting, check-ins, confirmations, payments, payout status, reports, safety cases and a staff-only timeline.</p>
+    <p><strong>What staff can do:</strong></p>
+    <ul>
+      <li>Take the case, take it over, or return it to the queue; set the status to Open or In review; add a note for other reviewers (never shown to the parties).</li>
+      <li><strong>Decide</strong>: Completed (the 7-day payout hold starts), Full refund, Fan no-show (the cancellation rule applies), or Personality no-show (full refund). A reason (10 to 1,000 characters) is shown to both sides. It cannot be undone. The decision is hidden while the booking is disputed.</li>
+    </ul>
+
+    <h3 id="no-show-reports">No-show reports</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Route</th><td><code>/admin/no-show-reports</code></td></tr>
+      <tr><th>Who can open it</th><td><code>booking.review</code>: Senior admin, Trust &amp; safety, Finance, Support. Deciding needs <code>booking.decide</code>.</td></tr>
+      <tr><th>Second person</th><td>Yes when the booking total is USD 20,000 or more</td></tr>
+      <tr><th>Read more</th><td><a href="bookings.html">Bookings</a> · <a href="../no-show-process.md">no-show-process.md</a>, <a href="../call-evidence.md">call-evidence.md</a></td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> Reports that one side did not come, oldest first: the booking, online or in person, the Personality's active warnings, who reported, venue staff who can confirm, the evidence on file in plain words (check-ins, wrong codes, calls, video-room records, chat counts, late notices) and what each side said.</p>
+    <p><strong>What staff can do:</strong></p>
+    <ul>
+      <li>"Ask the Fan" or "Ask the Personality" one question (2 to 2,000 characters).</li>
+      <li><strong>Decide who did not come:</strong> the Fan (the cancellation rule applies), the Personality (full refund and a no-show warning), neither (staff choose the money and the Personality gets a warning) or unclear (staff choose the money, no warning). The money choice is cancellation rule, full refund, or count it as completed. A reason (10 to 500 characters) is shown to both sides. Either side may appeal once within 14 days, and someone else decides the appeal.</li>
+    </ul>
+
+    <h3 id="guest-reports">Guest reports</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Route</th><td><code>/admin/guest-reports</code></td></tr>
+      <tr><th>Who can open it</th><td><code>booking.review</code>. Deciding needs <code>booking.decide</code>.</td></tr>
+      <tr><th>Second person</th><td>No</td></tr>
+      <tr><th>Read more</th><td><a href="bookings.html">Bookings</a>, <a href="events.html">Events</a> · <a href="../guest-reports.md">guest-reports.md</a>, <a href="../event-guest-reports.md">event-guest-reports.md</a></td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> Hosts' reports of extra people or a swapped guest, at a booking or at an in-person event, oldest first: the Fan's standing, party size, what the host reported, check-ins, the Fan's answer (or that their 72 hours are still running), and the declared or named guests (names hidden until a reason is given).</p>
+    <p><strong>What staff can do.</strong> Decide only after the Fan has answered or their 72 hours have passed: Not confirmed, Confirmed (minor) or Confirmed (serious), with a reason (10 to 2,000 characters) both sides see. For a confirmed finding, staff may also apply a <a href="#sanctions">sanctions</a> step: a warning or a suspension (with an optional end date), with a reason from the sanctions list and, when it skips a step, why (20 characters or more). Nothing is charged. Either side may appeal once within 14 days.</p>
+
+    <h3 id="roster-changes">Companion changes</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Route</th><td><code>/admin/roster-changes</code> (tabs Needs attention, All)</td></tr>
+      <tr><th>Who can open it</th><td><code>booking.review</code>. Closing a change needs <code>booking.decide</code>.</td></tr>
+      <tr><th>Second person</th><td>No</td></tr>
+      <tr><th>Read more</th><td><a href="bookings.html">Bookings</a> · <a href="../roster-changes.md">roster-changes.md</a> (NOB-704)</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> Changes to who comes along to a booking (add, remove or swap a companion) that need the team: a failed payment, or a change the Fan agreed to that ran out of time. Each shows the price difference, the booking state, the status and an explanation.</p>
+    <p><strong>What staff can do.</strong> "Close change" on a failed or still-open change, with a note for the Fan (20 to 1,000 characters). Any payment held is released and the booking stays as it was. A dialog confirms.</p>
+
+    <h3 id="access-support">Access support</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Routes</th><td><code>/admin/access-support</code> (tabs Open, Decided), <code>/admin/access-support/[id]</code></td></tr>
+      <tr><th>Who can open it</th><td><code>booking.review</code>. Deciding needs <code>booking.decide</code>.</td></tr>
+      <tr><th>Second person</th><td>No</td></tr>
+      <tr><th>Read more</th><td><a href="bookings.html">Bookings</a> · <a href="../access-support.md">access-support.md</a> (NOB-705)</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> Hosts' concerns about a Fan's access support (an assistant, carer, interpreter or guide), and declines of requests that had it, oldest first. The non-discrimination rules are on the page. One review shows the host's words, each support person (legal name as on their ID), the request, and the Fan's needs in their own words.</p>
+    <p><strong>What staff can do.</strong> For a concern: it comes as planned, it comes with an arrangement, or it can't come (with a reason: it isn't access support, it can't be met safely, another reason; on a booking the Fan may then cancel with everything back). For a decline: the decline is fine, or ask the host about it. A note (20 to 1,000 characters) is required except for "comes as planned" and "decline is fine". It cannot be undone.</p>
+
+    <h3 id="event-completions">Events to check</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Route</th><td><code>/admin/event-completions</code></td></tr>
+      <tr><th>Who can open it</th><td><code>event.review</code>: Senior admin, Trust &amp; safety, Compliance approver</td></tr>
+      <tr><th>Second person</th><td>No</td></tr>
+      <tr><th>Read more</th><td><a href="events.html">Events</a>, <a href="online.html">Online</a> · <a href="../online-events-video.md">online-events-video.md</a>, decision 176 (NOB-907)</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> Events where nothing is paid until staff decide: online events where the room's records do not show the host there for at least half the time, and in-person events with ticket holders but nobody checked in at the door. Online events show the host's minutes, guests joined and when the meeting started and ended.</p>
+    <p><strong>What staff can do.</strong> "Mark completed" (missed holders are marked missed and the host is paid after the usual hold) or "Refund everyone" (the event is cancelled, everyone gets a full refund, and the host is not paid). An optional note (200 characters) and a confirming dialog.</p>
+
+    <!-- ===================== MONEY ===================== -->
+    <h2 id="g-money">Money</h2>
+    <p>Refunds, chargebacks, payouts that are stuck, holds on a host's money, the daily check against the payment provider, and consumer-rights claims. Area page: <a href="money.html">Payments, refunds and payouts</a>. Several actions here need a fresh code ("step-up") and a written reason.</p>
+
+    <h3 id="refunds">Refunds</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Route</th><td><code>/admin/refunds</code> (views Needs attention, Failed, On their way, Refunded, All)</td></tr>
+      <tr><th>Who can open it</th><td><code>payout.view</code>: Senior admin, Finance. Sending again and goodwill refunds need <code>booking.decide</code>.</td></tr>
+      <tr><th>Second person</th><td>Yes for a refund of USD 20,000 or more</td></tr>
+      <tr><th>Read more</th><td><a href="money.html">Money</a> · <a href="../finance-queues.md">finance-queues.md</a>, <a href="../refund-resend.md">refund-resend.md</a>, decision 148</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> Refunds that failed, wait for details at the provider, or are past the date the member was told (10 days after sending). Each shows the amount, the reason (for example Fan cancelled, Host cancelled, Goodwill, Booking review decision, Consumer-rights claim), what it was for, the member, dates, how many times it was sent again, and a timeline.</p>
+    <p><strong>What staff can do:</strong></p>
+    <ul>
+      <li><strong>Send again</strong> a failed refund, with why (10 to 1,000 characters). Reason required, step-up. Nothing is counted twice.</li>
+      <li><strong>Goodwill refund:</strong> look up a booking by reference, see what was charged and what is left, enter an amount (up to what is left) and why (staff only). A dialog confirms. NOBILORD pays it, never the host. Not allowed while a chargeback is open. Reason required, step-up.</li>
+    </ul>
+
+    <h3 id="chargebacks">Chargebacks</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Routes</th><td><code>/admin/chargebacks</code> (tabs Open, Closed), <code>/admin/chargebacks/[id]</code></td></tr>
+      <tr><th>Who can open it</th><td><code>payout.view</code>: Senior admin, Finance. Recording evidence needs <code>payout.disputes</code> (same roles).</td></tr>
+      <tr><th>Second person</th><td>No</td></tr>
+      <tr><th>Read more</th><td><a href="money.html">Money</a> · <a href="../finance-queues.md">finance-queues.md</a> (NOB-2003)</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> Open chargebacks soonest evidence deadline first: the amount, the bank's reason, the member and host, the deadline (red when overdue, amber within 3 days), and what happened to the host's payout. One chargeback shows the status history and an evidence pack: the payment, the booking or ticket, terms accepted, check-ins, confirmations, message count, review and timeline. A link opens the provider's dashboard.</p>
+    <p><strong>What staff can do.</strong> "Record evidence sent" with what was sent (10 to 2,000 characters, staff only). It sends nothing: the evidence itself goes through the provider's dashboard. Once recorded, the deadline stops counting down. Reason required.</p>
+
+    <h3 id="payout-exceptions">Payout exceptions</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Route</th><td><code>/admin/payout-exceptions</code></td></tr>
+      <tr><th>Who can open it</th><td><code>payout.view</code>: Senior admin, Finance. Settle and retry need <code>payout.release</code>: <strong>Finance only</strong>.</td></tr>
+      <tr><th>Second person</th><td>Yes for a payout of USD 20,000 or more</td></tr>
+      <tr><th>Read more</th><td><a href="money.html">Money</a> · <a href="../finance-queues.md">finance-queues.md</a></td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> Three sections. "Outcome unknown": transfers the provider never confirmed or failed within 23 hours, which the payout run stops retrying so they cannot be paid twice. "Hosts waiting": hosts owed money that is not leaving, with the blocker (application review, payouts closed where they live, identity check again, a staff hold, no payout account, an account in a country NOBILORD can't pay, an unverified account, or a failed transfer). "Paid this year without tax details".</p>
+    <p><strong>What staff can do:</strong></p>
+    <ul>
+      <li><strong>Settle</strong> an unknown payout: "The provider shows it was sent" (with an optional transfer id) or "It wasn't sent: the money is owed again", plus how it was checked. Reason required, step-up.</li>
+      <li><strong>Retry failed payouts</strong> for a host with a verified account, with why. The next payout run sends them and still checks every hold. Reason required, step-up.</li>
+      <li><strong>Remind</strong> the host to finish their payout account or add tax details, at most once a day each. Anyone who can open the page may send reminders.</li>
+    </ul>
+
+    <h3 id="holds">Payout holds</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Route</th><td><code>/admin/holds</code></td></tr>
+      <tr><th>Who can open it</th><td><code>payout.hold</code>: Senior admin, Trust &amp; safety, Compliance approver, Finance</td></tr>
+      <tr><th>Second person</th><td>Ending a Legal, Policy, Regulatory or High value hold. Safety and Fraud review holds end with one person.</td></tr>
+      <tr><th>Read more</th><td><a href="money.html">Money</a> · <a href="../payout-holds.md">payout-holds.md</a>, decisions 113 and 114 (NOB-1105)</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> Active holds, newest first: kind, what it covers, who placed it and when, the staff reason, and whether ending it needs a second person.</p>
+    <p><strong>What staff can do:</strong></p>
+    <ul>
+      <li><strong>Place a hold:</strong> the kind (Legal, Policy, Regulatory, Safety, High value, Fraud review), what it covers (one booking by reference, one event, all of a host's money, or one payout account, by the Personality's email), and why (10 to 1,000 characters, staff only). The host is told at once, with only the kind in plain words. A share already paid cannot be held. Reason required.</li>
+      <li><strong>End hold</strong> with why it can end. Reason required, step-up. The host is told.</li>
+    </ul>
+
+    <h3 id="reconciliation">Reconciliation</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Route</th><td><code>/admin/reconciliation</code></td></tr>
+      <tr><th>Who can open it</th><td><code>payout.view</code>: Senior admin, Finance</td></tr>
+      <tr><th>Second person</th><td>No. Nothing here moves money.</td></tr>
+      <tr><th>Read more</th><td><a href="money.html">Money</a> · <a href="../reconciliation.md">reconciliation.md</a> (NOB-1103, NOB-1104)</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> "Ledger health": healthy, or the problems found (unbalanced transactions, negative amounts, owed accounts below zero, hosts paid more than they earned). "Open exceptions": a charge, fee, refund, dispute or transfer that is at the provider but not in the ledger, the other way round, or with a different amount or fee. "Recent runs": the latest 30, with matched and unmatched counts.</p>
+    <p><strong>What staff can do.</strong> "Reconcile yesterday" (a daily job also does this), and "Mark settled" on an exception with how it was settled (10 characters or more, reason required).</p>
+
+    <h3 id="consumer-rights">Consumer-rights claims</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Routes</th><td><code>/admin/consumer-rights</code> (tabs Open, Due soon, Overdue, Decided), <code>/admin/consumer-rights/[id]</code></td></tr>
+      <tr><th>Who can open it</th><td><code>booking.review</code>: Senior admin, Trust &amp; safety, Finance, Support. Deciding needs <code>booking.decide</code>.</td></tr>
+      <tr><th>Second person</th><td>Approving a claim on a booking of USD 20,000 or more. Denying never needs one.</td></tr>
+      <tr><th>Read more</th><td><a href="money.html">Money</a>, <a href="privacy-legal.html">Privacy and legal</a> · <a href="../consumer-rights.md">consumer-rights.md</a>, decision 154 (NOB-1003)</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> Fans' claims under a consumer right (force majeure, non-performance, a mistake within 24 hours, disability accommodation, a fraudulent charge within 60 days), soonest deadline first. Staff decide within 5 days, or before the meeting if sooner. A banner says the rules are proposed defaults waiting for counsel. One claim shows the rule and its legal basis, the Fan's statement and evidence (opening a file asks why first), the booking, and what approving would do.</p>
+    <p><strong>What staff can do.</strong> "Approve" (a full refund on top of earlier refunds; an upcoming booking is cancelled) or "Deny" (the cancellation terms apply as they are), with a note to the Fan (10 to 2,000 characters). For force majeure, staff may let the host keep documented costs up to a limit. It cannot be undone. Approval is refused once the host's payout was released; staff can use a goodwill refund instead.</p>
+
+    <!-- ===================== SAFETY ===================== -->
+    <h2 id="g-safety">Safety, conduct and support</h2>
+    <p>Safety cases and live coverage, the escalation ladder, screening, flagged messages, host conduct, appeals and the support inbox. Area pages: <a href="trust-safety.html">Trust and safety</a> and <a href="messaging.html">Messages and notifications</a>.</p>
+
+    <h3 id="safety">Safety cases and Live now</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Routes</th><td><code>/admin/safety</code> (open cases), <code>/admin/safety/[id]</code> (one case), <code>/admin/safety/live</code> (Live now). <code>/admin/safety/incidents/[id]</code> only redirects to the case, for older notifications.</td></tr>
+      <tr><th>Who can open it</th><td><code>safety.incidents</code>: Senior admin, Trust &amp; safety</td></tr>
+      <tr><th>Second person</th><td>No</td></tr>
+      <tr><th>Read more</th><td><a href="trust-safety.html">Trust and safety</a> · <a href="../meeting-help.md">meeting-help.md</a>, <a href="../staff-coverage.md">staff-coverage.md</a>, decisions 144 and 145 (NOB-1604, NOB-1605)</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> Open cases, life safety first, then urgent, newest first within each. Each shows the reference, category (help request, threat, feels unsafe, harassment, venue problem, medical, sexual solicitation, off-platform payment, impersonation, fraud, discrimination and more), the booking or event, the summary, severity (Life safety, Urgent, Standard, Low), status, and whether the first reply is overdue. One case shows who reported, the reports with evidence counts, whether a one-time location was shared (hidden until a reason is given), and the thread. Every view of a case is audited.</p>
+    <p><strong>What staff can do on a case.</strong> Send a message to the reporter (2,000 characters; they see it in their "Get help" chat), or tick "Internal note" to write for staff only. Change the status along the allowed path (Open → Triaged, Escalated, Investigating, Information requested, Action taken, Closed). Closing needs an outcome (No action, Warning issued, Restriction applied, Referred to the authorities, Other) and an optional outcome message.</p>
+    <p><strong>Live now</strong> refreshes every 30 seconds. It shows meetings and events under way or starting within the hour, by market, with check-in or attendance and any open case. Red banners show coverage gaps: nothing live with no one on duty, or an urgent case with no reply. The duty card shows who is on duty and the escalation contacts. The only setting is each person's <strong>Go on duty / Go off duty</strong> toggle.</p>
+
+    <h3 id="sanctions">Sanctions</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Route</th><td><code>/admin/sanctions</code> (search by email)</td></tr>
+      <tr><th>Who can open it</th><td><code>users.view</code>: every role. Applying, confirming and lifting need <code>users.restrict</code>: Senior admin, Trust &amp; safety. The appeals section needs <code>appeals.decide</code>.</td></tr>
+      <tr><th>Second person</th><td><strong>A ban, always.</strong></td></tr>
+      <tr><th>Read more</th><td><a href="trust-safety.html">Trust and safety</a> · <a href="../sanctions.md">sanctions.md</a>, decisions 87 to 91 (NOB-1507)</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> Find a member by exact email. Their card shows where they stand on the ladder, the next step for a safety reason and for another reason, steps in force, full history (with appeals and how each ended), and host conduct warnings for context. Below: safety holds in force (unconfirmed first) and open appeals.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Step</th><th>What it pauses</th><th>Notes</th></tr>
+      <tr><td>1. Warning</td><td>Nothing; counts for 12 months</td><td></td></tr>
+      <tr><td>2. Temporary safety hold</td><td>New bookings and messages</td><td>Safety reasons only, with an open safety case. Lasts 7 days, or ends when the case closes, unless confirmed.</td></tr>
+      <tr><td>3. Suspension</td><td>Sign-in, new bookings and messages</td><td>Optional end date. Fresh code needed.</td></tr>
+      <tr><td>4. Ban</td><td>Sign-in, new bookings and messages</td><td>Second staff member, and a fresh code.</td></tr>
+    </table></div>
+    <p><strong>What staff can do:</strong></p>
+    <ul>
+      <li><strong>Apply a step</strong> (not on staff accounts): a reason from a fixed list (safety report; harassment or threats; conduct at a meeting; false identity; payment misuse; legal requirement; contact or payment off NOBILORD; missed or late-cancelled meetings; spam or misuse; policy violation), the step, a staff note (10 to 2,000 characters), the case for a hold, an end date for a suspension, and whether the member can appeal (30 days, on by default). Skipping a step needs a serious reason and a skip reason (20 characters or more). The member sees the reason in plain words, never the note. Reason required.</li>
+      <li><strong>Confirm after review</strong> (holds only): what the review found and a new end date up to 30 days ahead.</li>
+      <li><strong>Lift</strong> a step, with why. The member is told.</li>
+      <li><strong>Decide an appeal:</strong> In review, Uphold or Overturn, with a note to the member (10 to 500 characters). Overturning ends only the step appealed.</li>
+    </ul>
+
+    <h3 id="screening">Screening</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Routes</th><td><code>/admin/screening</code> (tabs Open, Decided), <code>/admin/screening/[caseId]</code></td></tr>
+      <tr><th>Who can open it</th><td><code>screening.review</code>: Senior admin, Compliance approver</td></tr>
+      <tr><th>Second person</th><td>No</td></tr>
+      <tr><th>Read more</th><td><a href="trust-safety.html">Trust and safety</a> · <a href="../screening.md">screening.md</a>, decision 134 (NOB-405)</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> Sanctions, politically exposed person, adverse media and fraud screening cases. Each shows the legal name, display name, role, country, what triggered it (identity verified, legal name changed, payout account replaced, legal name for tax changed, scheduled re-screening, requested by staff) and the matched list entries with scores. One case shows what was screened and every screening since it opened.</p>
+    <p><strong>What staff can do.</strong> "Clear" (the account hold lifts and the member is told) or "Confirm match" (the hold stays; any sanction is decided on <a href="#sanctions">Sanctions</a>), with a note of what was compared (10 to 2,000 characters). "Screen again now" with why (10 to 500 characters). Both need a reason.</p>
+
+    <h3 id="messages">Flagged messages</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Route</th><td><code>/admin/messages</code></td></tr>
+      <tr><th>Who can open it</th><td><code>messages.moderate</code>: Senior admin, Trust &amp; safety</td></tr>
+      <tr><th>Second person</th><td>No</td></tr>
+      <tr><th>Read more</th><td><a href="messaging.html">Messages</a> · <a href="../staff-queues.md">staff-queues.md</a>, decision 147 (NOB-2001)</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> Flagged messages, oldest first (up to 100): the category (payment outside NOBILORD, sexual content or solicitation, a threat, contact details, a different meeting place), the message as written, the sender, the booking, why it was flagged, what happened to it (sent with contact details hidden, held, not sent, sent with a reminder), and pills for "Under appeal" and "Conversation locked".</p>
+    <p><strong>What staff can do:</strong></p>
+    <ul>
+      <li><strong>Read the conversation around it:</strong> only 5 messages either side, after giving a reason (300 characters, audited).</li>
+      <li><strong>Decide:</strong> Release (a held message is delivered), Remove (confirmed first; the author is told and may appeal) or Confirm the flag, with an optional note. Not offered while the flag is under appeal.</li>
+      <li><strong>Lock or unlock the conversation</strong> with a reason. The booking is not affected.</li>
+    </ul>
+
+    <h3 id="conduct-reviews">Conduct reviews</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Route</th><td><code>/admin/conduct-reviews</code></td></tr>
+      <tr><th>Who can open it</th><td><code>booking.review</code>: Senior admin, Trust &amp; safety, Finance, Support. Every action needs <code>booking.decide</code>; without it the page is read-only.</td></tr>
+      <tr><th>Second person</th><td>No</td></tr>
+      <tr><th>Read more</th><td><a href="trust-safety.html">Trust and safety</a> · <a href="../host-conduct.md">host-conduct.md</a> (NOB-1001)</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> Hosts with enough active warnings (late cancellations, no-shows) that new bookings may be paused, repeat warnings, or a late cancellation for a safety reason to check. Each shows the warnings with their bookings and the host's reasons, and any pause. A second list shows hosts paused now.</p>
+    <p><strong>What staff can do</strong> (each with a reason of 10 to 500 characters that the host sees):</p>
+    <ul>
+      <li>"Withdraw this warning": it stops counting at once.</li>
+      <li>"Lift the pause": the host can take requests and sell tickets again at once.</li>
+      <li>Decide the review: "No further action", or "Pause new bookings" for 1 to 365 days (only when the host has enough active warnings and is not already paused). Confirmed bookings and tickets already sold go ahead.</li>
+    </ul>
+
+    <h3 id="appeals">Appeals</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Route</th><td><code>/admin/appeals</code> (filter by type and status)</td></tr>
+      <tr><th>Who can open it</th><td><code>appeals.decide</code>: Senior admin, Trust &amp; safety, Compliance approver</td></tr>
+      <tr><th>Second person</th><td>No. But for conduct, no-show and guest-report appeals, the person who made the original decision cannot decide the appeal.</td></tr>
+      <tr><th>Read more</th><td><a href="trust-safety.html">Trust and safety</a> · <a href="../staff-queues.md">staff-queues.md</a> (NOB-2001)</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> Every open appeal, oldest first. Types: flagged messages, review removals, review disputes, safety case outcomes, identity checks, applications, booking reports, conduct. Each shows the decision appealed, the member's reason and statement, files, questions and answers, and when a decision is due (7 days after filing; red when past, amber within 2 days). A link opens where the decision was made, when the staff member may open that page. Appeals against account restrictions are on <a href="#sanctions">Sanctions</a>.</p>
+    <p><strong>What staff can do.</strong> "Mark as in review", "Uphold" (the decision stands) or "Overturn" (reversed where it was made: a message delivered, a review restored, a safety case reopened, an identity check back to manual review, a rejection lifted, a report's decision reversed, a warning withdrawn or a pause lifted). Uphold and Overturn need a message to the member (10 to 1,000 characters) and a dialog.</p>
+
+    <h3 id="support">Support inbox</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Routes</th><td><code>/admin/support</code> (tabs Unassigned, Mine, All open, Overdue, Waiting on member, Resolved), <code>/admin/support/[id]</code></td></tr>
+      <tr><th>Who can open it</th><td><code>support.tickets</code>: Senior admin, Support</td></tr>
+      <tr><th>Second person</th><td>No</td></tr>
+      <tr><th>Read more</th><td><a href="messaging.html">Messages</a> · <a href="../support-inbox.md">support-inbox.md</a>, decision 146 (NOB-2005)</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> Members' tickets. Support answers within 24 hours; "Due soon" means within 2 hours. The page refreshes every 60 seconds. Each ticket shows the category, the member, any linked booking, who has it and who wrote last. A ticket's page shows the conversation (attachments by name and size only) and the member's rating.</p>
+    <p><strong>What staff can do.</strong> Assign it (to me, to someone with the permission, or unassign). Reply (4,000 characters, signed with a first name), optionally marking it resolved, or write an internal note. Change the status: Waiting on member, Back to support (a fresh 24 hours), Resolved, or Close (confirmed; the member can no longer reply).</p>
+
+    <!-- ===================== PRIVACY ===================== -->
+    <h2 id="g-privacy">Privacy and legal</h2>
+    <p>Members' privacy rights, how long data is kept, personal data breaches, legal documents, and who opened what. Area page: <a href="privacy-legal.html">Privacy and legal</a>.</p>
+
+    <h3 id="privacy">Privacy requests</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Routes</th><td><code>/admin/privacy</code> (tabs Open, Due soon, Overdue, Unassigned, Mine, Closed), <code>/admin/privacy/[id]</code></td></tr>
+      <tr><th>Who can open it</th><td><code>privacy.requests</code>: Senior admin, Privacy officer</td></tr>
+      <tr><th>Second person</th><td>No</td></tr>
+      <tr><th>Read more</th><td><a href="privacy-legal.html">Privacy and legal</a> · <a href="../privacy-requests.md">privacy-requests.md</a>, decision 149 (NOB-2004)</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> Requests for a copy of the member's data, to correct, erase, object or limit, with the law that applies and its deadline (GDPR and UK GDPR: 30 days, extendable once by 60; US state laws: 45 days, extendable once by 45). Also account deletions in progress and data exports that failed in the last 30 days. Opening a request is audited.</p>
+    <p><strong>What staff can do:</strong></p>
+    <ul>
+      <li><strong>Log a request</strong> that came by email or letter: the member's email, the kind, their words, the date it arrived.</li>
+      <li><strong>Confirm identity</strong> with how it was confirmed (reason required). Assign it. Write to the member (optionally waiting for their answer; the deadline keeps running) or add a staff note.</li>
+      <li><strong>Extend the deadline</strong> once, before it passes, with a reason the member sees.</li>
+      <li><strong>Prepare the data export</strong> (after identity is confirmed).</li>
+      <li><strong>Complete</strong> (it cannot be reopened) or <strong>Refuse</strong> on a ground (manifestly unfounded, excessive, couldn't confirm it's the member, a legal obligation to keep the data, another reason). The member is told they can complain to their data-protection authority.</li>
+    </ul>
+
+    <h3 id="retention">Data retention</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Route</th><td><code>/admin/retention</code></td></tr>
+      <tr><th>Who can open it</th><td><code>privacy.requests</code>: Senior admin, Privacy officer</td></tr>
+      <tr><th>Second person</th><td>No: one person confirms a run</td></tr>
+      <tr><th>Read more</th><td><a href="privacy-legal.html">Privacy and legal</a> · <a href="../data-retention.md">data-retention.md</a>, decision 150 (NOB-2104)</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> The schedule: for each kind of record, how long it is kept, from when, what happens, why, legal holds, the last run, and whether the period is "In force" (promised to members) or "Proposed" (waiting for counsel). Recent runs (the latest 30), each with who started it, totals and any kind that failed. The nightly job runs every 24 hours, up to 5,000 records per kind; a banner shows when background jobs are off.</p>
+    <p><strong>What staff can do.</strong> "Dry run" counts what would go and changes nothing. "Run now" deletes data past its period, after a dialog ("It can't be undone"). Only one run at a time. The schedule itself cannot be edited here.</p>
+
+    <h3 id="breaches">Data breaches</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Routes</th><td><code>/admin/breaches</code>, <code>/admin/breaches/[id]</code></td></tr>
+      <tr><th>Who can open it</th><td><code>breach.manage</code>: Senior admin, Privacy officer. Every view and change is audited.</td></tr>
+      <tr><th>Second person</th><td>No</td></tr>
+      <tr><th>Read more</th><td><a href="privacy-legal.html">Privacy and legal</a> · <a href="../breach-register.md">breach-register.md</a>, decision 193 (NOB-2107)</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> The register: reference, title, status (Open, Contained, Closed), risk, when found, and notices due with how many are overdue. One breach shows its facts, each notice due (regulator or the people affected, by region, with its deadline), notices sent, and a timeline.</p>
+    <p><strong>What staff can do:</strong></p>
+    <ul>
+      <li><strong>Record a breach:</strong> title, what happened (no personal data), kind (confidentiality, integrity, availability), when found (the 72 hours count from here), when it started, the data involved, where the people affected live (EU, UK, US, Other) and how many.</li>
+      <li><strong>Update</strong> the risk (not assessed, unlikely to harm anyone, a risk, a high risk) and why, the number affected, and the status, with a reason for the timeline. <strong>Record a notice</strong> sent. <strong>Add a note.</strong></li>
+      <li>Closing is refused until the risk is assessed and every notice due is recorded. A closed breach can be reopened. The deadlines shown are a draft until counsel confirms.</li>
+    </ul>
+
+    <h3 id="legal">Legal documents</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Routes</th><td><code>/admin/legal</code> (tabs All, Drafts, Published; filter by document), <code>/admin/legal/[id]</code></td></tr>
+      <tr><th>Who can open it</th><td><code>legal.manage</code>: Senior admin, Compliance approver</td></tr>
+      <tr><th>Second person</th><td><strong>Publishing, always.</strong> Drafting, editing and deleting drafts do not need one.</td></tr>
+      <tr><th>Read more</th><td><a href="privacy-legal.html">Privacy and legal</a> · <a href="../legal-documents.md">legal-documents.md</a>, <a href="../legal-pages.md">legal-pages.md</a>, decision 152 (NOB-2106)</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> Every version of each document (Fan terms, Personality terms, Representative terms, Privacy notice, Conduct rules, Cancellation terms, Experience agreement, Marketplace terms, Host agreement, Biometric privacy notice, Cookie policy), with where it applies, its dates and whether it is a Draft, Published or In force. The most specific place wins: a US state, then a country, then everywhere.</p>
+    <p><strong>What staff can do:</strong></p>
+    <ul>
+      <li><strong>New draft</strong>, from nothing or copied from a version: the document, where it applies, the version name, title, summary (members see it when asked to accept), the date it comes into force, and the text. A privacy notice also has its disclosures (controller, contact, purposes with legal basis and retention, processors, transfers, "Reviewed by counsel").</li>
+      <li>Save changes to a draft or delete it. "Compare with what members get today" shows the differences.</li>
+      <li><strong>Send for approval to publish</strong> with what changed (10 to 1,000 characters). Once approved it is in force from its date, and members who accepted the earlier version are asked to accept this one. A published version cannot change; it can only be copied.</li>
+    </ul>
+
+    <h3 id="audit">Audit log</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Route</th><td><code>/admin/audit</code></td></tr>
+      <tr><th>Who can open it</th><td><code>audit.view</code>: Senior admin, Privacy officer</td></tr>
+      <tr><th>Second person</th><td>Not applicable: <strong>read-only</strong></td></tr>
+      <tr><th>Read more</th><td><a href="privacy-legal.html">Privacy and legal</a> · <a href="../audit-log.md">audit-log.md</a> (NOB-304, NOB-2004)</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> A search over the log: who acted, whose account it is about, the event name or prefix, the subject, an API request id, and a date range. Results show time, event, who acted, account, subject, reason, outcome (Started, Completed, Failed) and request id, 50 at a time; each row opens to show roles, permission and details.</p>
+    <p><strong>What staff can do.</strong> "Download CSV" (up to 5,000 rows) and "Check the chain", which recomputes the log's hash chain and says whether it is intact or where it broke. Every search and export is itself recorded.</p>
+
+    <h3 id="sensitive-access">Sensitive record access</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Route</th><td><code>/admin/sensitive-access</code>, and one staff member's view</td></tr>
+      <tr><th>Who can open it</th><td><code>audit.view</code>: Senior admin, Privacy officer</td></tr>
+      <tr><th>Second person</th><td>Not applicable: <strong>read-only</strong></td></tr>
+      <tr><th>Read more</th><td><a href="privacy-legal.html">Privacy and legal</a>, <a href="roles.html">Roles</a> · <a href="../sensitive-access.md">sensitive-access.md</a> (NOB-305)</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> The last 30 days: each staff member with how many records they opened, of how many members, by kind (ID photos, legal name, where they were, evidence, guests' names). One staff member's view lists their latest 500 accesses, each with the member, the record, the time and the reason given. Nothing can be changed here.</p>
+
+    <h3 id="access-reason">Say why (the reason page)</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Route</th><td><code>/admin/access-reason</code>, reached from a hidden record or a file</td></tr>
+      <tr><th>Who can open it</th><td>Any staff member with two-step verification confirmed</td></tr>
+      <tr><th>Second person</th><td>No</td></tr>
+      <tr><th>Read more</th><td><a href="privacy-legal.html">Privacy and legal</a>, <a href="roles.html">Roles</a> · <a href="../sensitive-access.md">sensitive-access.md</a>, decisions 108 and 109</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> "Say why you're opening this", and what is about to open: ID photos, their legal name, where they were, evidence they sent, or their guests' names.</p>
+    <p><strong>What staff can do.</strong> Pick a reason and "Continue", which returns them to what they were opening. "Go back" leaves without a reason.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Reason</th><th>What else is needed</th></tr>
+      <tr><td>A safety incident; a guest, no-show or review report; a booking under review; an appeal; a legal or law-enforcement request</td><td>The case reference (80 characters)</td></tr>
+      <tr><td>Reviewing their identity check; reviewing their page or a photo</td><td>Nothing</td></tr>
+      <tr><td>A fraud or payment check; the member's own request; something else</td><td>Their own words (10 to 500 characters)</td></tr>
+    </table></div>
+
+    <!-- ===================== PLATFORM ===================== -->
+    <h2 id="g-platform">Platform</h2>
+    <p>Where NOBILORD operates and which features are on, the second-person inbox, background jobs, and the numbers. Area page: <a href="platform.html">Places, feature rules and operations</a>.</p>
+
+    <h3 id="feature-rules">Feature rules</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Route</th><td><code>/admin/feature-rules</code></td></tr>
+      <tr><th>Who can open it</th><td><code>feature.manage</code>: Senior admin only</td></tr>
+      <tr><th>Second person</th><td>Switching a rule on; dropping an approval key from an "on" rule; removing an "off" rule. Another Senior admin approves.</td></tr>
+      <tr><th>Read more</th><td><a href="platform.html">Platform</a> · <a href="../feature-rules.md">feature-rules.md</a>, <a href="../release-console.md">release-console.md</a>, decisions 43 to 50</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> Each of the 33 features with its rules: a global rule, and narrower rules indented under it. Each rule shows its scope (for example "Website · US-CA · One-to-one" or "Everywhere"), whether it is On, "On, but waiting" for an approval, or Off, the approvals it waits for, and notes. A feature with no rule is off; the most specific rule wins.</p>
+    <p><strong>What staff can do:</strong></p>
+    <ul>
+      <li><strong>Add or change a rule:</strong> feature; platform (any, website, iPhone app, Android app); country and state (empty means everywhere); offer type (any, one-to-one, group events, virtual); the "On" box; approvals it waits for; notes; and a reason (3 to 500 characters).</li>
+      <li><strong>Remove</strong> a narrower rule, with why. The global rule cannot be removed; switch it off instead.</li>
+      <li><strong>Show history</strong> (the latest 50 changes) and <strong>Roll back to before this</strong>, with a reason. A rollback that switches something on goes to a second person.</li>
+      <li>A rule cannot be switched on while an approval it waits for is missing or expired. Sponsored placement can never be switched on for Russia (NOB-208).</li>
+    </ul>
+
+    <h3 id="jurisdictions">Jurisdictions</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Route</th><td><code>/admin/jurisdictions</code></td></tr>
+      <tr><th>Who can open it</th><td><code>jurisdiction.manage</code>: Senior admin, Compliance approver</td></tr>
+      <tr><th>Second person</th><td>Opening a place (Pilot or On), or changing what may be sold there or its payouts. Switching off is at once.</td></tr>
+      <tr><th>Read more</th><td><a href="platform.html">Platform</a> · <a href="../jurisdictions.md">jurisdictions.md</a>, <a href="../release-console.md">release-console.md</a>, decisions 31 to 42</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> Every country and US state with a record, states under their country, each On, Pilot or Off. Each shows what may be sold, whether payouts are allowed, when the masked call and chat open, the rollback rule, notes, evidence and who approved it last. A place with no record is off.</p>
+    <p><strong>What staff can do.</strong> "Change" a place or "Add a country or state": status (Off, Pilot, On), what may be sold (one-to-one meetings, group events, virtual calls), "Payouts may go here", evidence links, rollback rule, notes, "Call opens" and "Chat opens" (minutes before the start, 0 to 10,080; blank uses the default), and a reason. Show history and roll back, as on feature rules. Russia can never be opened.</p>
+
+    <h3 id="dependencies">External approvals</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Route</th><td><code>/admin/dependencies</code></td></tr>
+      <tr><th>Who can open it</th><td><code>dependency.manage</code>: Senior admin, Compliance approver</td></tr>
+      <tr><th>Second person</th><td>Approving (with at least one evidence link), or extending the expiry of an approved one. Blocking and revoking are at once.</td></tr>
+      <tr><th>Read more</th><td><a href="platform.html">Platform</a> · <a href="../feature-rules.md">feature-rules.md</a>, decisions 47 to 49 (NOB-205)</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> The register of outside approvals features wait for: underwriting by Stripe for each kind of sale, tax and talent-agency rules, data-protection impact assessments, and vendor contracts. Each shows Blocked, Approved, Revoked or Expired, what has to be approved, the places it covers, which feature rules wait for it, owner, dates, evidence and notes.</p>
+    <p><strong>What staff can do.</strong> "Change" one: status, owner, expiry date, evidence links (https, up to 10), notes and a reason. "Add an approval": a key (capitals, digits, underscores), a title and what has to be approved. Blocking or revoking switches off every rule that waits for it and alerts the staff who manage features and approvals.</p>
+
+    <h3 id="approvals">Pending approvals</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Route</th><td><code>/admin/approvals</code> (tabs To approve, My requests, Decided)</td></tr>
+      <tr><th>Who can open it</th><td>Any staff member. "To approve" lists only requests whose permission you hold and that are not your own.</td></tr>
+      <tr><th>Second person</th><td>This is where the second person acts</td></tr>
+      <tr><th>Read more</th><td><a href="#four-eyes-path">Four-eyes above</a>, <a href="roles.html">Roles</a> · <a href="../four-eyes.md">four-eyes.md</a>, decisions 11 and 29 (NOB-303)</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> Each request's summary, status (Waiting, Approved, Done, Failed, Declined, Withdrawn, Expired), who asked and when, when it expires, the reason, any decision note, and "What will run": the exact inputs. "Exactly this runs when you approve. Any change needs a new request."</p>
+    <p><strong>What staff can do.</strong> "Approve and run" (fresh code needed), "Decline" (a note is required), or "Withdraw" their own pending request. Requests expire after 48 hours.</p>
+
+    <h3 id="jobs">Background jobs</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Route</th><td><code>/admin/jobs</code></td></tr>
+      <tr><th>Who can open it</th><td><code>jobs.manage</code>: Senior admin only</td></tr>
+      <tr><th>Second person</th><td>No</td></tr>
+      <tr><th>Read more</th><td><a href="platform.html">Platform</a> · <a href="../job-queue.md">job-queue.md</a>, decisions 118 and 119 (NOB-2201)</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> "Now": the queue (running, waiting, scheduled, retrying, failed), the event outbox (waiting, dead), webhooks (being retried, dead) and how many jobs are scheduled. "Dead letters": jobs, events or webhooks that gave up, with how many times they failed and the error. "Recently retried".</p>
+    <p><strong>What staff can do.</strong> "Retry" a dead letter once its cause is fixed. A job runs now; an event or webhook goes back to its retries. It is audited. Senior admins also get a "A background task failed" alert, at most once an hour per thing.</p>
+
+    <h3 id="analytics">Product events</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Route</th><td><code>/admin/analytics</code> (tabs Event counts, Funnel, Cohorts, Supply)</td></tr>
+      <tr><th>Who can open it</th><td><code>analytics.view</code>: Senior admin only</td></tr>
+      <tr><th>Second person</th><td>Not applicable: <strong>read-only</strong></td></tr>
+      <tr><th>Read more</th><td><a href="platform.html">Platform</a> · <a href="../analytics-events.md">analytics-events.md</a>, <a href="../analytics-insights.md">analytics-insights.md</a>, decisions 189 and 190</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> No one is named; members appear only as an untraceable code. Event counts over 7, 30 or 90 days. A funnel (Started, Sent, Accepted, Paid, Met) by week, filtered by country, kind of experience and platform. Cohorts of Fans and Personalities by the week they joined. Supply by city. Any count from 1 to 9 shows as "under 10".</p>
+    <p><strong>What staff can do.</strong> Choose filters and "Download CSV" for the funnel, cohorts and supply. Every view and download is audited.</p>
+
+    <h3 id="metrics">Operations metrics</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Route</th><td><code>/admin/metrics</code> (7, 30, 90 or 365 days)</td></tr>
+      <tr><th>Who can open it</th><td><code>metrics.view</code>: Senior admin, Finance</td></tr>
+      <tr><th>Second person</th><td>Not applicable: <strong>read-only</strong></td></tr>
+      <tr><th>Read more</th><td><a href="platform.html">Platform</a> · <a href="../operations-metrics.md">operations-metrics.md</a>, decision 191 (NOB-2006)</td></tr>
+    </table></div>
+    <p><strong>What staff see.</strong> Each figure next to the period before: supply, requests and host answers, delivery and cancellations, Privilege, incidents (with privacy reports and data breaches), disputes (a warning at 0.75% of charges, where Stripe starts warning), refunds per currency, and payouts on time. A "Not measured yet" section lists what waits for other work.</p>
+    <p><strong>What staff can do.</strong> Choose the period and "Download CSV". Every view and download is audited.</p>
+
+    <h2 id="gaps">Gaps found while writing this page</h2>
+    <p>These come from comparing the code with the docs. They are worth a look; none is a decision.</p>
+    <ul>
+      <li><strong>Meeting reviews:</strong> the page shows the decision form to anyone with <code>booking.review</code> (for example Support), but the API refuses the decision without <code>booking.decide</code>.</li>
+      <li><strong>High-value bookings:</strong> the link to the request needs <code>booking.review</code>, which the Compliance approver role does not have.</li>
+      <li><strong>Photos and videos:</strong> Trust &amp; safety can open the page but does not hold <code>identity.images</code>, so it cannot see the ID photos beside an item.</li>
+      <li><strong>Guest reports:</strong> a sanctions step can be applied from the decision; no separate <code>users.restrict</code> check was seen there (not confirmed).</li>
+      <li><strong>Docs out of date:</strong> <a href="../four-eyes.md">four-eyes.md</a> lists high-value payout holds as not built and leaves out the finance queues, consumer-rights approvals, high-value listing clearance and legal publishing, which the code already sends to a second person. <a href="../staff-roles.md">staff-roles.md</a> still says the payout permissions have no staff screen, and calls the reason for a role grant optional (the code requires it).</li>
+      <li><strong>No staff page:</strong> account recovery decisions (<code>recovery.decide</code>), emergency waivers, disruption and issue refunds, and renewing representative authority exist in the API but have no admin page in this folder.</li>
+    </ul>
+
+    <h2 id="sources">Sources</h2>
+    <p class="source">From <a href="../staff-roles.md">staff-roles.md</a>, <a href="../four-eyes.md">four-eyes.md</a>, <a href="../staff-mfa.md">staff-mfa.md</a>, <a href="../sensitive-access.md">sensitive-access.md</a>, <a href="../staff-queues.md">staff-queues.md</a>, <a href="../staff-coverage.md">staff-coverage.md</a>, <a href="../staff-decisions.md">staff-decisions.md</a>, <a href="../admin-reviews.md">admin-reviews.md</a>, <a href="../finance-queues.md">finance-queues.md</a>, <a href="../feature-rules.md">feature-rules.md</a>, <a href="../jurisdictions.md">jurisdictions.md</a>, <a href="../release-console.md">release-console.md</a>, <a href="../job-queue.md">job-queue.md</a>, <a href="../audit-log.md">audit-log.md</a>, the per-page docs linked in each section, and <a href="../decision-log-2026-11-16-17.md">the decision log</a> (decisions 11, 22, 28, 29, 31 to 50, 81 to 91, 97 to 99, 106 to 114, 118, 119, 131, 132, 134, 144 to 150, 152, 154, 155, 157, 175, 176, 179, 188 to 191, 193). Code: the pages under <code>apps/web/src/app/(site)/admin/</code>, the staff home <code>apps/web/src/app/(site)/home/page.tsx</code>, <code>apps/web/src/components/admin/</code>, <code>apps/web/src/lib/market/admin-*</code>, and <code>apps/api/src/modules/staff/domain/permissions.ts</code>.</p>
+    <footer>NOBILORD handbook · written from the docs and code as of 6 December 2026.</footer>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="nav.js"></script>
+</body>
+</html>

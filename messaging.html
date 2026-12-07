@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Messages and notifications · NOBILORD handbook</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout">
+  <nav class="side"></nav>
+  <main>
+    <h1>Messages and notifications</h1>
+    <p class="lede">How a Fan and a Personality talk about a booking, how NOBILORD keeps contact and payments on the platform, how members reach support, and how the product tells members and staff that something happened.</p>
+    <ul class="toc">
+      <li><a href="#booking-chat">Booking chat</a></li>
+      <li><a href="#contact-windows">Masked contact windows</a></li>
+      <li><a href="#message-checks">Message checks and held messages</a></li>
+      <li><a href="#web-messages">Messages on the website</a></li>
+      <li><a href="#support-inbox">Support inbox</a></li>
+      <li><a href="#notifications">Notifications</a></li>
+      <li><a href="#pn-codes">Notification codes</a></li>
+      <li><a href="#push-permission">Push permission at opt-in</a></li>
+      <li><a href="#member-alerts">Member alerts</a></li>
+      <li><a href="#ops-alerts">Alerts for staff</a></li>
+      <li><a href="#sources">Sources</a></li>
+    </ul>
+
+    <!-- ───────────────────────────── Booking chat -->
+    <h2 id="booking-chat">Booking chat</h2>
+    <p><strong>What it does.</strong> Every booking has one conversation between the Fan and the Personality's side (the Personality and any representative with the messages permission). It lets them sort out the venue, guests and timing without swapping phone numbers or emails. <span class="tag on">On</span></p>
+    <p><strong>How it works.</strong> The conversation opens when the booking is confirmed (or later, where a place sets a later opening time, see <a href="#contact-windows">contact windows</a>). New messages can be sent until 48 hours after the meeting's scheduled end, or after the cancellation. After that the chat is read-only, and it stays in the list for 30 more days. Older chats are still there under "archived".</p>
+    <p>When the booking is confirmed, the chat shows a fixed note: keep contact details and payments on NOBILORD, change venues in the app, and know that the chat isn't end-to-end encrypted and staff may review it for a documented safety or support reason.</p>
+
+    <div class="diagram">
+      <pre class="mermaid">
+stateDiagram-v2
+  [*] --> Open : booking confirmed
+  [*] --> NotYetOpen : place opens chat before the start
+  NotYetOpen --> Open : opening time reached
+  Open --> Closed : 48 hours after the end
+  Open --> Frozen : dispute or suspension
+  Open --> Locked : staff lock
+  Open --> Blocked : one side blocks the other
+  Locked --> Open : staff unlock
+  Closed --> Archived : 30 days later
+      </pre>
+      <div class="caption">The states of a booking conversation. Earlier messages stay readable in every state.</div>
+    </div>
+
+    <div class="table-wrap"><table>
+      <tr><th>Why it's read-only</th><th>What the member sees</th></tr>
+      <tr><td><code>NOT_YET_OPEN</code></td><td>The place opens the chat a set time before the start. The time it opens is shown.</td></tr>
+      <tr><td><code>BOOKING_CLOSED</code></td><td>More than 48 hours after the end (or the cancellation).</td></tr>
+      <tr><td><code>SUSPENDED</code></td><td>The booking is disputed or suspended, so the chat is frozen at once.</td></tr>
+      <tr><td><code>STAFF_LOCK</code></td><td>Staff locked the conversation. The booking itself is not affected.</td></tr>
+      <tr><td><code>BLOCKED</code></td><td>One side blocked the other. "This conversation is unavailable. Your booking isn't affected."</td></tr>
+    </table></div>
+
+    <h3>Rules and limits</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Rule</th><th>Limit</th></tr>
+      <tr><td>Message length</td><td>2,000 characters</td></tr>
+      <tr><td>Sending speed</td><td>30 messages a minute per conversation and person</td></tr>
+      <tr><td>Attachments</td><td>Photos (JPG, PNG, WebP) or PDFs, up to 5 files of 10 MB each. Files are checked before delivery, and photos are re-encoded with their location data removed.</td></tr>
+      <tr><td>What attachments may not contain</td><td>Contact details, requests to pay outside NOBILORD, sexual content, recordings of anyone without consent, anyone under 18.</td></tr>
+      <tr><td>Safety hold</td><td>A member on a temporary safety hold can't send messages. Support and safety help still work. See <a href="trust-safety.html#sanctions">sanctions</a>.</td></tr>
+      <tr><td>Staff reading</td><td>Staff read a conversation only for a documented reason, and normally only the messages around a flagged one. See <a href="#message-checks">message checks</a>.</td></tr>
+    </table></div>
+    <p class="note">Emergency help, "Get help", safety reports and support never depend on the chat being open.</p>
+
+    <h3>Message emails</h3>
+    <p>Each new message is also emailed to the other side (decision 172). The email says who wrote and about which booking, and links to the conversation. It never contains the message or a preview. It goes at most once per conversation and person every 15 minutes, while every message still pushes. Message emails are on by default for Fans and Personalities, follow the "Messages" notification setting, and anyone who had saved them as off keeps that. A held or removed message sends nothing until it is released. <span class="tag on">On</span></p>
+    <p><strong>Not covered:</strong> message emails don't wait to see whether the message was read in the app first.</p>
+
+    <p><strong>What staff manage:</strong> flagged messages, conversation locks and the context read on <a href="admin.html#messages">Messages</a>.</p>
+
+    <!-- ───────────────────────────── Contact windows -->
+    <h2 id="contact-windows">Masked contact windows</h2>
+    <p><strong>What it does.</strong> The masked call and the masked chat let the two sides reach each other without seeing each other's phone number or email. The windows say when each channel opens. They are not a limit on how long it can be used (decision 171).</p>
+
+    <div class="table-wrap"><table>
+      <tr><th>Channel</th><th>Opens</th><th>Closes</th><th>Status</th></tr>
+      <tr><td>Masked call</td><td>120 minutes before the start</td><td>30 minutes after the end</td><td><span class="tag off">Built, off</span> The <code>voice_call_enabled</code> feature rule is off everywhere until a place is approved.</td></tr>
+      <tr><td>Masked chat</td><td>At confirmation (default)</td><td>48 hours after the end, or the cancellation</td><td><span class="tag on">On</span></td></tr>
+    </table></div>
+
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart LR
+  A["Booking confirmed"] --> B["Chat opens (default)"]
+  B --> C["120 minutes before the start, call opens"]
+  C --> D["Meeting"]
+  D --> E["30 minutes after the end, call closes"]
+  E --> F["48 hours after the end, chat read-only"]
+  F --> G["30 days later, chat archived"]
+      </pre>
+      <div class="caption">The default timeline. A place can move the chat's opening to a set time before the start.</div>
+    </div>
+
+    <h3>Per market</h3>
+    <ul>
+      <li>Each country or US state can set its own opening time for either channel, from 0 to 10,080 minutes before the start. For example, a place can open the chat 60 minutes before.</li>
+      <li>The meeting's city decides which value applies: the state's own value first, then the country's, then the defaults above. A meeting with no city, such as an online one, uses the defaults.</li>
+      <li>A state can't set "at confirmation" while its country sets a time.</li>
+      <li>A booking made inside a window opens that channel at once. A cancelled booking's chat stays open, so the two sides can talk it through.</li>
+    </ul>
+    <p><strong>Before a channel opens:</strong> the call answers "Calls open 2 hours before the start. Send a message until then." Where the chat opens later, the composer is off and the member reads "Messages open 1 hour before the start. Contact support if you need help before then." (the number follows the place's setting).</p>
+    <p><strong>Setting them.</strong> Compliance approvers set the two values on the jurisdictions page. No second approver is needed, unlike opening a place. Each change is audited with the before and after values, and applies within 30 seconds everywhere.</p>
+    <p><strong>Not covered:</strong> no reminder when a window opens (the screens switch the composer or call button on at the time), and the windows are set on the website only.</p>
+    <p><strong>What staff manage:</strong> the windows per place on <a href="admin.html#jurisdictions">Jurisdictions</a>; the call itself through <a href="admin.html#feature-rules">Feature rules</a>.</p>
+
+    <!-- ───────────────────────────── Message checks -->
+    <h2 id="message-checks">Message checks and held messages</h2>
+    <p><strong>What it does.</strong> The server checks every chat message before it is delivered. It looks for threats, sexual solicitation, attempts to pay outside NOBILORD, contact details (phone numbers, emails, links, social handles, "message me on WhatsApp" and the like), and talk of a different meeting place. Members are told the category, never the detection rules. <span class="tag on">On</span></p>
+
+    <div class="table-wrap"><table>
+      <tr><th>What the check finds</th><th>What happens to the message</th></tr>
+      <tr><td>A threat</td><td>Held for review and never delivered until staff release it. A safety case opens for staff.</td></tr>
+      <tr><td>Sexual solicitation</td><td>Held for review. A safety case opens for staff.</td></tr>
+      <tr><td>Payment outside NOBILORD</td><td>The sender is warned before sending. If they send anyway, the message is held for review.</td></tr>
+      <tr><td>Contact details</td><td>The sender is warned before sending. If they send anyway, it is delivered with the details replaced by "[contact details hidden]".</td></tr>
+      <tr><td>A different meeting place</td><td>Delivered, followed by a note pointing to the in-app venue-change flow.</td></tr>
+      <tr><td>Three or more flags in the last 24 hours</td><td>The sender's next flagged message is not sent at all ("Not sent"). Venue notes and flags overturned as false positives don't count.</td></tr>
+    </table></div>
+    <p>The most serious finding decides. The person on the other side sees "A message is being reviewed by our team" in place of a held message. The sender sees the flag, a plain explanation, and how to appeal.</p>
+
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  A["Member sends a message"] --> B{"Server check"}
+  B -->|"clear"| C["Delivered"]
+  B -->|"contact details or payment"| W["Warning before sending"]
+  W -->|"edits it"| A
+  W -->|"sends anyway, contact details"| M["Delivered with details hidden"]
+  W -->|"sends anyway, payment"| H["Held for review"]
+  B -->|"threat or sexual solicitation"| H
+  H --> S["Safety case for staff (threats and solicitation)"]
+  H --> Q["Staff queue of flagged messages"]
+  Q -->|"release"| C
+  Q -->|"remove"| R["Never shown, sender told"]
+  Q -->|"confirm"| K["Kept as it is"]
+  R --> P["Sender may appeal within 7 days"]
+  P -->|"overturned"| C
+      </pre>
+      <div class="caption">A message is checked, held and released. Only the sender may open or appeal a flag.</div>
+    </div>
+
+    <h3>Staff side</h3>
+    <ul>
+      <li><strong>The queue</strong> shows flagged messages, held ones first, with the message, the sender, the booking, whether the conversation is locked, and the safety case filed for it.</li>
+      <li><strong>Decisions:</strong> <em>release</em> a false positive (delivered as written), <em>remove</em> a message (never shown, the author is told and may appeal), or <em>confirm</em> the flag (kept as it is).</li>
+      <li><strong>Appeals:</strong> the sender can appeal a flag once, within 7 days. A flag under appeal is decided through the appeal, not directly (decision 147). An overturned appeal releases the message as written.</li>
+      <li><strong>Reading:</strong> staff read only the context around a flagged message (5 messages either side by default, up to 20), and must give a reason, which is audited (decision 147). A full read stays possible for a documented reason.</li>
+      <li><strong>Locking:</strong> staff can lock or unlock a conversation, with a reason. The booking is unaffected.</li>
+    </ul>
+    <p class="note">Reviews and a host's public responses use the same checks but stricter: contact details and threats are refused; sexual or payment wording waits for a moderator. See <a href="trust-safety.html#reviews">reviews</a>.</p>
+    <p><strong>What staff manage:</strong> <a href="admin.html#messages">Messages</a> (flags, locks, context read) and <a href="admin.html#appeals">Appeals</a> (flag appeals). Safety cases from flags are worked in <a href="admin.html#safety">Safety</a>.</p>
+
+    <!-- ───────────────────────────── Web messages -->
+    <h2 id="web-messages">Messages on the website</h2>
+    <p><strong>What it does.</strong> Both sides of a booking conversation are on the website as well as in the apps, with the same rules and wording. <span class="tag on">On</span></p>
+    <div class="table-wrap"><table>
+      <tr><th>Who</th><th>Where</th><th>What they see</th></tr>
+      <tr><td>Fans</td><td><code>/account/messages</code></td><td>Their booking conversations.</td></tr>
+      <tr><td>Personalities and representatives</td><td><code>/studio/messages</code> (archived on their own tab)</td><td>Each booking's conversation, latest first, with the booking reference and what's unread. Every Fan shows as "Verified Fan". The thread, read receipts, flag notices and appeals, refreshed every 15 seconds.</td></tr>
+    </table></div>
+    <ul>
+      <li><strong>Representatives</strong> need the messages permission: View reads, Manage also writes. At View there is no composer, and the page says to ask the Personality for permission to reply.</li>
+      <li><strong>Team messages</strong> show as "{Personality}'s team" to everyone. Only the person who wrote a flagged message sees its appeal link; teammates see what happened without the link.</li>
+      <li><strong>The studio menu</strong> shows Messages with the unread count, and a booking's Next steps card offers "Message the Fan".</li>
+    </ul>
+    <p><strong>Not covered:</strong> a representative can't tell their own messages from a teammate's; representatives can't use the booking call on the website; the unread count reads the whole conversation list.</p>
+
+    <!-- ───────────────────────────── Support inbox -->
+    <h2 id="support-inbox">Support inbox</h2>
+    <p><strong>What it does.</strong> Members send support tickets from the apps and the website. Staff work them in one inbox with assignment, staff notes and response times. <span class="tag on">On</span></p>
+    <p><strong>Response times (decision 146).</strong> Support answers within 24 hours of each time a ticket comes to it: a new ticket, a member's reply after support answered, a reopen, or staff moving it back to support. Each one starts a fresh 24 hours.</p>
+    <div class="table-wrap"><table>
+      <tr><th>State</th><th>When</th></tr>
+      <tr><td>On time</td><td>More than 2 hours left</td></tr>
+      <tr><td>Due soon</td><td>Less than 2 hours left</td></tr>
+      <tr><td>Overdue</td><td>Past the 24 hours</td></tr>
+      <tr><td>None</td><td>Waiting on the member, resolved or closed</td></tr>
+    </table></div>
+
+    <div class="diagram">
+      <pre class="mermaid">
+stateDiagram-v2
+  [*] --> WithSupport : member opens a ticket
+  WithSupport --> WaitingOnMember : staff reply
+  WaitingOnMember --> WithSupport : member replies, fresh 24 hours
+  WithSupport --> Resolved : staff mark resolved
+  Resolved --> WithSupport : member reopens
+  Resolved --> Closed : staff close
+      </pre>
+      <div class="caption">A support ticket. Each return to support restarts the 24-hour response time.</div>
+    </div>
+
+    <ul>
+      <li><strong>Tabs:</strong> unassigned, mine, all open, overdue, waiting on the member, resolved. The soonest due come first, and the page refreshes every minute.</li>
+      <li><strong>A ticket page</strong> shows the whole thread, the member and the booking, who has it ("Assign to me"), and the status buttons. Tickets are assigned by hand to anyone with the support permission.</li>
+      <li><strong>Staff notes</strong> show in yellow and never reach the member: not in the thread, the unread marker or the data export. Whether they belong in a data-access request is for counsel.</li>
+      <li><strong>No overdue emails:</strong> overdue tickets show on the inbox and the staff home card only.</li>
+    </ul>
+    <p><strong>Not covered yet:</strong> staff can see attachment names and sizes but can't download them; there are no shifts or automatic assignment.</p>
+    <p><strong>What staff manage:</strong> <a href="admin.html#support">Support</a>.</p>
+
+    <!-- ───────────────────────────── Notifications -->
+    <h2 id="notifications">Notifications</h2>
+    <p><strong>What it does.</strong> Every time NOBILORD tells a member that something happened (a booking change, a message, a support reply, an appeal decision), it goes through one dispatcher. It writes an inbox item, then sends a push and an email where allowed. One-time codes and links (verification, password reset, invitations) are sent separately and are not inbox items. <span class="tag on">On</span></p>
+
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  A["Something happens"] --> B["Dispatcher (one call)"]
+  B --> C{"Seen this key before?"}
+  C -->|"yes"| X["Nothing sent again"]
+  C -->|"no"| D["Inbox item written (always the record)"]
+  D --> E{"Push allowed?"}
+  E -->|"yes"| F["Push to each of the member's devices"]
+  D --> G{"Email allowed?"}
+  G -->|"yes"| H["Email with a link, never the message text"]
+  E -->|"quiet hours, not urgent"| Q["Push held until the quiet hours end"]
+      </pre>
+      <div class="caption">How a notification is sent. A repeated key sends nothing, so retries and webhooks are safe.</div>
+    </div>
+
+    <h3>When a channel is allowed</h3>
+    <ul>
+      <li>The notification lists it as <strong>mandatory</strong> (legal, security and decision notices), or</li>
+      <li>the category locks it (Safety always; the email half of Account and Billing), or</li>
+      <li>the member's overall switch is on and their choice for that category is on.</li>
+    </ul>
+    <p>Marketing without consent creates nothing at all. Push carries ids only; push text never contains contact details, chat text, legal names, venues before confirmation, or staff notes.</p>
+
+    <div class="table-wrap"><table>
+      <tr><th>Category</th><th>Fan default (push / email)</th><th>Personality default (push / email)</th></tr>
+      <tr><td>Bookings, reminders</td><td>on / on</td><td>on / on</td></tr>
+      <tr><td>Messages</td><td>on / on (decision 172)</td><td>on / on (decision 172)</td></tr>
+      <tr><td>Requests, request updates</td><td>—</td><td>on / on (requests: at least one must stay on)</td></tr>
+      <tr><td>Billing</td><td>on / locked on</td><td>—</td></tr>
+      <tr><td>Payouts</td><td>—</td><td>on / on (at least one must stay on)</td></tr>
+      <tr><td>Reviews</td><td>on / off</td><td>on / off</td></tr>
+      <tr><td>Application, team</td><td>—</td><td>on / on</td></tr>
+      <tr><td>Account</td><td>on / locked on</td><td>on / locked on</td></tr>
+      <tr><td>Safety</td><td>locked on / locked on</td><td>locked on / locked on</td></tr>
+      <tr><td>Alerts</td><td>on / off</td><td>—</td></tr>
+      <tr><td>Support</td><td>on / on</td><td>on / on</td></tr>
+      <tr><td>Marketing</td><td>off / off, opt-in consent only</td><td>off / off, opt-in consent only</td></tr>
+    </table></div>
+
+    <h3>The channels</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Channel</th><th>How</th><th>Status</th></tr>
+      <tr><td>Inbox</td><td>Every notification is an inbox item, written even when the member switched the category off. A link to something that has gone falls back to its parent list.</td><td><span class="tag on">On</span></td></tr>
+      <tr><td>Push</td><td>Firebase Cloud Messaging, to every live install of the member's app. Dead tokens are retired.</td><td><span class="tag on">On</span></td></tr>
+      <tr><td>Email</td><td>Postmark, from templates written once in English in the code. Hosted servers can't start without a real mail setup.</td><td><span class="tag on">On</span></td></tr>
+      <tr><td>SMS</td><td>No SMS provider is chosen yet. Hosted servers email each SMS code to the account's address instead ("Your NOBILORD code (instead of a text)"), so a phone counts as verified without a code reaching it.</td><td><span class="tag no">Not built</span> (stand-in by email)</td></tr>
+      <tr><td>Quiet hours</td><td>A non-urgent push is held on its inbox item until the member's quiet hours end, then sent or dropped if read meanwhile. Safety, critical items, event-day reminders and live-event alerts are never held. The inbox and email are never held.</td><td><span class="tag on">Built</span> (see the note below)</td></tr>
+    </table></div>
+    <p class="note">The notifications doc lists quiet hours under "Not built yet", but describes them as working, and the code (the quiet-hours rules and the <code>deferred-pushes</code> job) is in place. Treat the doc heading as out of date.</p>
+    <p><strong>Not built:</strong> a per-member push rate cap or digest, a silent "clear" push across devices, a direct Apple push adapter. All copy is English. Delivery runs inside the request, not on a queue.</p>
+    <p><strong>Essential messages without push.</strong> Booking updates, account security and safety reach every member in the inbox and by email even with push off and no device (tested).</p>
+    <p class="note">Test servers can show each one-time code on screen. That must never be switched on where there are real accounts: anyone could then confirm any email or reset any password.</p>
+
+    <!-- ───────────────────────────── PN codes -->
+    <h2 id="pn-codes">Notification codes</h2>
+    <p>Each notification has a code per app from the specification's catalogue: <code>PN-</code> codes are pushed (and inbox), <code>IN-</code> codes are inbox only, and <code>STAFF-</code> codes go to staff. The Fan app and the Personality app often have different codes for the same event. The full list is the notification catalogue in the code. The codes named across this handbook:</p>
+    <div class="table-wrap"><table>
+      <tr><th>Code</th><th>What it says</th><th>Area</th></tr>
+      <tr><td>PN-068 / PN-292</td><td>Support replied</td><td>Support</td></tr>
+      <tr><td>IN-023 / IN-223</td><td>Ticket status changed</td><td>Support</td></tr>
+      <tr><td>PN-070</td><td>New times for an availability alert</td><td>Alerts</td></tr>
+      <tr><td>PN-320 to PN-323</td><td>A new Personality, a new experience, a new price, a new event</td><td><a href="#member-alerts">Member alerts</a></td></tr>
+      <tr><td>PN-225</td><td>New request (after a high-value review clears)</td><td>Requests</td></tr>
+      <tr><td>PN-076, IN-038</td><td>High-value review could not be completed; request in additional review</td><td><a href="trust-safety.html#high-value">High-value checks</a></td></tr>
+      <tr><td>PN-079</td><td>Your account deletion has started</td><td><a href="privacy-legal.html#deletion">Deletion</a></td></tr>
+      <tr><td>PN-272, PN-291, IN-034, IN-035</td><td>New review; a sealed review; your review is public; contest outcome</td><td><a href="trust-safety.html#reviews">Reviews</a></td></tr>
+      <tr><td>PN-286, PN-287, IN-032, IN-033</td><td>Conduct warning; bookings paused; review opened; changes</td><td><a href="trust-safety.html#host-conduct">Host conduct</a></td></tr>
+      <tr><td>PN-288 / PN-289</td><td>Meeting ended for safety (to the other side)</td><td><a href="trust-safety.html#end-for-safety">End for safety</a></td></tr>
+      <tr><td>PN-294 / PN-295, PN-299 / PN-300</td><td>A restriction applied; a hold or suspension ended</td><td><a href="trust-safety.html#sanctions">Sanctions</a></td></tr>
+      <tr><td>PN-301, IN-036 / IN-037</td><td>Guest report filed; new entry</td><td><a href="trust-safety.html#guest-reports">Guest reports</a></td></tr>
+      <tr><td>PN-305, PN-306</td><td>Page item not approved; experience changes requested</td><td><a href="trust-safety.html#decisions">Staff decisions</a></td></tr>
+      <tr><td>PN-311, PN-312</td><td>Privacy request received; message on it</td><td><a href="privacy-legal.html#privacy-requests">Privacy requests</a></td></tr>
+      <tr><td>PN-313, PN-314</td><td>Consumer-rights claim received; decided</td><td><a href="privacy-legal.html#consumer-rights">Consumer rights</a></td></tr>
+      <tr><td>STAFF-COV, STAFF-SYS, IN-900</td><td>Coverage gap; a background task failed; an outside approval revoked</td><td><a href="#ops-alerts">Alerts for staff</a></td></tr>
+    </table></div>
+
+    <!-- ───────────────────────────── Push permission -->
+    <h2 id="push-permission">Push permission at opt-in</h2>
+    <p><strong>What it does.</strong> The apps never ask for the phone's push permission during onboarding. They ask when someone chooses something push is for, so the reason is clear (decision 170). <span class="tag on">On</span></p>
+    <div class="table-wrap"><table>
+      <tr><th>App</th><th>Moment</th><th>The reason shown</th></tr>
+      <tr><td>Fan</td><td>A successful follow</td><td>"Get alerts when {name} posts something new."</td></tr>
+      <tr><td>Fan</td><td>Saving an availability alert with push on</td><td>"Get a notification as soon as new times open up."</td></tr>
+      <tr><td>Fan</td><td>Turning on a saved search's alerts</td><td>"Get a notification when new matches appear for this search."</td></tr>
+      <tr><td>Both</td><td>Turning push on in notification settings while the phone hasn't allowed it</td><td>"Turn on notifications on this phone so the ones you choose here reach you."</td></tr>
+      <tr><td>Personality</td><td>Opening the requests inbox</td><td>"Get notified when a Fan sends a request."</td></tr>
+    </table></div>
+
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  A["Member opts into something push is for"] --> S["The action is saved first"]
+  S --> B{"Phone already allows push?"}
+  B -->|"yes"| Z["Nothing shown"]
+  B -->|"never asked"| C["In-app sheet, Turn on notifications?"]
+  B -->|"refused before"| D["Sheet says Notifications are off, Open settings"]
+  C -->|"Turn on"| E["The phone's own prompt"]
+  C -->|"Not now"| N["Not asked again for 30 days"]
+  D -->|"Not now"| N
+  E -->|"declined"| N
+      </pre>
+      <div class="caption">The push ask. Turning push on in notification settings always asks, even within the 30 days.</div>
+    </div>
+    <p><strong>Not covered:</strong> installs that tapped "Turn on" on the old onboarding screen get the phone's prompt once at the next launch; following again through "Undo" doesn't ask; the website has no push; the phone's own prompt hasn't been tried on a real phone.</p>
+
+    <!-- ───────────────────────────── Member alerts -->
+    <h2 id="member-alerts">Member alerts</h2>
+    <p><strong>What it does.</strong> Members are told when something new appears from Personalities they care about. The alerts go to every member, not only Privilege members (decision 167), and go out as soon as it happens, with no head start (decision 168). <span class="tag on">On</span></p>
+    <div class="table-wrap"><table>
+      <tr><th>Alert</th><th>When</th><th>Who is told</th><th>Code</th></tr>
+      <tr><td>A new Personality</td><td>A Personality's page first goes public</td><td>Every active Fan in a country where the Personality has a city</td><td>PN-320</td></tr>
+      <tr><td>A new experience</td><td>A followed Personality's offer goes live</td><td>Their followers</td><td>PN-321</td></tr>
+      <tr><td>A new price</td><td>A live offer's price or hourly rate changes</td><td>Their followers</td><td>PN-322</td></tr>
+      <tr><td>A new event</td><td>A followed Personality publishes a group event</td><td>Their followers</td><td>PN-323</td></tr>
+    </table></div>
+
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart LR
+  A["Offer goes live, price changes, event published, or page goes public"] --> B["Feed item written"]
+  B --> C["Alerts job, every minute"]
+  C --> D{"Still public?"}
+  D -->|"no"| E["Marked done, nobody told"]
+  D -->|"yes"| F["Each follower or Fan in the country"]
+  F --> G{"Blocked either way?"}
+  G -->|"yes"| E2["Not told"]
+  G -->|"no"| H{"Already 3 alerts in 24 hours?"}
+  H -->|"yes"| I["Inbox only"]
+  H -->|"no"| J["Push (on by default) and email (off by default)"]
+      </pre>
+      <div class="caption">The feed is the outbox: each item is announced once, and only if it is still public.</div>
+    </div>
+    <ul>
+      <li>A page is announced once ever; hidden and shown again isn't news. A retry never tells anyone twice.</li>
+      <li>The alerts follow the members' "Alerts" setting, which also covers availability alerts and saved searches.</li>
+      <li>Published events can't be edited, so there is no alert for an event's date or price change. New times are covered by availability alerts (PN-070).</li>
+    </ul>
+
+    <!-- ───────────────────────────── Ops alerts -->
+    <h2 id="ops-alerts">Alerts for staff</h2>
+    <p><strong>What it does.</strong> Staff are told when something needs them: an urgent safety case, a gap in safety coverage, a failing background task, or the site going down.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Alert</th><th>Who gets it</th><th>How</th><th>Status</th></tr>
+      <tr><td>Urgent safety case (S1, S2)</td><td>The on-call safety channel</td><td>The safety pager: logged, and emailed to the on-call address when set. No SMS fallback or real pager service yet.</td><td><span class="tag on">On</span> (email or log only)</td></tr>
+      <tr><td>Coverage gap: something live with no one on duty, or an urgent case past its reply deadline</td><td>Every safety staff member, plus the escalation email list</td><td>Critical inbox item (STAFF-COV) linking to the live board, and email</td><td><span class="tag on">On</span></td></tr>
+      <tr><td>A background task failed for good (dead letter)</td><td>Senior admins (<code>jobs.manage</code>)</td><td>Inbox item (STAFF-SYS), once per item per hour</td><td><span class="tag on">On</span></td></tr>
+      <tr><td>An outside approval revoked or blocked</td><td>Staff who manage features and approvals</td><td>Inbox item and email (IN-900)</td><td><span class="tag on">On</span></td></tr>
+      <tr><td>Job monitors: each of the 31 background jobs checks in at start and end</td><td>The on-call channel (email list or Slack, to choose)</td><td>Sentry opens an issue after 3 failed, missed or timed-out runs in a row, and closes it after 2 good runs</td><td><span class="tag off">Built, off</span> until Sentry is set up</td></tr>
+      <tr><td>Uptime checks (API, website, video service), error spikes, refunds given up, payout failures, payment provider unreachable</td><td>The on-call channel</td><td>Rules set up in Sentry's settings</td><td><span class="tag no">Not built</span> (to set up in Sentry)</td></tr>
+    </table></div>
+    <p>Most urgent if they stop: the money jobs (payouts, refund resends, webhook retries, reconciliation, membership billing), the booking jobs, and the two safety jobs (coverage and holds). Container logs are capped; disk space is checked by hand weekly until a disk alert exists.</p>
+    <p><strong>Not covered:</strong> service-level targets, a status page for members, and full per-route metrics.</p>
+    <p><strong>What staff manage:</strong> the live board and duty toggle on <a href="admin.html#safety">Safety</a>; failed tasks on <a href="admin.html#jobs">Jobs</a>.</p>
+
+    <!-- ───────────────────────────── Sources -->
+    <h2 id="sources">Sources</h2>
+    <p class="source">From <a href="../masked-contact-windows.md">masked-contact-windows.md</a>, <a href="../web-messages.md">web-messages.md</a>, <a href="../support-inbox.md">support-inbox.md</a>, <a href="../notifications.md">notifications.md</a>, <a href="../push-permission.md">push-permission.md</a>, <a href="../member-alerts.md">member-alerts.md</a>, <a href="../ops-alerts.md">ops-alerts.md</a>, <a href="../staff-queues.md">staff-queues.md</a>, <a href="../staff-coverage.md">staff-coverage.md</a>, <a href="../job-queue.md">job-queue.md</a> and <a href="../sentry.md">sentry.md</a>, and the code in <code>apps/api/src/modules/messaging</code> (the message checks and conversation rules) and <code>apps/api/src/modules/notifications</code> (the categories, catalogue and quiet hours).</p>
+    <p class="source">Decisions 118, 144, 145, 146, 147, 167, 168, 170, 171, 172 and 187.</p>
+    <footer>NOBILORD handbook · written from the docs and code as of 6 December 2026.</footer>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="nav.js"></script>
+</body>
+</html>

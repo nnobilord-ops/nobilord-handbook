@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accounts, identity and applications · NOBILORD handbook</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout">
+  <nav class="side"></nav>
+  <main>
+    <h1>Accounts, identity and applications</h1>
+    <p class="lede">How people join NOBILORD, sign in and prove who they are, how a Personality applies to host, how representatives work for a Personality, and how an account is restricted or deleted. Fans, Personalities, representatives and staff all start here.</p>
+    <ul class="toc">
+      <li><a href="#signup">Signing up</a></li>
+      <li><a href="#where-open">Where sign-up is open</a></li>
+      <li><a href="#signin">Signing in</a></li>
+      <li><a href="#mfa">Two-step verification and "Confirm it's you"</a></li>
+      <li><a href="#identity">Identity verification</a></li>
+      <li><a href="#fallback">When the automated check can't be used</a></li>
+      <li><a href="#outcomes">Identity review outcomes</a></li>
+      <li><a href="#reverify">Verifying again, and risk signals</a></li>
+      <li><a href="#names">Name changes</a></li>
+      <li><a href="#screening">Sanctions, PEP and fraud screening</a></li>
+      <li><a href="#applications">Personality applications</a></li>
+      <li><a href="#introduction">The Fan's introduction: video or written</a></li>
+      <li><a href="#team">Representatives and the team</a></li>
+      <li><a href="#status">Account status and restrictions</a></li>
+      <li><a href="#deletion">Deleting an account</a></li>
+      <li><a href="#staff">What staff manage</a></li>
+      <li><a href="#sources">Sources</a></li>
+    </ul>
+
+    <!-- ───────────────────────── Sign-up ───────────────────────── -->
+    <h2 id="signup">Signing up</h2>
+    <p>Anyone 18 or over can create an account as a <strong>Fan</strong>, a <strong>Personality</strong> or a <strong>representative</strong> (someone who works for a Personality). The website and both apps follow the same steps. <span class="tag on">On</span></p>
+    <ol>
+      <li><strong>Account type.</strong> Fan, Personality or representative.</li>
+      <li><strong>Country.</strong> The list follows the account type: Personalities and representatives also need payouts to be possible in their country. A country where sign-up is closed leads to the waitlist.</li>
+      <li><strong>Details, password and agreements.</strong> The legal documents and their key points come from the published versions for that role, and each opens in a reader.</li>
+      <li><strong>Email code, then phone code.</strong> The member types the code sent by email, then the code sent by text message. Each has a resend timer. Personalities can ask for a phone call instead after a resend. Codes last 10 minutes.</li>
+    </ol>
+    <div class="table-wrap"><table>
+      <tr><th>Rule</th><th>What happens</th></tr>
+      <tr><td>Under 18</td><td>A date of birth under 18 ends the sign-up, and the device is blocked from signing up for 24 hours.</td></tr>
+      <tr><td>Details already taken</td><td>The member sees a neutral "details unavailable" message, so nobody can test whether an email has an account.</td></tr>
+      <tr><td>Which app</td><td>A Fan account signs in to the Fan app; Personalities and representatives use the Personality app. The website accepts every role.</td></tr>
+      <tr><td>Changing email or phone</td><td>Only before it's verified. A wrong email can be changed up to 3 times during sign-up.</td></tr>
+      <tr><td>Magic link in the email</td><td>Not used on the website: it opens the app domain, which isn't live yet. <span class="tag no">Not built</span></td></tr>
+    </table></div>
+
+    <!-- ───────────────────────── Where open ───────────────────────── -->
+    <h2 id="where-open">Where sign-up is open</h2>
+    <p>NOBILORD launches in the United States only. Everywhere else is closed by default, and a few places are closed on purpose with a recorded decision.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Place</th><th>Sign-up</th><th>What existing members can do</th></tr>
+      <tr><td>United States</td><td><span class="tag on">Open</span></td><td>Everything. California and Florida are closed to paid bookings, though.</td></tr>
+      <tr><td>United Kingdom, Armenia, France, Germany</td><td><span class="tag off">Closed</span> New sign-ups go to the waitlist.</td><td>Keep signing in and browsing. No payouts there.</td></tr>
+      <tr><td>Russia</td><td><span class="tag no">Never</span> Not even in the country list, so there is no waitlist.</td><td>A hard rule in code: no residents, places, Russian cards or payouts.</td></tr>
+      <tr><td>Any other country</td><td>Closed unless staff open it.</td><td>Browse the US catalog, but every paid action checks where they live.</td></tr>
+    </table></div>
+    <p><strong>"Where a member lives"</strong> is the country they signed up in, plus the state from their identity details when it's in the same country. It's never the storefront they picked, which they can change themselves. Nationality isn't checked. The same rule decides which identity documents are accepted, which consent text they see, and whether they can pay or be paid.</p>
+    <p class="note">Opening a place for paid bookings needs a second compliance approver; closing one is immediate. The full rules are on <a href="platform.html">Places, feature rules and operations</a>.</p>
+    <p><strong>Staff manage:</strong> <a href="admin.html#jurisdictions">Jurisdictions</a>, <a href="admin.html#feature-rules">Feature rules</a>.</p>
+
+    <!-- ───────────────────────── Sign-in ───────────────────────── -->
+    <h2 id="signin">Signing in</h2>
+    <p>Members sign in with their email and password. Depending on the account and the device, NOBILORD then asks for one more step.</p>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  A["Email and password"] --> B{"Two-step verification on?"}
+  B -- "Yes" --> C{"Device trusted for 30 days?"}
+  C -- "No, or staff" --> D["Enter the two-step code"]
+  C -- "Yes" --> E{"New device?"}
+  B -- "No" --> E
+  D --> S["Signed in"]
+  E -- "Yes" --> F["Enter the code sent by email"]
+  E -- "No" --> S
+  F --> S
+  P["Passkey (apps only)"] --> S
+      </pre>
+      <div class="caption">The steps after email and password. A passkey or a two-step code also covers the new-device check.</div>
+    </div>
+    <div class="table-wrap"><table>
+      <tr><th>Way in</th><th>How it works</th><th>Status</th></tr>
+      <tr><td>Email and password</td><td>The usual way, on the website and in both apps.</td><td><span class="tag on">On</span></td></tr>
+      <tr><td>New-device code</td><td>On a device the account hasn't used before, a code is sent by email. It isn't asked after a passkey or a two-step code.</td><td><span class="tag on">On</span></td></tr>
+      <tr><td>Passkey</td><td>"Sign in with a passkey" (fingerprint, face or screen lock) in the Fan and Personality apps. The website removed passkeys by decision.</td><td><span class="tag on">Apps</span> <span class="tag no">Website</span></td></tr>
+      <tr><td>Apple and Google</td><td>The API can sign in with Apple or Google, and links to an existing account only after the member proves they own it with an email code (or their password). The website shows these buttons as "coming soon". The apps' code has the buttons, but the store-review notes still call social sign-in "coming soon" in the apps.</td><td><span class="tag">Website: coming soon</span> <span class="tag">Apps: not confirmed</span></td></tr>
+      <tr><td>Account recovery</td><td>For someone who lost their email, phone or two-step device: they describe what happened, take an identity check against the case (or ask for a manual review), and staff decide, usually in 1–2 business days. The answers are the same whether or not the email has an account.</td><td><span class="tag on">On</span></td></tr>
+    </table></div>
+    <p>Signing out goes to the home page, not the sign-in page (decision 182).</p>
+    <p><strong>Staff manage:</strong> recovery decisions need the <code>recovery.decide</code> permission (identity reviewers and senior admins). The API has the decision route, but there is no website admin page for recovery cases. <span class="tag no">No admin page</span></p>
+
+    <!-- ───────────────────────── MFA ───────────────────────── -->
+    <h2 id="mfa">Two-step verification and "Confirm it's you"</h2>
+    <p>Any member can turn on two-step verification on "Sign-in and security". It's optional for Fans and Personalities, and required for staff and for representatives who act for a Personality.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Method</th><th>Where</th></tr>
+      <tr><td>Authenticator app (QR code or a key to type)</td><td>Website and apps</td></tr>
+      <tr><td>Text message to the verified phone</td><td>Website and apps</td></tr>
+      <tr><td>Passkey as the second step</td><td>Apps only. On the website, a passkey-only account confirms with a backup code.</td></tr>
+      <tr><td>10 backup codes</td><td>Shown once when the first method is added; the member must confirm they stored them. They can be replaced.</td></tr>
+    </table></div>
+    <p><strong>"Confirm it's you" (step-up).</strong> Sensitive actions ask for the password again, plus a two-step code when the account has one. A confirmation lasts 10 minutes. Five failures sign the account out everywhere.</p>
+    <p><strong>A strong step-up</strong> is one done with a two-step code or a passkey in the last 10 minutes; a password alone doesn't count. It's needed for:</p>
+    <ul>
+      <li>a Personality letting representatives answer requests without asking, or newly granting "approve responses" (decision 101);</li>
+      <li>staff approving a four-eyes request, opening ID photos, changing staff roles, and suspending or banning (decision 107).</li>
+    </ul>
+    <p><strong>Staff.</strong> Every staff page needs two-step verification, confirmed in the session itself. A trusted device never skips the code for staff, and confirming once lasts the whole session (decision 106). Until then, admin pages show "Turn on two-step verification" or "Confirm it's you". <span class="tag on">On</span></p>
+
+    <!-- ───────────────────────── Identity ───────────────────────── -->
+    <h2 id="identity">Identity verification</h2>
+    <p>Everyone who books or hosts proves who they are with an ID document and a live selfie. A Fan needs a verified identity before sending a request; a Personality needs it as the first step of the application. <strong>A person on staff checks every onboarding identity check</strong>; nothing is verified automatically.</p>
+    <div class="diagram">
+      <pre class="mermaid">
+stateDiagram-v2
+  [*] --> CONSENT
+  CONSENT --> CAPTURE : consent given
+  CAPTURE --> CAPTURE : unreadable or expired, retake
+  CAPTURE --> MANUAL_REVIEW : photos sent
+  CAPTURE --> HOLD_AND_CASE : face mismatch or attempt limit
+  HOLD_AND_CASE --> MANUAL_REVIEW : staff look at it
+  MANUAL_REVIEW --> VERIFIED : approve
+  MANUAL_REVIEW --> NEEDS_CORRECTION : needs correction
+  MANUAL_REVIEW --> REJECTED : reject with a reason
+  NEEDS_CORRECTION --> CAPTURE : start again
+  REJECTED --> NEEDS_CORRECTION : appeal upheld
+  VERIFIED --> REVERIFY : trigger, 14 days to act
+  REVERIFY --> CAPTURE : new check
+      </pre>
+      <div class="caption">An identity check from consent to a staff decision, and verifying again later.</div>
+    </div>
+    <h3>Documents accepted</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Where the member lives</th><th>Accepted</th></tr>
+      <tr><td>United States</td><td>Passport, or a REAL ID driver's licence or state ID card</td></tr>
+      <tr><td>Anywhere else</td><td>Passport only</td></tr>
+      <tr><td>No account yet (account recovery)</td><td>Any of the three; staff check the case anyway</td></tr>
+    </table></div>
+    <ul>
+      <li>A US licence or card whose REAL ID star isn't confirmed always goes to staff review (decision 52). Reading the star from real documents needs the identity vendor. <span class="tag no">Not built</span></li>
+      <li>Members already verified with a document no longer accepted (such as a national ID card) are flagged, not blocked. Staff either ask them to verify again (14 days) or keep the verification with a note (decision 53).</li>
+      <li>If a member's country changes later, nothing re-checks their document. <span class="tag no">Not built</span></li>
+    </ul>
+    <h3>Biometric consent</h3>
+    <p>Before the selfie is compared with the ID, the member consents. The text depends on where they live (decision 151):</p>
+    <div class="table-wrap"><table>
+      <tr><th>Variant</th><th>Where</th><th>What's different</th></tr>
+      <tr><td>Standard</td><td>Everywhere else, including the US outside Illinois</td><td>The text members already accepted</td></tr>
+      <tr><td>GDPR</td><td>EU, EEA and UK</td><td>Explicit consent for biometric data, with the right to refuse, withdraw and complain</td></tr>
+      <tr><td>BIPA</td><td>Illinois</td><td>A written release under Illinois law: what is collected, that it's destroyed at the decision, and that it's never sold</td></tr>
+    </table></div>
+    <p>Every variant promises the identity photos are deleted when the check is decided, and they are (decision 150). If the variant changes (for example the member gives an Illinois address), they must consent again. The consent record keeps the version, the jurisdiction, the time, IP and device.</p>
+    <p><strong>The DPIA gate.</strong> Automated face matching is a feature rule per place that waits for a recorded privacy-impact approval: the US (plus the Illinois approval for Illinois), the UK, and the EU/EEA. <strong>No approval is recorded yet, so automated checks are off for members in the US, the UK and the EU/EEA.</strong> Those members use the manual review (Fans) or a video call (Personalities). Elsewhere the automated check runs. <span class="tag off">Built, off in US, UK, EU</span></p>
+    <h3>Limits</h3>
+    <ul>
+      <li>3 attempts in 24 hours. Reaching the limit opens a staff case instead of a lockout.</li>
+      <li>A failed face comparison is never retried or rejected automatically: the account goes on hold (signed out, no publishing, booking or payout) and a staff case opens (decision 30). The member is told a person will compare the photos, and can appeal or ask for a video call.</li>
+      <li>A verification is valid for 24 months.</li>
+    </ul>
+    <p class="note">The real identity vendor adapter isn't connected yet; a mock provider stands in. That waits on the vendor contract. <span class="tag no">Not built</span></p>
+
+    <!-- ───────────────────────── Fallback ───────────────────────── -->
+    <h2 id="fallback">When the automated check can't be used</h2>
+    <p>Some members can't use the camera check: the document keeps failing, they need an accessible route, they have no supported document, or the check isn't available where they live.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Who</th><th>The alternative</th></tr>
+      <tr><td>Fan</td><td>Asks for a <strong>manual review</strong> with a reason (document failure, accessibility, no supported document, another lawful alternative, or the check isn't available), a preferred contact, optional accessibility needs and up to 5 documents. Staff aim to answer within 5 days. They approve, reject, or ask for more information, which the Fan answers in the same request. One request can be open at a time.</td></tr>
+      <tr><td>Personality</td><td>A <strong>video call</strong> with staff replaces the face check, when they decline biometrics or it isn't available. The website lets them choose a time; joining the call is in the Personality app.</td></tr>
+    </table></div>
+    <p>A Fan approved this way is screened like any other verified member. I found the staff side of the Fan's manual review in the API only; no separate admin page for it is listed in the docs. <span class="tag">Staff page not confirmed</span></p>
+
+    <!-- ───────────────────────── Outcomes ───────────────────────── -->
+    <h2 id="outcomes">Identity review outcomes</h2>
+    <p>Staff decide each check one of three ways, and the member is told in plain words (decisions 95 and 96). The photos are deleted with every decision.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Outcome</th><th>What staff give</th><th>What the member can do</th></tr>
+      <tr><td><strong>Approve</strong></td><td>The legal name, if the provider didn't read it</td><td>Carry on. They are screened (below).</td></tr>
+      <tr><td><strong>Needs correction</strong></td><td>At least one thing to correct, and an optional note</td><td>Start again at once</td></tr>
+      <tr><td><strong>Reject</strong></td><td>A reason from a fixed list (a note for "other")</td><td>Can't start a new check. Can appeal within 30 days.</td></tr>
+    </table></div>
+    <div class="table-wrap"><table>
+      <tr><th>Corrections</th><th>Rejection reasons</th></tr>
+      <tr><td>
+        <ul>
+          <li>Retake the photo of the ID</li>
+          <li>Retake the selfie</li>
+          <li>Use a different document</li>
+          <li>Use a document that hasn't expired</li>
+          <li>Take the selfie yourself (it didn't match the ID)</li>
+        </ul>
+      </td><td>
+        <ul>
+          <li>The document appears altered or forged</li>
+          <li>The document appears to belong to someone else</li>
+          <li>The document shows they're under 18</li>
+          <li>This identity is already verified on another account</li>
+          <li>Other (staff's note)</li>
+        </ul>
+      </td></tr>
+    </table></div>
+    <p>A rejection is sent by push without staff's note, and by email with it. An upheld appeal turns the check into "needs correction", and the member starts a new one.</p>
+    <p class="note">Staff must say why before opening ID photos or a legal name (a case reference or a reason from a list), and opening photos needs a strong step-up. Queues never show legal names (decisions 108 and 109).</p>
+
+    <!-- ───────────────────────── Re-verification ───────────────────────── -->
+    <h2 id="reverify">Verifying again, and risk signals</h2>
+    <p>A verified member can be asked to verify again. They get 14 days. Missing the deadline pauses new requests (to a Personality, or from a Fan) and holds a Personality's payouts; existing requests and bookings carry on.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Why they're asked</th><th>Notes</th></tr>
+      <tr><td>A legal name change</td><td>Before staff approve the new name</td></tr>
+      <tr><td>A payout name change or a new payout account</td><td>Payouts are held while it's open</td></tr>
+      <tr><td>Periodic, or the ID expired</td><td>—</td></tr>
+      <tr><td>Staff request</td><td>—</td></tr>
+      <tr><td>Document no longer accepted</td><td>From the document flags above</td></tr>
+      <tr><td>A risk signal</td><td>Members see it as a staff request; the real reason is for staff only</td></tr>
+    </table></div>
+    <h3>Risk signals (decision 188)</h3>
+    <p>A fraud chargeback, a fraud flag or a serious safety case can ask a member to verify again. A report on its own never does, and nor does a chargeback about the experience itself.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Signal</th><th>When</th></tr>
+      <tr><td>Chargeback</td><td>The bank's reason is "fraudulent" or "unrecognised"</td></tr>
+      <tr><td>Fraud flag</td><td>Staff apply a sanction for payment misuse or a false identity</td></tr>
+      <tr><td>Safety case</td><td>Closed with a warning, restriction or referral, and urgent or about fraud, impersonation or a fake profile</td></tr>
+    </table></div>
+    <div class="table-wrap"><table>
+      <tr><th>The member</th><th>What happens</th></tr>
+      <tr><td>Verified Fan, active account</td><td>Asked at once, with 14 days</td></tr>
+      <tr><td>Personality or representative</td><td>Waits for staff</td></tr>
+      <tr><td>Suspended, locked or under review</td><td>Waits for staff, who can ask once the restriction ends</td></tr>
+      <tr><td>Not verified yet, banned or closed</td><td>Recorded only</td></tr>
+      <tr><td>Verified again in the last 30 days</td><td>Recorded only</td></tr>
+    </table></div>
+    <p>One request is open at a time, and each chargeback, sanction or case counts once. The new check is the ordinary one: the member's ID against their own selfie, with consent. No facial search runs. A sanction overturned on appeal doesn't cancel the request it caused. <span class="tag no">Not built</span> Personalities verify again in their app; the website doesn't offer it.</p>
+
+    <!-- ───────────────────────── Name changes ───────────────────────── -->
+    <h2 id="names">Name changes</h2>
+    <p>A Personality can ask to change three names, after confirming it's them. One change can be pending at a time, and they can withdraw it.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Name</th><th>What it needs</th></tr>
+      <tr><td>Legal name</td><td>A document showing the change (marriage certificate, court order…), then a new identity check, then staff approval. The new name is screened.</td></tr>
+      <tr><td>Payout name</td><td>Changed at the payout provider, then a new identity check, then staff approval</td></tr>
+      <tr><td>Professional name (the public one)</td><td>Staff approval; no new identity check</td></tr>
+    </table></div>
+    <p>The page's web address (its slug) stays the same when the name changes. Staff see the member's public name in the queue; a new legal name stays hidden until they say why. A legal or payout name can only be approved after the member verifies again. Representatives can never change the legal name or bank details.</p>
+    <p><strong>Staff manage:</strong> <a href="admin.html#name-changes">Name changes</a>.</p>
+
+    <!-- ───────────────────────── Screening ───────────────────────── -->
+    <h2 id="screening">Sanctions, PEP and fraud screening</h2>
+    <p>Everyone with a verified legal name is screened against sanctions lists, politically exposed persons, adverse media and fraud registers: when their identity is verified, when a legal name, payout account or tax name changes, when staff ask, and every 30 days.</p>
+    <ul>
+      <li><strong>A possible match</strong> opens a staff case and places a hold: no new bookings (sending or accepting) and no payouts, and a Personality's page and offers are hidden. Sign-in, messages, existing bookings and support still work (decision 134).</li>
+      <li><strong>The member</strong> only reads "Your account is under review". They're never told sanctions, PEP or fraud.</li>
+      <li><strong>Compliance staff</strong> clear the case (the hold lifts) or confirm the match (the hold stays, and any sanction is decided separately). One decision is enough; no second person.</li>
+      <li><strong>No answer from the screening service</strong> blocks nothing; it's tried again after an hour.</li>
+    </ul>
+    <p class="note">The screening vendor isn't chosen yet. A stub with three made-up test names stands in, so in practice no real person is matched today. <span class="tag">Stub</span></p>
+    <p><strong>Staff manage:</strong> <a href="admin.html#screening">Screening</a>.</p>
+
+    <!-- ───────────────────────── Applications ───────────────────────── -->
+    <h2 id="applications">Personality applications</h2>
+    <p>A Personality applies before they can publish their page, take bookings, scan tickets or be paid (decision 21). The application runs on the website (<code>/studio/apply</code>) and in the Personality app, with the same steps and wording. <span class="tag on">On</span></p>
+    <p><strong>Applying stays light (decision 173).</strong> The founder's rule: bring in as many celebrities as possible without making their work complicated. Listing social accounts is optional ("I don't have relevant social accounts" passes), the live video interview is only for inconclusive checks or a requested alternative, and staff judge notability.</p>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  ID["Identity: legal details, consent, ID check"] --> SUB["Submit application"]
+  ROLE["Public role: what they are known for"] --> SUB
+  EV["Evidence: links or documents"] --> SUB
+  SOC["Accounts, or none"] --> SUB
+  SUB --> REV["Staff review identity, role, evidence, accounts"]
+  REV -- "check inconclusive" --> VID["Video interview"]
+  VID --> PAY
+  REV --> PAY["Set up payouts"]
+  PAY --> POL["Final policy review"]
+  POL --> PAGE["Page approval"]
+  PAGE --> OK["Approved: page live, can host"]
+  REV -- "more needed" --> INFO["Staff request for information"]
+  INFO --> REV
+      </pre>
+      <div class="caption">The application's gates, from the applicant's first steps to an approved, live page.</div>
+    </div>
+    <div class="table-wrap"><table>
+      <tr><th>Gate</th><th>What it needs</th><th>Who decides</th></tr>
+      <tr><td>Identity</td><td>Legal details, consent and an ID check (or the video call)</td><td>Identity reviewers</td></tr>
+      <tr><td>Public role</td><td>What they're known for</td><td>Staff</td></tr>
+      <tr><td>Evidence</td><td>At least one link or document</td><td>Staff</td></tr>
+      <tr><td>Accounts</td><td>An account proved with a code in the bio or a post, or a screenshot, or "I don't have relevant social accounts"</td><td>Staff</td></tr>
+      <tr><td>Video interview</td><td>Only when the checks require it</td><td>Staff</td></tr>
+      <tr><td>Payouts</td><td>Payout onboarding verified; unlocked once the public role is done</td><td>The payout provider</td></tr>
+      <tr><td>Policy review</td><td>Every gate above done</td><td>Compliance approvers or senior admins</td></tr>
+      <tr><td>Page approval</td><td>The page submitted and approved</td><td>Page reviewers (trust and safety, senior admins)</td></tr>
+    </table></div>
+    <p><strong>What the applicant sees.</strong> While staff are working on it, the status reads "Application submitted — under staff review", whichever check is running. States where the applicant has something to do keep their own labels: "We need more information", "Video verification needed", "Set up payouts", "Page under review". A rejection shows the reason and the appeal.</p>
+    <p><strong>Requests for information.</strong> Staff can ask for more; the applicant answers each item (text, a link or files), can save a draft, and can ask for more time once. The default deadline is 7 days. Staff see waiting applications in amber at 4 days and red at 7.</p>
+    <p><strong>Hosts from before applications existed</strong> keep working but are flagged for a staff re-review, and their payouts wait for it (decision 22). A re-review needs only identity and the public role.</p>
+    <p>Still only in the app: proving an account by signing in to the platform, joining the video interview, appeals and resubmission after a decision. <span class="tag">App only</span></p>
+    <p><strong>Staff manage:</strong> <a href="admin.html#applications">Applications</a>, <a href="admin.html#host-reviews">Host re-reviews</a>, <a href="admin.html#identity">Identity</a>.</p>
+
+    <!-- ───────────────────────── Intro ───────────────────────── -->
+    <h2 id="introduction">The Fan's introduction: video or written</h2>
+    <p>The intro video belongs to the <strong>Fan</strong>, not to the Personality's application. A Fan introduces themselves on every request, either with a 60 to 90 second video or with a written introduction (decision 138).</p>
+    <ul>
+      <li><strong>The video</strong> is managed on the Fan's account (<code>/account/intro-video</code>): MP4 or MOV, up to 200 MB, 60 to 90 seconds. The Fan must be verified and agree to the consent text. Unlike gallery media, intro videos still wait for staff before use (decision 179).</li>
+      <li><strong>The written introduction</strong> (300 to 2,000 characters) replaces the video without staff approval: the Fan gives the reason (accessibility, no camera, privacy, other), and the host sees it replaced the video.</li>
+      <li>Older videos under 60 seconds can't be used for new requests.</li>
+      <li>With the intro video feature switched off, the page disappears and the request form offers only a written introduction.</li>
+    </ul>
+    <p>The rest of the request is on <a href="bookings.html">One-to-one bookings</a>.</p>
+
+    <!-- ───────────────────────── Team ───────────────────────── -->
+    <h2 id="team">Representatives and the team</h2>
+    <p>A Personality's managers, agents and assistants can work for them on the website and in the Personality app, with only the permissions the Personality gave them. The aim is that celebrities don't have to do the work themselves.</p>
+    <div class="diagram">
+      <pre class="mermaid">
+sequenceDiagram
+  participant P as Personality
+  participant N as NOBILORD
+  participant R as Representative
+  P->>N: Invite by email, with a role and permissions
+  N->>R: Invitation
+  R->>N: Sign up or sign in, accept
+  R->>N: Verify identity, turn on two-step
+  R->>N: Send proof of authority
+  R->>N: Act for the Personality
+  N->>N: Check access, verification and permission on every call
+  N-->>R: Allowed, or refused with what is missing
+      </pre>
+      <div class="caption">How a representative gets set up and how each action is checked.</div>
+    </div>
+    <div class="table-wrap"><table>
+      <tr><th>Rule</th><th>Detail</th></tr>
+      <tr><td>Verified to act (decision 100)</td><td>A representative acts only with a verified identity and two-step verification (an MFA method or a passkey). Until then, actions are refused with what's missing. Accepting an invitation and setting up their own account stay open.</td></tr>
+      <tr><td>Permissions</td><td>Requests, calendar, bookings, public profile drafts, offer drafts, events, reviews, messages, earnings (only with a documented authorization), and withdrawing earnings. The menu shows only what they're allowed.</td></tr>
+      <tr><td>Answering without asking (decision 101)</td><td>Letting representatives answer requests without asking, or newly granting "approve responses", needs a strong step-up by the Personality.</td></tr>
+      <tr><td>Never delegated</td><td>Bank details, the legal name, permissions, the conduct record, team management, the application and the page visibility switch</td></tr>
+      <tr><td>Fan documents</td><td>Representatives never receive a Fan's identity documents or photos</td></tr>
+      <tr><td>Ended access</td><td>The website re-checks access every 60 seconds and sends a representative back to their list if it ended</td></tr>
+    </table></div>
+    <p><strong>For the Personality</strong> (<code>/studio/team</code>): the representatives with their status, verification and permissions; invitations; what representatives may approve; authorizations and their documents; the team's activity log and its export.</p>
+    <p><strong>For the representative</strong> (<code>/representing</code>): whom they work for, "Work for them", their authorizations and renewals, and sending proof of authority. Staff review that proof.</p>
+    <p>Not covered yet: representatives can't use the booking calls on the website; invitations have no name field. <span class="tag no">Not built</span></p>
+    <p><strong>Staff manage:</strong> <a href="admin.html#representations">Representations</a>.</p>
+
+    <!-- ───────────────────────── Status ───────────────────────── -->
+    <h2 id="status">Account status and restrictions</h2>
+    <p>An account is active, or it carries one or more restrictions. The member's status page (<code>/status</code> on the website) lists each notice: what's restricted, the reason in plain words, until when, and how to appeal (decision 87).</p>
+    <div class="table-wrap"><table>
+      <tr><th>Restriction</th><th>What it stops</th><th>Set by</th></tr>
+      <tr><td>Warning</td><td>Nothing; the account works. Counts for 12 months.</td><td>Trust &amp; safety</td></tr>
+      <tr><td>Temporary safety hold</td><td>New bookings and messages, while a safety case is open (7 days unless confirmed, up to 30)</td><td>Trust &amp; safety</td></tr>
+      <tr><td>Suspended</td><td>Signing in, bookings and messages</td><td>Trust &amp; safety, with a strong step-up</td></tr>
+      <tr><td>Banned</td><td>Everything, permanently. A second staff member must approve.</td><td>Trust &amp; safety, with a strong step-up</td></tr>
+      <tr><td>Under review (identity)</td><td>Publishing, booking and payouts, after a failed face comparison</td><td>Automatic, lifted by the staff decision</td></tr>
+      <tr><td>Screening hold</td><td>New bookings and payouts; a Personality's page is hidden</td><td>Automatic, lifted by compliance</td></tr>
+      <tr><td>Deletion pending</td><td>Limited sign-in during the grace period</td><td>The member's own request</td></tr>
+    </table></div>
+    <p>Restricted members can appeal from the status page: a statement (20–1,000 characters for a Fan, 20–2,000 otherwise), attachments (PDF, JPG or PNG, 10 MB each, 3 for a Fan, 5 otherwise) and a contact preference. The escalation ladder and its rules are on <a href="trust-safety.html">Trust and safety</a>.</p>
+    <p><strong>Staff manage:</strong> <a href="admin.html#sanctions">Sanctions</a>, <a href="admin.html#appeals">Appeals</a>.</p>
+
+    <!-- ───────────────────────── Deletion ───────────────────────── -->
+    <h2 id="deletion">Deleting an account</h2>
+    <p>A Fan or Personality can ask to delete their account from "Sign-in and security" (or the apps), after confirming it's them. A request is always accepted (decision 135). If anything is unsettled, it's queued: the account keeps working so those things can settle, but nothing new can start.</p>
+    <div class="diagram">
+      <pre class="mermaid">
+stateDiagram-v2
+  [*] --> QUEUED : asked, something unsettled
+  [*] --> GRACE : asked, nothing unsettled
+  QUEUED --> GRACE : last blocker clears
+  QUEUED --> CANCELLED : member cancels
+  GRACE --> CANCELLED : member cancels
+  GRACE --> ERASED : grace period ends
+  CANCELLED --> [*]
+  ERASED --> [*]
+      </pre>
+      <div class="caption">A deletion request's stages. The grace period is 14 days for a Fan and 30 for a Personality.</div>
+    </div>
+    <div class="table-wrap"><table>
+      <tr><th>What holds a deletion in the queue</th><th>Who</th></tr>
+      <tr><td>Requests waiting for an answer</td><td>Both</td></tr>
+      <tr><td>Upcoming bookings, including ones in dispute</td><td>Both</td></tr>
+      <tr><td>Meetings staff are still reviewing</td><td>Both</td></tr>
+      <tr><td>Payouts held, scheduled, paused or failed</td><td>Personality</td></tr>
+      <tr><td>Group events in review or published that haven't ended</td><td>Personality</td></tr>
+      <tr><td>Tickets for events that haven't ended</td><td>Fan</td></tr>
+      <tr><td>An open bank dispute or chargeback the member opened</td><td>Both</td></tr>
+      <tr><td>A safety case under legal hold</td><td>Both</td></tr>
+    </table></div>
+    <ul>
+      <li><strong>While queued:</strong> no new requests, acceptances, tickets or events, and the host shows as not taking requests. Meetings, events, payouts, disputes, messages and support go ahead.</li>
+      <li><strong>When the grace period starts on its own,</strong> the member is told by email and in the app, with the deletion date.</li>
+      <li><strong>Staff have no override:</strong> blockers clear as things settle.</li>
+      <li>Some records are kept after deletion for legal reasons; see <a href="privacy-legal.html">Privacy and legal</a>.</li>
+    </ul>
+    <p>A deletion also shows on a Personality's page visibility as "deletion requested"; see <a href="offers.html#visibility">page visibility</a>.</p>
+
+    <!-- ───────────────────────── Staff ───────────────────────── -->
+    <h2 id="staff">What staff manage</h2>
+    <div class="table-wrap"><table>
+      <tr><th>Admin page</th><th>What staff do there</th></tr>
+      <tr><td><a href="admin.html#identity">Identity</a></td><td>Identity checks and their outcomes, documents no longer accepted, risk signals</td></tr>
+      <tr><td><a href="admin.html#applications">Applications</a></td><td>Personality applications: each gate, requests for information, the policy review and the final decision</td></tr>
+      <tr><td><a href="admin.html#host-reviews">Host re-reviews</a></td><td>Hosts live before applications existed</td></tr>
+      <tr><td><a href="admin.html#representations">Representations</a></td><td>Representatives' proof of authority</td></tr>
+      <tr><td><a href="admin.html#name-changes">Name changes</a></td><td>Legal, payout and professional name changes</td></tr>
+      <tr><td><a href="admin.html#screening">Screening</a></td><td>Possible sanctions, PEP and fraud matches</td></tr>
+      <tr><td><a href="admin.html#sanctions">Sanctions</a> and <a href="admin.html#appeals">Appeals</a></td><td>Restrictions and appeals against them</td></tr>
+      <tr><td><a href="admin.html#jurisdictions">Jurisdictions</a> and <a href="admin.html#feature-rules">Feature rules</a></td><td>Where sign-up, payments and face matching are on</td></tr>
+      <tr><td><a href="admin.html#staff">Staff</a></td><td>Staff roles; see <a href="roles.html">Staff roles and permissions</a></td></tr>
+    </table></div>
+
+    <!-- ───────────────────────── Sources ───────────────────────── -->
+    <h2 id="sources">Sources</h2>
+    <p class="source">From
+      <a href="../web-parity.md">web-parity.md</a>,
+      <a href="../jurisdictions.md">jurisdictions.md</a>,
+      <a href="../russia-restrictions.md">russia-restrictions.md</a>,
+      <a href="../staff-mfa.md">staff-mfa.md</a>,
+      <a href="../representative-security.md">representative-security.md</a>,
+      <a href="../identity-documents.md">identity-documents.md</a>,
+      <a href="../biometric-consent.md">biometric-consent.md</a>,
+      <a href="../identity-review-outcomes.md">identity-review-outcomes.md</a>,
+      <a href="../risk-reverification.md">risk-reverification.md</a>,
+      <a href="../sensitive-access.md">sensitive-access.md</a>,
+      <a href="../screening.md">screening.md</a>,
+      <a href="../staff-queues.md">staff-queues.md</a>,
+      <a href="../staff-roles.md">staff-roles.md</a>,
+      <a href="../web-apply.md">web-apply.md</a>,
+      <a href="../web-intro-video.md">web-intro-video.md</a>,
+      <a href="../request-disclosures.md">request-disclosures.md</a>,
+      <a href="../web-team.md">web-team.md</a>,
+      <a href="../sanctions.md">sanctions.md</a>,
+      <a href="../deletion-queue.md">deletion-queue.md</a>,
+      <a href="../store-review.md">store-review.md</a>,
+      <a href="../master-spec-v3-tickets.md">master-spec-v3-tickets.md</a> (NOB-404),
+      and the code (sign-in flow, identity policy, application gates, name changes).
+    </p>
+    <p class="source">Decisions 21, 22, 23, 30, 31, 33, 35, 39, 51, 52, 53, 87, 95, 96, 100, 101, 102, 103, 106, 107, 108, 109, 134, 135, 138, 150, 151, 173, 179, 182 and 188 in <a href="../decision-log-2026-11-16-17.md">the decision log</a>.</p>
+    <footer>NOBILORD handbook · written from the docs and code as of 6 December 2026.</footer>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="nav.js"></script>
+</body>
+</html>

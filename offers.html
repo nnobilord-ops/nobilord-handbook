@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Personalities, offers and discovery · NOBILORD handbook</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout">
+  <nav class="side"></nav>
+  <main>
+    <h1>Personalities, offers and discovery</h1>
+    <p class="lede">What a Personality shows the world: their public page and gallery, the experiences they offer and the rules each offer must follow, their calendar, and the venues they meet at. Also how Fans find them: the home page, Explore, the A–Z directory, following and alerts.</p>
+    <ul class="toc">
+      <li><a href="#host-page">The public Personality page</a></li>
+      <li><a href="#gallery">Photos and videos</a></li>
+      <li><a href="#visibility">Page visibility</a></li>
+      <li><a href="#experiences">Experiences: what an offer is</a></li>
+      <li><a href="#review">Submitting and reviewing an offer</a></li>
+      <li><a href="#fields">Offer fields</a></li>
+      <li><a href="#categories">Offer categories</a></li>
+      <li><a href="#content-policy">Offer content policy</a></li>
+      <li><a href="#versions">Offer versions</a></li>
+      <li><a href="#regulated">Offers giving professional advice</a></li>
+      <li><a href="#high-value">High-value listings and price limits</a></li>
+      <li><a href="#companions">Companion policy</a></li>
+      <li><a href="#calendar">The host calendar and availability</a></li>
+      <li><a href="#discovery">Discovery: home, Explore and the directory</a></li>
+      <li><a href="#follow">Following and the followed feed</a></li>
+      <li><a href="#alerts">Alerts</a></li>
+      <li><a href="#public-pages">Public website pages</a></li>
+      <li><a href="#venues">Venues</a></li>
+      <li><a href="#venue-compliance">Venue compliance</a></li>
+      <li><a href="#venue-release">Venue release and directions</a></li>
+      <li><a href="#staff">What staff manage</a></li>
+      <li><a href="#sources">Sources</a></li>
+    </ul>
+
+    <!-- ───────────────────────── Host page ───────────────────────── -->
+    <h2 id="host-page">The public Personality page</h2>
+    <p>Every approved Personality has a public page at <code>/personalities/{name}</code>. Anyone can browse it, signed in or not. The Personality edits it in the studio (<code>/studio/profile</code>) or the Personality app. <span class="tag on">On</span></p>
+    <div class="table-wrap"><table>
+      <tr><th>On the page</th><th>Never on the page</th></tr>
+      <tr><td>
+        <ul>
+          <li>Professional name and the verified badge</li>
+          <li>Tagline (up to 80 characters) and biography (up to 1,500)</li>
+          <li>Primary and secondary category, and the verified public role</li>
+          <li>Languages and cities they meet in (up to 10 each, city level only, one home city)</li>
+          <li>Photos and video</li>
+          <li>Public links (up to 8, https only) and credentials (up to 10, each with evidence)</li>
+          <li>Experiences with prices, and reviews</li>
+          <li>Whether they accept journalistic encounters</li>
+        </ul>
+      </td><td>
+        <ul>
+          <li>Legal name</li>
+          <li>Email, phone, date of birth</li>
+          <li>Home address or residence, nationality</li>
+          <li>ID documents, tax ID</li>
+          <li>Guests' documents</li>
+          <li>User IDs</li>
+        </ul>
+        <p>A regression test checks the page, its reviews and its offers for all of these.</p>
+      </td></tr>
+    </table></div>
+    <p><strong>The badge</strong> comes from what staff verified: the identity and the public role, in the page's category. It reads, for example, "Verified · Novelist", with the verification date in its explanation. A page is public only once both are verified, so every public page has the badge. It's not an endorsement.</p>
+    <p><strong>Reviews</strong> show the average only from 3 reviews; below that, only the count. The star distribution and the published reviews follow, newest first.</p>
+    <p><strong>"Offers online meetings"</strong> shows when the Personality has a live online offer and online offers are on where the viewer is.</p>
+    <p><strong>Editing a live page.</strong> Changes to the professional name, tagline, bio, categories and links go to staff review; the live page stays as it is until they're approved. Languages, cities and the journalistic-encounters setting apply at once. While the page is a draft or in its first review, edits apply directly. The page's web address is made from the professional name at first approval and never changes.</p>
+    <p>Not built yet: the charity badge, the store link and "Open to corporate events". Each comes with its feature. <span class="tag no">Not built</span></p>
+    <p><strong>Staff manage:</strong> <a href="admin.html#profiles">Profiles</a> (publication, public role, revisions, credentials, hiding).</p>
+
+    <!-- ───────────────────────── Gallery ───────────────────────── -->
+    <h2 id="gallery">Photos and videos</h2>
+    <p>A Personality's gallery holds up to 12 items, with at most one video.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Item</th><th>Rules</th></tr>
+      <tr><td>Photos</td><td>JPG, PNG or WebP, up to 15 MB, at least 1,080 px on the short side. HEIC isn't accepted. <span class="tag no">HEIC not built</span></td></tr>
+      <tr><td>Video</td><td>One, up to 60 seconds. A new one replaces the old one.</td></tr>
+      <tr><td>Rights</td><td>Before uploading, the Personality confirms they own or licensed the media, no minors are shown, and everyone pictured consented.</td></tr>
+      <tr><td>Cover</td><td>The first live photo is the cover on Explore, the directory, the public page and the app's home. The editor marks "Cover", or "Cover once ready" for one still processing or unsaved.</td></tr>
+    </table></div>
+    <ul>
+      <li><strong>No review before going live (decision 179).</strong> Photos and the video show as soon as they're processed. Staff check what was added in the last 14 days and can take an item down, with a reason the Personality sees.</li>
+      <li><strong>Edits save with the profile (decision 180).</strong> Moving, removing and adding items are unsaved changes like any other field, saved with Save and undone with Discard, on the website and in the app. Save applies removals first, then uploads in order, then the new order. A file that failed stays in the grid with its reason.</li>
+      <li>While NOBILORD has hidden the page, the gallery can't be edited.</li>
+    </ul>
+    <p><strong>Staff manage:</strong> <a href="admin.html#media">Media</a>.</p>
+
+    <!-- ───────────────────────── Visibility ───────────────────────── -->
+    <h2 id="visibility">Page visibility</h2>
+    <p>Once their page has been published, a Personality can make it invisible and visible again, from the studio or the Personality app. Representatives see the state but not the switch. Staff hiding is separate and sits on top of the Personality's own choice (decision 140). <span class="tag on">On</span></p>
+    <div class="diagram">
+      <pre class="mermaid">
+stateDiagram-v2
+  [*] --> PENDING_REVIEW : page drafted
+  PENDING_REVIEW --> VISIBLE : staff approve
+  VISIBLE --> INVISIBLE : Personality hides it
+  INVISIBLE --> VISIBLE : Personality shows it
+  VISIBLE --> HIDDEN_BY_STAFF : staff hide
+  INVISIBLE --> HIDDEN_BY_STAFF : staff hide
+  HIDDEN_BY_STAFF --> VISIBLE : lifted, host chose visible
+  HIDDEN_BY_STAFF --> INVISIBLE : lifted, host chose invisible
+  VISIBLE --> DELETION_REQUESTED : account deletion asked
+  DELETION_REQUESTED --> CLOSED : account erased
+      </pre>
+      <div class="caption">The page's visibility as the host sees it, with staff hiding on top.</div>
+    </div>
+    <div class="table-wrap"><table>
+      <tr><th>While invisible</th><th>Still works</th></tr>
+      <tr><td>
+        <ul>
+          <li>The public page answers "not found".</li>
+          <li>The page and its offers leave the directory, search, the followed feed and the offer pages.</li>
+          <li>New requests and tickets are refused.</li>
+          <li>Sending an offer, experience, travel offer or event for review, or publishing an event, is refused with a link to the switch.</li>
+        </ul>
+      </td><td>
+        <ul>
+          <li>Existing offers aren't paused; they come back with the page.</li>
+          <li>Requests already waiting can still be accepted or declined.</li>
+          <li>Bookings, messages, check-in and payouts.</li>
+        </ul>
+      </td></tr>
+    </table></div>
+    <p>Lifting a staff hide restores what the host chose: visible, invisible, or draft if the page was never published.</p>
+    <p><strong>Staff manage:</strong> <a href="admin.html#profiles">Profiles</a> (hide and restore, with a reason).</p>
+
+    <!-- ───────────────────────── Experiences ───────────────────────── -->
+    <h2 id="experiences">Experiences: what an offer is</h2>
+    <p>An experience is a defined meeting a Personality offers: a price, a length, a place and times from their calendar. Fans request it; the Personality decides. (Group events are on <a href="events.html">Group events</a>.)</p>
+    <p><strong>It starts with two choices (decision 57),</strong> before any other field:</p>
+    <div class="table-wrap"><table>
+      <tr><th>Choice</th><th>Options</th><th>Status</th></tr>
+      <tr><td>Where</td><td>"Offline – real world" (in person at an approved venue) or "Online – virtual" (a video call)</td><td>Online is <span class="tag on">On</span> by default (decision 67); staff can switch it off per place</td></tr>
+      <tr><td>Who</td><td>"One person only" or "Multiple attendees"</td><td>Multiple attendees needs companions, which are <span class="tag off">Built, off</span></td></tr>
+    </table></div>
+    <p>Both are fixed once the offer is first approved; to change them, the Personality duplicates the offer. Fans see the badge ("OFFLINE – REAL WORLD" or "ONLINE – VIRTUAL") on cards, pages, requests, bookings and tickets.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Rule</th><th>Value</th></tr>
+      <tr><td>Lengths</td><td>30, 60, 90 or 120 minutes</td></tr>
+      <tr><td>Booking notice</td><td>48 hours, 72 hours, 5 days, 7 days or 14 days</td></tr>
+      <tr><td>Price</td><td>USD 50 to USD 10 million, applied in the offer's own currency (see <a href="#high-value">price limits</a>)</td></tr>
+      <tr><td>NOBILORD's fee</td><td>25%; the Personality receives 75% (see <a href="money.html">Payments, refunds and payouts</a>)</td></tr>
+      <tr><td>Cancellation</td><td>The standard rule (a Fan who cancels after acceptance, or doesn't come, gets 75% back), or the Personality's own terms</td></tr>
+      <tr><td>The draft</td><td>Five sections: Basics, Pricing, Extras (optional), Venue and times, Rules</td></tr>
+      <tr><td>Who may submit</td><td>An approved Personality with a verified identity and accepted rules, whose page isn't invisible (decision 21)</td></tr>
+    </table></div>
+    <div class="diagram">
+      <pre class="mermaid">
+stateDiagram-v2
+  [*] --> DRAFT
+  DRAFT --> IN_REVIEW : submit
+  IN_REVIEW --> CHANGES_REQUESTED : staff ask for changes
+  CHANGES_REQUESTED --> IN_REVIEW : resubmit
+  IN_REVIEW --> LIVE : staff approve
+  IN_REVIEW --> PAUSED : approved before its go-live time
+  PAUSED --> LIVE : resume, or go-live time
+  LIVE --> PAUSED : pause, or come-down time
+  LIVE --> ARCHIVED : archive
+  PAUSED --> ARCHIVED : archive
+  DRAFT --> [*] : delete, drafts only
+      </pre>
+      <div class="caption">An experience's life. Only drafts can be deleted.</div>
+    </div>
+    <p><strong>Scheduled publishing.</strong> An offer can have a go-live time and a come-down time, within a year. A job applies them, and they aren't reviewed. The host is told when it goes live or comes down; bookings already made go ahead.</p>
+    <p><strong>An experience is shown to Fans</strong> only when the Personality's page is live, the account is active, and the place it's in is open (see <a href="#discovery">Discovery</a>).</p>
+
+    <!-- ───────────────────────── Review ───────────────────────── -->
+    <h2 id="review">Submitting and reviewing an offer</h2>
+    <p>A new offer, and every change to a live one, is checked by the system and then by staff. Fans keep seeing the live version until staff approve a change. Switching between weekly availability and set dates applies at once, without review.</p>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  A["Personality submits"] --> B{"Clear prohibited phrase?"}
+  B -- "Yes" --> X["Refused until reworded"]
+  B -- "No" --> C{"Advice offer, field closed or no licence?"}
+  C -- "Yes" --> Y["Refused: not open"]
+  C -- "No" --> D["In the review queue, borderline words flagged"]
+  D --> E{"Price at or above USD 50,000?"}
+  E -- "Yes" --> F["High-value alert, two staff clear it"]
+  E -- "No" --> G{"Staff decision"}
+  F --> G
+  G -- "Ask for changes, with a clause" --> H["Back to the Personality"]
+  G -- "Approve" --> I["New offer version frozen, offer live"]
+      </pre>
+      <div class="caption">The checks an offer passes between submission and going live.</div>
+    </div>
+    <p>Staff approve, or ask for changes with a reason the Personality sees (decision 112: every unfavourable decision says how to appeal). An approval writes a frozen <a href="#versions">offer version</a>.</p>
+    <p><strong>Staff manage:</strong> <a href="admin.html#experiences">Experiences</a>.</p>
+
+    <!-- ───────────────────────── Fields ───────────────────────── -->
+    <h2 id="fields">Offer fields</h2>
+    <p>Besides title, descriptions, price and length, an offer carries these facts for Fans (decision 158). New fields are reviewed changes and frozen in offer versions.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Field</th><th>What it says</th><th>Limits</th></tr>
+      <tr><td>Languages</td><td>The languages the meeting is held in. Empty means the Personality's own.</td><td>Up to 4</td></tr>
+      <tr><td>Interpreter languages</td><td>Languages an interpreter can be arranged in</td><td>Up to 6, none already spoken</td></tr>
+      <tr><td>Accessibility</td><td>Step-free access, accessible toilet, seating throughout, a quiet space, sign-language interpreter on request, plus a note</td><td>Note up to 300 characters, no contact details</td></tr>
+      <tr><td>Media rule</td><td>One line on what may be photographed or recorded, ending "Nothing may be recorded secretly."</td><td>From the offer's photo and recording settings</td></tr>
+      <tr><td>Cancellation</td><td>The terms a request made now would be under, with their version and the cancellation terms document in force</td><td>—</td></tr>
+      <tr><td>Advice notice</td><td>"No professional advice", or the licensed field with its disclaimer</td><td>See <a href="#regulated">professional advice</a></td></tr>
+    </table></div>
+    <p>Explore's language filter matches an offer's own languages (or the host's when it names none) and its interpreter languages. Group events keep a single language. <span class="tag no">Not built for events</span></p>
+
+    <!-- ───────────────────────── Categories ───────────────────────── -->
+    <h2 id="categories">Offer categories</h2>
+    <p>Every offer has a category: what kind of product it is, each sold on its own (decision 156). The old activity (coffee, lunch, dinner…) stays as the offer's setting. The category is a frozen offer term.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Category</th><th>Status</th></tr>
+      <tr><td>Meet-and-greet</td><td><span class="tag on">On</span></td></tr>
+      <tr><td>Themed conversation or Q&amp;A</td><td><span class="tag on">On</span></td></tr>
+      <tr><td>Live masterclass</td><td><span class="tag on">On</span></td></tr>
+      <tr><td>Moderated discussion</td><td><span class="tag on">On</span></td></tr>
+      <tr><td>Small-group experience</td><td><span class="tag on">On</span></td></tr>
+      <tr><td>Appearance request</td><td><span class="tag off">Built, off</span> behind its own feature rule</td></tr>
+      <tr><td>Charity benefit</td><td><span class="tag off">Built, off</span> until the charity features exist</td></tr>
+    </table></div>
+    <ul>
+      <li>A closed category can't be chosen, and its offers are left out of Explore.</li>
+      <li>Older offers were mapped from their activity. "Other" became an unconfirmed meet-and-greet, which the studio asks the Personality to confirm. Confirming applies at once; changing to another category goes to review.</li>
+      <li>Physical merchandise isn't a category; it belongs to the store (not built).</li>
+      <li>Every category uses the same offer fields for now. <span class="tag no">Category-specific fields not built</span></li>
+    </ul>
+    <p>The Personality's own categories (Film and television, Music, Sport, Literature…) are a separate thing: they describe the person, not the offer.</p>
+
+    <!-- ───────────────────────── Content policy ───────────────────────── -->
+    <h2 id="content-policy">Offer content policy</h2>
+    <p>NOBILORD offers are public meetings in approved venues. Four clauses say what an offer may never be (decision 97).</p>
+    <div class="table-wrap"><table>
+      <tr><th>Clause</th><th>Rule</th></tr>
+      <tr><td>OP-1 Sexual access</td><td>No sexual content, intimacy or physical contact beyond a handshake or photo</td></tr>
+      <tr><td>OP-2 Romantic companionship</td><td>Not framed as a date, romance or paid companionship</td></tr>
+      <tr><td>OP-3 Unsafe activity</td><td>No drugs, weapons, heavy drinking or other risky activities</td></tr>
+      <tr><td>OP-4 Contact beyond scope</td><td>Approved public venues for the booked time only: no homes, hotel rooms, overnight stays or contact afterwards</td></tr>
+    </table></div>
+    <ul>
+      <li><strong>What's checked:</strong> only what the offer promises (title, descriptions, "what will happen", extras). The Personality's own limits aren't scanned, because they name what's excluded.</li>
+      <li><strong>Clear phrases refuse; borderline words only flag (decision 98).</strong> "Hotel room" or "overnight stay" stops submission until reworded. "Romance" or "alcohol" goes through with a flag for staff. Everyday words ("date") and stated limits ("no sexual content") only flag. Matching is in English, by whole word.</li>
+      <li><strong>While drafting,</strong> the editor shows findings next to their fields, so nothing is a surprise at submission.</li>
+      <li><strong>Staff</strong> see flagged offers first, and can ask for changes giving a clause as the reason, which the Personality reads in words (decision 99). A list shows live offers whose wording matches; nothing is taken down automatically.</li>
+    </ul>
+    <p><strong>Staff manage:</strong> <a href="admin.html#experiences">Experiences</a> (including the policy-matches list).</p>
+
+    <!-- ───────────────────────── Versions ───────────────────────── -->
+    <h2 id="versions">Offer versions</h2>
+    <p>Each published state of an offer is frozen as a version. A request and its booking keep the version they were made against, so a later approved change never silently changes what a Fan agreed to (decision 126).</p>
+    <ul>
+      <li><strong>When a version is written:</strong> staff approve a new offer (version 1), staff approve changes to a live offer (the next version), or an offer from before versions existed is used for the first time.</li>
+      <li><strong>What it holds:</strong> every customer-facing term: title, category, online or in person, who may come, descriptions, length, price options and extras, notice, cancellation terms, venue types and area, approved venues, attire, photo and recording rules, conduct rules, guest and companion rules, and what will and won't happen. Status and availability aren't terms.</li>
+      <li><strong>When a request takes one:</strong> the latest version when drafted, and again at submission, when the Fan accepts the terms. The booking keeps that one.</li>
+      <li><strong>Versions never change.</strong> The database refuses any edit.</li>
+    </ul>
+
+    <!-- ───────────────────────── Regulated ───────────────────────── -->
+    <h2 id="regulated">Offers giving professional advice</h2>
+    <p>An offer that gives regulated professional advice declares its field: medical, legal, financial, mental health, or another regulated field (decision 157). Such an offer is off until two things hold:</p>
+    <ol>
+      <li><strong>The field is open</strong> where the meeting is: each field has a feature rule. <span class="tag off">All five off until counsel approves them</span></li>
+      <li><strong>A licence is on file</strong> for that field, verified by staff and not expired. The Personality sends it from the offer's documents page on the website, with the number and where it applies. They're reminded 30 and 7 days before it expires.</li>
+    </ol>
+    <p>Until then, submitting and approving are refused, Fans' requests are refused without a reason, and Explore doesn't list it. Every offer page shows a notice: "No professional advice", or "Licensed {field} professional" with the field's disclaimer. Group events don't declare a field yet. <span class="tag no">Not built for events</span></p>
+    <p><strong>Staff manage:</strong> <a href="admin.html#compliance">Compliance</a> (licences), <a href="admin.html#feature-rules">Feature rules</a> (opening a field, with a second person).</p>
+
+    <!-- ───────────────────────── High value ───────────────────────── -->
+    <h2 id="high-value">High-value listings and price limits</h2>
+    <p>Price limits are set in US dollars and applied in each offer's own currency at the current exchange rates (decision 131).</p>
+    <div class="table-wrap"><table>
+      <tr><th>What</th><th>Minimum</th><th>Maximum</th></tr>
+      <tr><td>An offer's price, each length's price, an hourly rate</td><td>USD 50</td><td>USD 10 million (a sanity limit)</td></tr>
+      <tr><td>A group-event ticket</td><td>USD 5 (or free)</td><td>USD 5,000</td></tr>
+      <tr><td>A travel offer's minimum fee</td><td>USD 500</td><td>USD 10 million</td></tr>
+    </table></div>
+    <p><strong>From USD 50,000</strong> a listing isn't refused but held: a high-value alert opens, and the offer can't be approved until <strong>two staff members</strong> clear it. If the listing leaves out photos or an included autograph, clearing must grant that exception. The Personality sees "High-value listing" under review, without the staff note. A currency with no rate counts as high value.</p>
+    <p>Travel offers get the limits but no alert yet. <span class="tag no">Not built</span> High-value <em>bookings</em> are on <a href="bookings.html">One-to-one bookings</a>.</p>
+    <p><strong>Staff manage:</strong> <a href="admin.html#high-value">High value</a>, <a href="admin.html#approvals">Approvals</a>.</p>
+
+    <!-- ───────────────────────── Companions ───────────────────────── -->
+    <h2 id="companions">Companion policy</h2>
+    <p>On a one-to-one offer, the Personality chooses who may come with the Fan (decision 162). <strong>Companions stay off until the companions feature rule is switched on for a place.</strong> <span class="tag off">Built, off</span></p>
+    <div class="table-wrap"><table>
+      <tr><th>Policy</th><th>Who may come</th><th>How many</th></tr>
+      <tr><td>Just the Fan</td><td>Nobody else</td><td>0</td></tr>
+      <tr><td>Spouse or partner</td><td>Their spouse or partner</td><td>1</td></tr>
+      <tr><td>One adult</td><td>One adult of their choice</td><td>1</td></tr>
+      <tr><td>Adult family</td><td>Spouse, partner, parent, adult sibling, adult child</td><td>Up to 10</td></tr>
+      <tr><td>Family and other adults</td><td>Any adult</td><td>Up to 10</td></tr>
+      <tr><td>People the host chose</td><td>The relationships the host lists</td><td>Up to 10</td></tr>
+      <tr><td>Children with guardian; spouse and children</td><td>—</td><td><span class="tag off">Off until minors are approved</span></td></tr>
+    </table></div>
+    <ul>
+      <li>The host can narrow the relationships, never widen them, and can set the venue's capacity (2–200, counting the host, their security, the Fan and companions). Companions never exceed it.</li>
+      <li>When the policy doesn't welcome every adult, each companion must say how they're related.</li>
+      <li>People coming as access support (an assistant, carer, interpreter or guide) aren't companions: never charged, counted or squeezed out (decision 159).</li>
+      <li>A booking keeps the allowance of the offer version it was made on.</li>
+    </ul>
+    <p>Who companions are, their passes and roster changes are on <a href="bookings.html">One-to-one bookings</a>.</p>
+
+    <!-- ───────────────────────── Calendar ───────────────────────── -->
+    <h2 id="calendar">The host calendar and availability</h2>
+    <p>The Personality sets when they can meet on the calendar (<code>/studio/calendar</code>, or the app). A listed time is availability, not an appointment: only the Personality's acceptance confirms a booking. Representatives need the calendar permission.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Tool</th><th>What it does</th></tr>
+      <tr><td>Weekly hours</td><td>Windows in each city's own time zone, starting every 30 minutes, from now plus the notice up to 30 days ahead</td></tr>
+      <tr><td>Available dates</td><td>Date ranges the weekly hours apply on. None set means every week with no end.</td></tr>
+      <tr><td>Repeating hours</td><td>Every 1–4 weeks, or once a month (for example the first or last Friday), between two dates, with days skipped. Up to 20 rules, at most two years ahead. They carry their own dates; available dates don't limit them (decision 125).</td></tr>
+      <tr><td>Time off</td><td>Days off, which apply to everything</td></tr>
+      <tr><td>Set dates</td><td>Up to 60 one-off dates</td></tr>
+      <tr><td>Buffer</td><td>A gap between bookings, added when times are offered</td></tr>
+    </table></div>
+    <ul>
+      <li><strong>No double-booking.</strong> The database itself refuses two overlapping meetings for one host. Back-to-back is fine.</li>
+      <li><strong>Group events are busy time.</strong> From submission until they end, a Personality's own events block one-to-one times, and an event can't be submitted over bookings.</li>
+      <li><strong>Changing hours never affects</strong> requests or bookings already made.</li>
+      <li><strong>Times are shown</strong> in the viewer's time zone, with the venue's time added when it differs.</li>
+      <li><strong>No times:</strong> the experience stays listed as "No times in the next 30 days", and Fans can turn on "Alert me".</li>
+    </ul>
+
+    <!-- ───────────────────────── Discovery ───────────────────────── -->
+    <h2 id="discovery">Discovery: home, Explore and the directory</h2>
+    <p>Browsing is free and needs no account. Fans find Personalities first, then their experiences.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Where</th><th>What it shows</th></tr>
+      <tr><td>Home page <code>/</code> (visitors)</td><td>Every public Personality, A–Z, with a short welcome (decision 177). Signed in, <code>/</code> goes to each member's own landing.</td></tr>
+      <tr><td>Explore (signed-in Fans)</td><td>Opens on the same list of Personalities, with the Fan's "needs you" panel above it (decision 181). Links with experience filters (a category, a city alert, See all) still show experiences.</td></tr>
+      <tr><td>Fan app Explore</td><td>Two tabs: Personalities and Events (Events only while group events are on). Experiences are reached from a Personality's page (decision 183).</td></tr>
+      <tr><td>A–Z directory <code>/personalities</code></td><td>The letter rail, search, sort, and filters for category, country, language, profession and in person or online. All in the address, so a filtered list can be shared.</td></tr>
+      <tr><td>Categories <code>/categories</code></td><td>Every category with its count, and a page per category with featured Personalities</td></tr>
+    </table></div>
+    <p><strong>Filters.</strong> On every screen size, the filters fold behind one Filters button with a count (decision 182). The profession filter matches the role staff verified, as free text, ignoring accents, case and spacing; there's no fixed list (decision 141). Experience lists also filter by city, dates, offer category, activity, price, format, group size, language and accessibility. A filter with nothing to choose is hidden.</p>
+    <p><strong>Closed places are hidden (decision 37).</strong> Offers and events in places where they can't be sold leave the directory, search, Explore and the city rows. A direct link still opens, but says "Bookings aren't available in this place yet" instead of offering a request.</p>
+    <p><strong>Guests</strong> who save, set an alert or follow get a sign-in prompt, never a redirect, and the action is done once they're signed in.</p>
+    <p>Not added: a "verified" filter (every listed host is verified), and charity or corporate filters (no data yet). <span class="tag no">Not built</span></p>
+    <p class="note">The wording rule: Personalities create and host experiences, and Fans request them. Nothing describes a celebrity as someone you rent, hire or book. A test checks it.</p>
+
+    <!-- ───────────────────────── Follow ───────────────────────── -->
+    <h2 id="follow">Following and the followed feed</h2>
+    <p>Every approved page has a Follow button on the website and in the Fan app. Following replaced favouriting; old favourites became follows (decision 139). A Fan can follow up to 200 Personalities. <span class="tag on">On</span></p>
+    <p><strong>The feed</strong> ("Following", free for everyone) shows what followed Personalities publish, newest first:</p>
+    <div class="table-wrap"><table>
+      <tr><th>Item</th><th>When</th></tr>
+      <tr><td>New offer</td><td>Staff approve a new offer (once per offer; live again after a pause isn't news)</td></tr>
+      <tr><td>Price change</td><td>Staff approve a change that moves the price or hourly rate, shown with both prices</td></tr>
+      <tr><td>New group event</td><td>An event is published for the first time</td></tr>
+    </table></div>
+    <p>Only what's public now is shown: a paused offer, a hidden page or an ended event drops out, and comes back if it's live again. New times and event date changes aren't feed items. <span class="tag no">Not built</span></p>
+
+    <!-- ───────────────────────── Alerts ───────────────────────── -->
+    <h2 id="alerts">Alerts</h2>
+    <p>Alerts go to every member, not only Privilege members, and reach everyone at the same time: no head start (decisions 167 and 168).</p>
+    <div class="diagram">
+      <pre class="mermaid">
+sequenceDiagram
+  participant S as Staff or Personality
+  participant F as Feed
+  participant J as Alerts job
+  participant M as Fans
+  S->>F: Offer approved, price changed, event or page published
+  F->>F: Store a feed item
+  J->>F: Every minute, read items not yet sent
+  J->>J: Still public? Blocked either way?
+  J->>M: Push or email, at most 3 a day
+  J->>M: The rest go to the in-app inbox
+  J->>F: Mark the item sent
+      </pre>
+      <div class="caption">The feed is the outbox: each item is announced once, only if it's still public.</div>
+    </div>
+    <div class="table-wrap"><table>
+      <tr><th>Alert</th><th>When</th><th>Who</th></tr>
+      <tr><td>A new Personality</td><td>A page first goes public (announced once ever)</td><td>Every active Fan in a country where the Personality has a city</td></tr>
+      <tr><td>A new experience</td><td>A followed Personality's offer goes live</td><td>Their followers</td></tr>
+      <tr><td>A new price</td><td>A live offer's price or hourly rate changes</td><td>Their followers</td></tr>
+      <tr><td>A new event</td><td>A followed Personality publishes a group event</td><td>Their followers</td></tr>
+      <tr><td>New times</td><td>"Tell me about new times" on a Personality's page: lasts 90 days, at most one push a day, never holds a time; up to 30</td><td>The Fan who set it</td></tr>
+      <tr><td>One-time "Alert me"</td><td>An experience gets times, or a city gets its first live experience: one email, then the alert is removed</td><td>The Fan who set it</td></tr>
+    </table></div>
+    <p>Alerts follow the member's "Alerts" setting: push on by default, email off. Someone the Personality blocked, or who blocked them, is never told. Fans manage their alerts on <code>/account/alerts</code>.</p>
+    <p class="note">With alerts for everyone, Privilege has no benefit of its own for now; see <a href="membership.html">Privilege membership</a> (decision 169).</p>
+
+    <!-- ───────────────────────── Public pages ───────────────────────── -->
+    <h2 id="public-pages">Public website pages</h2>
+    <p>Pages for visitors, linked from every page's footer. <span class="tag on">On</span></p>
+    <div class="table-wrap"><table>
+      <tr><th>Page</th><th>What it says</th></tr>
+      <tr><td>How it works: Personalities</td><td>They create the experiences and decide everything; identity verified and staff-reviewed; NOBILORD's fee is 25%; paid 7 days after the Fan confirms; apply on the website or in the app</td></tr>
+      <tr><td>How it works: Fans</td><td>Find, request, the Personality decides, charged only if accepted, the pass, messages, check-in, confirm and review</td></tr>
+      <tr><td>Trust and safety</td><td>Identity checks, staff review, public venues, masked contact, help during a meeting, reviews, reporting</td></tr>
+      <tr><td>About, Contact, Accessibility</td><td>What NOBILORD is; help, safety, privacy and legal contacts; the accessibility aim (WCAG 2.2 AA, not yet met everywhere)</td></tr>
+      <tr><td>Where you can meet</td><td>The cities open now, by country, each opening Explore there</td></tr>
+      <tr><td>In-person and online experiences</td><td>Live offers of each kind; "Online experiences are coming" while there are none</td></tr>
+      <tr><td>Terms</td><td>The Fan terms, Personality terms, conduct rules and cancellation terms (still drafts for legal review)</td></tr>
+    </table></div>
+    <p>Still to do: Privilege pricing, the explainer video, charity, masterclass, corporate and store pages, and a press contact. <span class="tag no">Not built</span></p>
+
+    <!-- ───────────────────────── Venues ───────────────────────── -->
+    <h2 id="venues">Venues</h2>
+    <p>In-person meetings happen in approved public places. An in-person experience chooses <strong>venue types</strong> (café, restaurant, bookstore, museum café, cultural venue) and an <strong>area</strong>, such as "Café · Midtown Manhattan". Online offers have no venue.</p>
+    <ul>
+      <li><strong>Venue suggestions.</strong> Personalities suggest public places for their experiences and events. Staff approve one, and it becomes a venue Personalities in that city can choose, or turn it down with a reason (not a public place, not suitable, already listed, details couldn't be confirmed, other).</li>
+      <li><strong>Choosing the venue.</strong> The Fan sees the approved venues in the request form, with "Accessibility confirmed" where proof is on file.</li>
+      <li><strong>No places in Russia</strong> (decision 102): a Russian city is refused for a Personality's cities and for venue suggestions.</li>
+      <li>A venue change after booking is on <a href="bookings.html">One-to-one bookings</a> (decision 184).</li>
+    </ul>
+    <p><strong>Staff manage:</strong> <a href="admin.html#venues">Venues</a> (suggestions).</p>
+
+    <!-- ───────────────────────── Venue compliance ───────────────────────── -->
+    <h2 id="venue-compliance">Venue compliance</h2>
+    <p>Venues and in-person offers can carry proof (decision 155). Staff add a venue's proof themselves (it comes from the venue), and check the proof Personalities send for their offers. <strong>Nothing is mandatory yet:</strong> missing proof only matters where the enforcement rule is on, and it's off everywhere. <span class="tag off">Built, off</span></p>
+    <div class="table-wrap"><table>
+      <tr><th>Kind</th><th>Venue</th><th>Offer</th><th>Expiry</th></tr>
+      <tr><td>Permit or licence</td><td>Required where enforced</td><td>Optional</td><td>Optional</td></tr>
+      <tr><td>Liability insurance</td><td>Required where enforced</td><td>Optional</td><td>Always</td></tr>
+      <tr><td>Accessibility</td><td>Optional; Fans see "Accessibility confirmed"</td><td>—</td><td>Optional</td></tr>
+      <tr><td>Crowd-safety attestation</td><td>—</td><td>Optional</td><td>Optional</td></tr>
+      <tr><td>Safety-staff attestation</td><td>—</td><td>Optional</td><td>Optional</td></tr>
+    </table></div>
+    <ul>
+      <li>The required kinds are proposed defaults until counsel approves them.</li>
+      <li>Approved proof counts until it expires. Personalities are reminded 30 and 7 days before, and when it has expired. Staff follow up venues' own documents themselves.</li>
+      <li>Personalities see their offer's proof and whether each chosen venue's proof is on file, never the venue documents.</li>
+      <li><strong>Where enforced:</strong> venues missing proof leave the Fan's list and can't be chosen or proposed. Bookings already made aren't affected. Switching it on needs a second person.</li>
+    </ul>
+    <p>Offer documents are on the website only; the Personality app doesn't have them. <span class="tag">Website only</span></p>
+    <p><strong>Staff manage:</strong> <a href="admin.html#compliance">Compliance</a>, <a href="admin.html#feature-rules">Feature rules</a>.</p>
+
+    <!-- ───────────────────────── Venue release ───────────────────────── -->
+    <h2 id="venue-release">Venue release and directions</h2>
+    <p>The Fan gets the exact venue <strong>24 hours before the start</strong> (decision 133). Before that, they see only the area and when the address comes. The Personality, their representatives and staff always see it. The 24 hours is a setting, kept until the open question on it is decided. <span class="tag on">On</span></p>
+    <div class="diagram">
+      <pre class="mermaid">
+sequenceDiagram
+  participant F as Fan
+  participant N as NOBILORD
+  participant P as Personality
+  P->>N: Accepts the request
+  N-->>F: Booking confirmed, area only
+  P->>N: Writes directions for the Fan
+  Note over N: 24 hours before the start
+  N-->>F: The exact address is now in the app
+  F->>N: Opens the venue
+  N-->>F: Name, address, maps links, latest directions
+  P->>N: Changes the directions
+  N-->>F: Directions updated
+      </pre>
+      <div class="caption">When the Fan sees what. A booking made inside the 24 hours shows the venue at once.</div>
+    </div>
+    <ul>
+      <li><strong>Everywhere the Fan sees the place</strong> follows the release: the booking, the venue page, the calendar file and links shared with a trusted contact.</li>
+      <li><strong>Directions</strong> (where to go inside, who to ask for, a meeting point) are written by the Personality or a representative with the bookings permission, up to 1,000 characters, with no phone numbers, emails or links. Each change is a new version that can't be edited. The Fan is told about changes made after the release.</li>
+      <li>A reschedule moves the release with the start. Online meetings have no venue to release.</li>
+    </ul>
+
+    <!-- ───────────────────────── Staff ───────────────────────── -->
+    <h2 id="staff">What staff manage</h2>
+    <div class="table-wrap"><table>
+      <tr><th>Admin page</th><th>What staff do there</th></tr>
+      <tr><td><a href="admin.html#profiles">Profiles</a></td><td>Publish pages with the verified public role, review edits and credentials, hide and restore pages</td></tr>
+      <tr><td><a href="admin.html#media">Media</a></td><td>Check photos and videos added in the last 14 days, and take one down with a reason</td></tr>
+      <tr><td><a href="admin.html#experiences">Experiences</a></td><td>Approve offers and changes, or ask for changes with a clause; live offers matching the content policy</td></tr>
+      <tr><td><a href="admin.html#high-value">High value</a> and <a href="admin.html#approvals">Approvals</a></td><td>Clear high-value listing alerts with a second person</td></tr>
+      <tr><td><a href="admin.html#compliance">Compliance</a></td><td>Venue proof, Personalities' documents and professional licences</td></tr>
+      <tr><td><a href="admin.html#venues">Venues</a></td><td>Venue suggestions</td></tr>
+      <tr><td><a href="admin.html#feature-rules">Feature rules</a> and <a href="admin.html#jurisdictions">Jurisdictions</a></td><td>Online offers, companions, closed categories, advice fields, venue enforcement, and where offers can be sold</td></tr>
+    </table></div>
+
+    <!-- ───────────────────────── Sources ───────────────────────── -->
+    <h2 id="sources">Sources</h2>
+    <p class="source">From
+      <a href="../public-host-page.md">public-host-page.md</a>,
+      <a href="../studio-gallery.md">studio-gallery.md</a>,
+      <a href="../admin-reviews.md">admin-reviews.md</a>,
+      <a href="../page-visibility.md">page-visibility.md</a>,
+      <a href="../experiences.md">experiences.md</a>,
+      <a href="../offer-fields.md">offer-fields.md</a>,
+      <a href="../offer-categories.md">offer-categories.md</a>,
+      <a href="../offer-content-policy.md">offer-content-policy.md</a>,
+      <a href="../offer-versions.md">offer-versions.md</a>,
+      <a href="../regulated-offers.md">regulated-offers.md</a>,
+      <a href="../high-value-listings.md">high-value-listings.md</a>,
+      <a href="../companion-policy.md">companion-policy.md</a>,
+      <a href="../host-calendar.md">host-calendar.md</a>,
+      <a href="../discovery-filters.md">discovery-filters.md</a>,
+      <a href="../follow-feed.md">follow-feed.md</a>,
+      <a href="../member-alerts.md">member-alerts.md</a>,
+      <a href="../web-intro-video.md">web-intro-video.md</a> (new-times alerts),
+      <a href="../public-pages.md">public-pages.md</a>,
+      <a href="../jurisdictions.md">jurisdictions.md</a>,
+      <a href="../journalistic-encounters.md">journalistic-encounters.md</a>,
+      <a href="../venue-compliance.md">venue-compliance.md</a>,
+      <a href="../venue-release.md">venue-release.md</a>,
+      <a href="../profile/requirements.md">profile/requirements.md</a>,
+      <a href="../profile/screens.md">profile/screens.md</a>,
+      <a href="../profile/data-and-api.md">profile/data-and-api.md</a>,
+      and the code (profile limits and reviewed fields, gallery limits, offer lengths and notice, venue suggestions).
+    </p>
+    <p class="source">Decisions 1, 3, 6, 21, 37, 57, 58, 67, 97, 98, 99, 102, 112, 125, 126, 131, 133, 139, 140, 141, 155, 156, 157, 158, 159, 162, 167, 168, 169, 177, 179, 180, 181, 182, 183 and 184 in <a href="../decision-log-2026-11-16-17.md">the decision log</a>.</p>
+    <footer>NOBILORD handbook · written from the docs and code as of 6 December 2026.</footer>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="nav.js"></script>
+</body>
+</html>

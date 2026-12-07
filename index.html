@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Start here · NOBILORD handbook</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout">
+  <nav class="side"></nav>
+  <main>
+    <h1>How NOBILORD works</h1>
+    <p class="lede">NOBILORD lets Fans book paid time with Personalities: a meeting in person or online, or a place at a group event. This handbook explains each part of the product, how it works, and what staff see and manage in the admin dashboard.</p>
+    <ul class="toc">
+      <li><a href="#who">Who uses it</a></li>
+      <li><a href="#surfaces">Apps and website</a></li>
+      <li><a href="#journey">The main journey</a></li>
+      <li><a href="#sales">What is sold</a></li>
+      <li><a href="#areas">The areas</a></li>
+      <li><a href="#staff">Staff and the admin dashboard</a></li>
+      <li><a href="#reference">Decisions and tickets</a></li>
+    </ul>
+
+    <h2 id="who">Who uses it</h2>
+    <div class="cards">
+      <div class="card"><h3>Fans</h3><p>Verify their identity, find Personalities, request a meeting or a place at an event, pay by card, meet, and review.</p></div>
+      <div class="card"><h3>Personalities (hosts)</h3><p>Apply and are reviewed, publish experiences and events, answer requests, run the meeting, and are paid after a hold.</p></div>
+      <div class="card"><h3>Representatives and team</h3><p>People a Personality lets manage their calendar, requests or messages, with their own security rules.</p></div>
+      <div class="card"><h3>Staff</h3><p>Review applications and content, decide cases (safety, no-shows, refunds, appeals), and set the rules: where NOBILORD is open, which features are on, the legal documents.</p></div>
+    </div>
+
+    <h2 id="surfaces">Apps and website</h2>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart LR
+  FAN["Fan app (iOS, Android)"] --> API["NOBILORD API"]
+  PERS["Personality app (iOS, Android)"] --> API
+  WEB["Website: public pages, Fan account, Personality studio"] --> API
+  ADMIN["Website: admin dashboard (staff)"] --> API
+  API --> DB[("Database")]
+  API --> STRIPE["Stripe: cards, refunds, payouts"]
+  API --> IDV["Identity checks"]
+  API --> VIDEO["Daily and LiveKit: video and calls"]
+  API --> MAIL["Email, SMS and push"]
+      </pre>
+      <div class="caption">Every app and the website talk to one API. Card numbers, identity documents and video stay with the outside providers.</div>
+    </div>
+    <div class="table-wrap"><table>
+      <tr><th>Surface</th><th>Who</th><th>What it's for</th></tr>
+      <tr><td>Fan app</td><td>Fans</td><td>Discovery, requests and tickets, bookings and passes, chat and calls, account and privacy.</td></tr>
+      <tr><td>Personality app</td><td>Personalities and their team</td><td>Requests, calendar, bookings, check-in and pass scanning, events, earnings.</td></tr>
+      <tr><td>Website</td><td>Everyone</td><td>Public pages and legal pages; the Fan account (including Privilege, sold here only); the Personality studio and application.</td></tr>
+      <tr><td>Admin dashboard</td><td>Staff</td><td>About 50 pages under <code>/admin</code>, each opened by a permission, behind staff two-step verification. See <a href="admin.html">the admin dashboard</a>.</td></tr>
+    </table></div>
+
+    <h2 id="journey">The main journey</h2>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  A["Sign up and verify identity"] --> B["Find a Personality and an experience"]
+  B --> C["Send a request with a time, and the card is authorised"]
+  C --> D{"The Personality decides"}
+  D -->|"Accepts"| E["Card captured, booking confirmed, pass issued"]
+  D -->|"Declines or lets it expire"| X["Authorisation released, nothing charged"]
+  E --> F["The meeting: check-in, or the video room"]
+  F --> G["Both sides confirm, or staff decide a case"]
+  G --> H["The Personality's share is held, then paid out"]
+  G --> R["Reviews"]
+      </pre>
+      <div class="caption">A one-to-one booking from start to payout. Cancellations, reschedules, no-shows and disputes branch off along the way: see <a href="bookings.html">One-to-one bookings</a>.</div>
+    </div>
+
+    <h2 id="sales">What is sold</h2>
+    <div class="table-wrap"><table>
+      <tr><th>Kind of sale</th><th>Status</th><th>Card in the apps</th><th>More</th></tr>
+      <tr><td>In-person one-to-one meeting</td><td><span class="tag on">On</span></td><td>Yes</td><td><a href="bookings.html">Bookings</a></td></tr>
+      <tr><td>In-person group event</td><td><span class="tag on">On</span></td><td>Yes</td><td><a href="events.html">Group events</a></td></tr>
+      <tr><td>Online one-to-one meeting</td><td><span class="tag on">On</span></td><td>Yes, by default</td><td><a href="online.html">Online</a></td></tr>
+      <tr><td>Online group event</td><td><span class="tag on">On</span></td><td>No: paid places are sold on the website only</td><td><a href="online.html">Online</a></td></tr>
+      <tr><td>Privilege membership</td><td><span class="tag on">On</span></td><td>Not sold in the apps</td><td><a href="membership.html">Membership</a></td></tr>
+      <tr><td>Donations, merchandise, corporate</td><td><span class="tag no">Not built</span></td><td>—</td><td><a href="tickets.html">Tickets (E17 to E19)</a></td></tr>
+    </table></div>
+    <p class="source">From <a href="../release-test-matrix.md">release-test-matrix.md</a> and <a href="../payment-routing.md">payment-routing.md</a>.</p>
+
+    <h2 id="areas">The areas</h2>
+    <div class="cards">
+      <a class="card" href="accounts.html"><h3>Accounts, identity and applications</h3><p>Sign-up, two-step verification, identity checks, Personality applications, representatives, deletion.</p></a>
+      <a class="card" href="offers.html"><h3>Personalities, offers and discovery</h3><p>Public pages, experiences and their review, calendars, venues, search, follows and alerts.</p></a>
+      <a class="card" href="bookings.html"><h3>One-to-one bookings</h3><p>Requests, acceptance, passes and check-in, completion, cancellations, reschedules, no-shows.</p></a>
+      <a class="card" href="events.html"><h3>Group events</h3><p>Publishing, tickets and waitlists, rosters, admission at the door, finishing, disputes.</p></a>
+      <a class="card" href="online.html"><h3>Online meetings, events and calls</h3><p>Video rooms, masked voice calls, and who joined as evidence.</p></a>
+      <a class="card" href="money.html"><h3>Payments, refunds and payouts</h3><p>Checkout, the ledger, refunds, chargebacks, payout holds and payouts.</p></a>
+      <a class="card" href="membership.html"><h3>Privilege membership</h3><p>Plans, renewals, cancelling and resuming.</p></a>
+      <a class="card" href="messaging.html"><h3>Messages and notifications</h3><p>Booking chat and its windows, support, the inbox, push and email.</p></a>
+      <a class="card" href="trust-safety.html"><h3>Trust and safety</h3><p>Safety cases, restrictions, sanctions screening, conduct, moderation, reviews, appeals.</p></a>
+      <a class="card" href="privacy-legal.html"><h3>Privacy and legal</h3><p>Legal documents, consents, privacy requests, export, deletion, retention, breaches, the audit log.</p></a>
+      <a class="card" href="platform.html"><h3>Places, feature rules and operations</h3><p>Where NOBILORD is open, feature switches, jobs, monitoring, analytics, releases.</p></a>
+    </div>
+
+    <h2 id="staff">Staff and the admin dashboard</h2>
+    <p>Staff work on the website under <code>/admin</code>. Every action needs a named permission, which staff get through roles. Some duties can't be held by one person, and sensitive decisions need a second person to approve. Staff sign in with two-step verification.</p>
+    <div class="cards">
+      <a class="card" href="admin.html"><h3>The admin dashboard</h3><p>Every staff page: what it shows, what is configured or managed there, and who may use it.</p></a>
+      <a class="card" href="roles.html"><h3>Staff roles and permissions</h3><p>The seven roles, the permission matrix, and the separation-of-duties rules.</p></a>
+    </div>
+
+    <h2 id="reference">Decisions and tickets</h2>
+    <div class="cards">
+      <a class="card" href="decisions.html"><h3>Every decision</h3><p>Each product decision with who made it and its ticket, searchable.</p></a>
+      <a class="card" href="tickets.html"><h3>Where each ticket stands</h3><p>Every ticket of the spec by epic: done, built, partly done or open.</p></a>
+    </div>
+    <p>Status tags used across the handbook: <span class="tag on">On</span> working for members; <span class="tag off">Built, off</span> built but switched off or waiting on something outside; <span class="tag no">Not built</span>; <span class="tag">Proposed</span> a default waiting for approval (for example by counsel).</p>
+
+    <h2 id="sources">Sources</h2>
+    <p class="source">Written from the docs in <a href="../">docs/</a>, the decision log and the tickets. Each page lists its own sources. See <a href="README.md">README.md</a> for how the handbook is kept up to date.</p>
+    <footer>NOBILORD handbook · written from the docs and code as of 6 December 2026.</footer>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="nav.js"></script>
+</body>
+</html>

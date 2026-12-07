@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy and legal · NOBILORD handbook</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout">
+  <nav class="side"></nav>
+  <main>
+    <h1>Privacy and legal</h1>
+    <p class="lede">The documents members accept and where they read them, the consumer rights that override the cancellation terms, members' consents and privacy rights, how long each kind of record is kept, and how staff handle breaches, sensitive records and the audit trail. Many texts and periods here are proposed defaults that counsel still has to approve; each section says so.</p>
+    <ul class="toc">
+      <li><a href="#legal-documents">Legal documents and versions</a></li>
+      <li><a href="#legal-pages">Legal pages and re-acceptance</a></li>
+      <li><a href="#agreements">The three agreements</a></li>
+      <li><a href="#consumer-rights">Consumer rights claims</a></li>
+      <li><a href="#consents">Consents</a></li>
+      <li><a href="#privacy-requests">Privacy requests and deadlines</a></li>
+      <li><a href="#data-export">The data export</a></li>
+      <li><a href="#deletion">Account deletion and erasure</a></li>
+      <li><a href="#retention">The retention schedule</a></li>
+      <li><a href="#breaches">Breach register and playbooks</a></li>
+      <li><a href="#backups">Backups</a></li>
+      <li><a href="#sensitive-access">Sensitive access with reasons</a></li>
+      <li><a href="#audit-log">The audit log</a></li>
+      <li><a href="#log-hygiene">Log hygiene</a></li>
+      <li><a href="#store-privacy">Store privacy declarations</a></li>
+      <li><a href="#analytics">Analytics consent</a></li>
+      <li><a href="#sources">Sources</a></li>
+    </ul>
+
+    <!-- ───────────────────────────── Legal documents -->
+    <h2 id="legal-documents">Legal documents and versions</h2>
+    <p><strong>What it does.</strong> Every legal document (the terms, the privacy notice, the conduct rules, the cancellation terms, the agreements, the biometric notice, the cookie policy) has versions that apply by place: everywhere, in one country, or in one US state (decision 152). Staff draft new versions and publish them with a second person's approval. <span class="tag on">On</span></p>
+
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  A["Member needs a document"] --> B["Only published versions already in force"]
+  B --> C{"A version for their state?"}
+  C -->|"yes"| V["That version, latest effective date"]
+  C -->|"no"| D{"A version for their country?"}
+  D -->|"yes"| V
+  D -->|"no"| E["The version for everywhere"]
+      </pre>
+      <div class="caption">Which version a member gets. Drafts are never served.</div>
+    </div>
+    <ul>
+      <li><strong>Where the member lives:</strong> their account country, plus the state from their identity details.</li>
+      <li><strong>Acceptance evidence:</strong> the version, time, IP address, device and jurisdiction (with the state when known).</li>
+      <li><strong>The privacy notice carries structured disclosures:</strong> the controller and EU and UK representatives, the privacy contact, each purpose with its data, legal basis and retention, the processors, and transfers outside the member's region. It can't be published without them.</li>
+      <li><strong>Publishing:</strong> a published version can't change; staff make a new one. Publishing always waits for a second person with the legal permission. A draft edited after it was sent isn't published.</li>
+      <li><strong>Read-only documents:</strong> the biometric notice and the cookie policy are to read, not accept.</li>
+    </ul>
+    <p><span class="tag">Proposed</span> The texts are still development placeholders, except the first biometric notice and cookie policy, which are first versions for counsel. The starting disclosures are marked "not reviewed by counsel", with the legal entity, address and transfer safeguards "to confirm".</p>
+    <p><strong>Not covered yet:</strong> the apps get place-specific versions only where they pass a country; a version can be retired only by publishing a newer one; checkout agreements and the Host Agreement are still read for "everywhere".</p>
+    <p><strong>What staff manage:</strong> <a href="admin.html#legal">Legal</a> (drafts, compare with the version in force, publish).</p>
+
+    <!-- ───────────────────────────── Legal pages -->
+    <h2 id="legal-pages">Legal pages and re-acceptance</h2>
+    <p><strong>What it does.</strong> The website has a page for every document, an index at <code>/legal</code> of the documents in force where the reader is, a page for any earlier published version, and asks members to accept a newer version, as the apps do (decision 195). <span class="tag on">On</span></p>
+    <ul>
+      <li><strong>Pages:</strong> terms, Personality terms, privacy (with its disclosures), conduct, cancellation, biometric, cookies, Representative Terms, Marketplace Terms, the Host Agreement, and the Experience Agreement template.</li>
+      <li><strong>Earlier versions:</strong> "Privacy and your data" links the exact version each member accepted, even after a newer one is published.</li>
+      <li><strong>Printing</strong> shows only the document.</li>
+    </ul>
+
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  A["Signed-in member opens a page"] --> B["Check for documents waiting (at most every 30 minutes)"]
+  B --> C{"A newer version waiting?"}
+  C -->|"no"| D["Page opens"]
+  C -->|"yes"| E{"An exempt page?"}
+  E -->|"yes (legal pages, Privacy and your data, sign-out)"| D
+  E -->|"no"| F["Sent to the updated-terms page"]
+  F --> G["Member reads what changed and accepts"]
+  G --> H["Acceptance recorded, back to the page they wanted"]
+  F --> I["Or signs out instead"]
+      </pre>
+      <div class="caption">Re-acceptance on the website. A member who won't accept can still read, download their data or delete their account.</div>
+    </div>
+    <p>Staff aren't asked to re-accept. <strong>Not covered yet:</strong> a visitor on <code>/legal</code> sees the versions for everywhere, not for where they are.</p>
+
+    <!-- ───────────────────────────── Agreements -->
+    <h2 id="agreements">The three agreements</h2>
+    <div class="table-wrap"><table>
+      <tr><th>Agreement</th><th>Between</th><th>Accepted</th></tr>
+      <tr><td>Experience Agreement</td><td>The host, as the seller, and the Fan, for one experience</td><td>When the Fan sends the request, with the seller named</td></tr>
+      <tr><td>Marketplace Terms</td><td>NOBILORD and the Fan</td><td>When the Fan sends the request</td></tr>
+      <tr><td>Host Agreement</td><td>The host and NOBILORD</td><td>At sign-up, and again before publishing when a new version is out</td></tr>
+    </table></div>
+    <ul>
+      <li><strong>Terms are accepted at the request</strong> (decision 192): the price, cancellation terms, conduct rules and the agreements are accepted when the Fan sends the request, and the host's acceptance completes the booking. There's no second confirmation by the Fan. A counteroffer re-confirms only the cancellation terms.</li>
+      <li><strong>Each acceptance</strong> is recorded once for the request with its version, jurisdiction, time, IP and device, and listed in the booking's order version.</li>
+      <li><strong>The seller</strong> is named as on the host's tax profile, or else by their verified legal name as an individual.</li>
+      <li><strong>Before publishing</strong> an offer, experience or event, the host (not the representative) must have accepted the Host Agreement in force.</li>
+    </ul>
+    <p><span class="tag">Proposed</span> All three are marked drafts, version 0.9, "(draft for legal review)", with placeholder text, so the flows and records work now (decision 128). Counsel's text replaces them as a new version.</p>
+
+    <!-- ───────────────────────────── Consumer rights -->
+    <h2 id="consumer-rights">Consumer rights claims</h2>
+    <p><strong>What it does.</strong> Five consumer rights override the cancellation terms. Each refunds the Fan in full, with nothing kept by NOBILORD (decision 153). <span class="tag">Proposed</span> Every rule, text and period is a proposed default until counsel approves it. <span class="tag on">On</span> on the website.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Right</th><th>When it can be claimed</th><th>Money on approval</th></tr>
+      <tr><td>Force majeure</td><td>Before the start</td><td>Everything back, less any documented host costs staff let the host keep (up to their share)</td></tr>
+      <tr><td>Non-performance</td><td>Before the start (after it, report an issue)</td><td>Everything back</td></tr>
+      <tr><td>Mistake</td><td>Within 24 hours of confirmation, before the start</td><td>Everything back</td></tr>
+      <tr><td>Disability accommodation</td><td>Before the start (no medical details asked)</td><td>Everything back</td></tr>
+      <tr><td>Fraudulent charge</td><td>Within 60 days of confirmation, before the start</td><td>Everything back</td></tr>
+    </table></div>
+    <p class="note">No 14-day withdrawal right (decision 154): a meeting booked for a specific date is a leisure service, exempt in the EU and UK. Fans in the EU, EEA and UK are told so before they pay, and it is recorded in the order version. A Fan who changes their mind cancels under the cancellation terms.</p>
+
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  A["Fan claims a right with a statement and evidence"] --> B{"Upcoming booking or already cancelled?"}
+  B -->|"upcoming"| C["Claim waits for staff"]
+  B -->|"cancelled within 30 days"| D["Host's held share paused while it waits"]
+  D --> C
+  C --> E{"Staff decide within 5 days, or before the start"}
+  E -->|"approve"| F["Full refund (force majeure less host costs)"]
+  E -->|"deny"| G["Nothing changes, share back on its hold"]
+  F --> H["Booking cancelled or the rest refunded, Fan told"]
+  G --> I["Fan told with the reason"]
+      </pre>
+      <div class="caption">A consumer-rights claim. Nothing is approved automatically.</div>
+    </div>
+    <ul>
+      <li><strong>Limits:</strong> one open claim per booking; not after the start; not on bookings the host or NOBILORD cancelled (already refunded in full); not once a right was applied. The Fan can withdraw a claim.</li>
+      <li><strong>No clawback:</strong> if the host's share was already paid out, approval is refused; staff can use a goodwill refund instead.</li>
+      <li><strong>Four-eyes:</strong> approving on a booking of USD 20,000 or more waits for a second person. Denying never does.</li>
+      <li><strong>Recorded:</strong> every cancellation now records where the Fan lived and which right applied.</li>
+    </ul>
+    <p><strong>Not covered yet:</strong> the Fan app has no claim screen and doesn't show the withdrawal notice at checkout (it needs it before EU and UK Fans pay there); no overrides by place yet; no message thread with the Fan or host in the claim.</p>
+    <p><strong>What staff manage:</strong> <a href="admin.html#consumer-rights">Consumer rights</a>.</p>
+
+    <!-- ───────────────────────────── Consents -->
+    <h2 id="consents">Consents</h2>
+    <p><strong>What it does.</strong> Members see every consent and accepted document under "Privacy and your data" (website) or "Privacy and consents" (apps). Some can be switched off; others stay while the account is open. <span class="tag on">On</span></p>
+    <div class="table-wrap"><table>
+      <tr><th>Consent</th><th>Can the member withdraw it?</th><th>Notes</th></tr>
+      <tr><td>Terms, privacy notice, conduct rules, cancellation terms, agreements</td><td>No</td><td>"Legal agreements stay in place while you have an account."</td></tr>
+      <tr><td>Biometric (the identity check)</td><td>Not in the app</td><td>"Contact support to withdraw biometric consent."</td></tr>
+      <tr><td>Marketing email, marketing push</td><td>Yes</td><td>Off until the member opts in.</td></tr>
+      <tr><td>Analytics</td><td>Yes</td><td>Off until the member turns it on. See <a href="#analytics">analytics consent</a>.</td></tr>
+      <tr><td>Check-in location</td><td>Yes</td><td>Only where the check-in location feature is on.</td></tr>
+    </table></div>
+    <h3>The identity consent by place</h3>
+    <p>The identity consent follows where the member lives (decision 151): an Illinois written release under BIPA, GDPR explicit consent in the EU, EEA and UK, and the standard text elsewhere. Every variant promises identity photos are deleted at the decision. Biometric matching waits for each place's data-protection impact assessment, as a feature rule per place; where it's off, members use the manual review or a video call. English only for now.</p>
+
+    <!-- ───────────────────────────── Privacy requests -->
+    <h2 id="privacy-requests">Privacy requests and deadlines</h2>
+    <p><strong>What it does.</strong> Members ask to access, correct, erase, object to or restrict the use of their data. Staff handle the requests in a queue with legal deadlines that follow where the member lives (decision 149). <span class="tag on">On</span> on the website and the API; not in the apps yet.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Regime</th><th>Where</th><th>Answer within</th><th>One extension</th></tr>
+      <tr><td>GDPR</td><td>EU and EEA</td><td>30 days</td><td>+60 days</td></tr>
+      <tr><td>UK GDPR</td><td>United Kingdom</td><td>30 days</td><td>+60 days</td></tr>
+      <tr><td>US state laws</td><td>United States (CCPA and similar)</td><td>45 days</td><td>+45 days</td></tr>
+      <tr><td>Standard</td><td>Elsewhere</td><td>30 days</td><td>+60 days</td></tr>
+    </table></div>
+
+    <div class="diagram">
+      <pre class="mermaid">
+stateDiagram-v2
+  [*] --> Submitted : member asks, or staff log an email
+  Submitted --> InProgress : staff confirm it is the member
+  InProgress --> WaitingOnMember : staff ask a question
+  WaitingOnMember --> InProgress : member replies
+  InProgress --> InProgress : extended once with a reason
+  InProgress --> Completed : answered, export ready for access
+  InProgress --> Refused : refused on a ground
+  Submitted --> Withdrawn : member withdraws
+  InProgress --> Withdrawn : member withdraws
+      </pre>
+      <div class="caption">A privacy request from submitted to completed. The clock keeps running while staff wait on the member.</div>
+    </div>
+    <ul>
+      <li><strong>One open request of each kind</strong> per member. The member gets a reference and the answer-by date (PN-311), and is told of each staff message (PN-312).</li>
+      <li><strong>Identity first:</strong> staff confirm it's the member before preparing an export or completing.</li>
+      <li><strong>Due states:</strong> due soon within 7 days of the deadline, overdue after it.</li>
+      <li><strong>Extending</strong> is possible once, before the deadline, and tells the member the new date and why.</li>
+      <li><strong>Refusing</strong> names its ground (manifestly unfounded, excessive, identity not confirmed, legal obligation, other) and tells the member they can complain to their data-protection authority.</li>
+      <li><strong>Correcting, objecting and restricting</strong> are done where the data lives; staff then complete the request here.</li>
+      <li><strong>Restricted accounts</strong>, such as one waiting to be deleted, keep these rights.</li>
+    </ul>
+    <p><strong>Not covered yet:</strong> no emails for request notices (in-app and push only); staff can't start a deletion for the member (the member does it themself); the apps don't offer privacy requests yet.</p>
+    <p><strong>What staff manage:</strong> <a href="admin.html#privacy">Privacy</a>.</p>
+
+    <!-- ───────────────────────────── Data export -->
+    <h2 id="data-export">The data export</h2>
+    <p><strong>What it does.</strong> A member downloads a copy of their data from the apps or the website. Staff can also prepare a full export for an access request, outside the usual limit. <span class="tag on">On</span></p>
+    <div class="table-wrap"><table>
+      <tr><th>Section</th><th>What's in it</th></tr>
+      <tr><td>Account, profile, consents, notifications, support, security</td><td>The member's own records. Support staff notes are left out.</td></tr>
+      <tr><td>Bookings</td><td>As Fan, with the guests the Fan declared; as host, only how many guests. Event tickets and hosted events, consumer-rights claims, and the member's own call join and leave times (never the other side's).</td></tr>
+      <tr><td>Messages</td><td>Their own messages in full, and the other side's as delivered, with contact details hidden. Held or removed messages are left out.</td></tr>
+      <tr><td>Payments</td><td>Charges, receipts, refunds and chargebacks. For hosts: payouts, the payout account (last digits) and the tax profile (last 4 digits of the tax id).</td></tr>
+      <tr><td>Safety reports</td><td>Reports the member made, not reports about them.</td></tr>
+      <tr><td>Identity</td><td>Check results and details read from the document, never the images.</td></tr>
+      <tr><td>Application, reviews</td><td>A Personality's application and our information requests; reviews written, private feedback, and for a host the reviews of them and their responses.</td></tr>
+      <tr><td>Activity</td><td>The product events recorded about what the member did.</td></tr>
+    </table></div>
+    <p><strong>Limits:</strong> one export at a time, and one completed export per 30 days by default (a failed one doesn't count). The file can be downloaded for 7 days, then the file is deleted and the record kept. The export's notice says what's left out: other people's details, identity images (members can ask for them), reports about the member and internal safety and fraud notes, where the law allows.</p>
+
+    <!-- ───────────────────────────── Deletion -->
+    <h2 id="deletion">Account deletion and erasure</h2>
+    <p><strong>What it does.</strong> A member can always ask to delete their account. If anything is unsettled, the request is queued: the account keeps working so it can settle, but nothing new can start. Once the last blocker clears, a grace period starts (14 days for a Fan, 30 for a Personality), and the account is erased when it ends (decision 135). <span class="tag on">On</span></p>
+
+    <div class="diagram">
+      <pre class="mermaid">
+stateDiagram-v2
+  [*] --> Queued : asked, something unsettled
+  [*] --> Grace : asked, nothing in the way
+  Queued --> Grace : last blocker clears, member told
+  Queued --> Cancelled : member cancels
+  Grace --> Cancelled : member cancels
+  Grace --> Grace : a new blocker postpones it
+  Grace --> Erased : grace period ends
+      </pre>
+      <div class="caption">Account deletion from the request to erasure. The member can cancel at any time before erasure.</div>
+    </div>
+    <div class="table-wrap"><table>
+      <tr><th>What stands in the way</th><th>Who</th></tr>
+      <tr><td>Requests waiting for an answer; upcoming bookings (including disputed ones); meetings staff are still reviewing</td><td>Fans and Personalities</td></tr>
+      <tr><td>Payouts not yet settled; group events in review or published that haven't ended</td><td>Personalities</td></tr>
+      <tr><td>Tickets for events that haven't ended or been cancelled</td><td>Fans</td></tr>
+      <tr><td>An open bank dispute or chargeback the member opened</td><td>Both</td></tr>
+      <tr><td>A safety case under <a href="trust-safety.html#legal-hold">legal hold</a></td><td>Both</td></tr>
+    </table></div>
+    <ul>
+      <li><strong>While queued:</strong> no new booking requests, accepting requests, tickets or events ("You asked to delete your account, so you can't start anything new"). What's arranged goes ahead: meetings, events, payouts, disputes, messages and support.</li>
+      <li><strong>During the grace period:</strong> sign-in is restricted. When the grace period starts on its own, the member is told by email and in the app, with the deletion date (PN-079).</li>
+      <li><strong>Warnings, not blockers:</strong> deletion ends representatives' access, live offers and membership renewal, and leaves open safety cases.</li>
+      <li><strong>Erasure</strong> removes sign-in methods, contact details, the profile, saved items, photos and ID captures, and closes the account. It keeps bookings, payments, consents, safety and audit records (the legal-retention exceptions). The audit log's link to the member and the call records' link are cleared.</li>
+      <li><strong>Staff have no override:</strong> blockers clear on their own as things settle.</li>
+    </ul>
+    <p><strong>Not covered yet:</strong> there's no single "anonymise a closed account after N years" step; what's left is purged only through the retention rows below.</p>
+
+    <!-- ───────────────────────────── Retention -->
+    <h2 id="retention">The retention schedule</h2>
+    <p><strong>What it does.</strong> Every kind of record has a retention period, a basis and what happens at the end. A nightly job purges what's past its period, skips records under a legal hold, and records and audits every run (decision 150). Identity photos are deleted as soon as a check is decided, as the consent promised. <span class="tag on">On</span></p>
+    <p><span class="tag on">In force</span> means what members were already promised. <span class="tag">Proposed</span> means a default until counsel approves it. "Purged" rows are handled by the nightly job.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Record</th><th>Kept for</th><th>From</th><th>At the end</th><th>Status</th><th>Purged</th></tr>
+      <tr><td>Identity photos</td><td>0 days</td><td>The decision</td><td>Files deleted</td><td><span class="tag on">In force</span></td><td>Yes</td></tr>
+      <tr><td>Documents for a manual identity check</td><td>0 days</td><td>Staff's decision</td><td>Files deleted</td><td><span class="tag on">In force</span></td><td>Yes</td></tr>
+      <tr><td>Data export files</td><td>0 days</td><td>End of the 7-day download window</td><td>File deleted, record kept</td><td><span class="tag on">In force</span></td><td>Yes</td></tr>
+      <tr><td>Sign-in sessions</td><td>90 days</td><td>Ended or expired</td><td>Deleted</td><td><span class="tag">Proposed</span></td><td>Yes</td></tr>
+      <tr><td>One-time codes and reset links</td><td>30 days</td><td>Expired</td><td>Deleted</td><td><span class="tag">Proposed</span></td><td>Yes</td></tr>
+      <tr><td>Remembered devices</td><td>30 days</td><td>No longer trusted</td><td>Deleted</td><td><span class="tag">Proposed</span></td><td>Yes</td></tr>
+      <tr><td>Push tokens</td><td>30 days</td><td>Stopped working</td><td>Deleted</td><td><span class="tag">Proposed</span></td><td>Yes</td></tr>
+      <tr><td>Inbox notifications</td><td>1 year</td><td>Sent</td><td>Deleted</td><td><span class="tag">Proposed</span></td><td>Yes</td></tr>
+      <tr><td>Provider events (webhooks)</td><td>90 days</td><td>Handled</td><td>Deleted (unhandled or dead ones kept)</td><td><span class="tag">Proposed</span></td><td>Yes</td></tr>
+      <tr><td>Internal events (outbox)</td><td>30 days</td><td>Delivered</td><td>Deleted (undelivered or dead ones kept)</td><td><span class="tag">Proposed</span></td><td>Yes</td></tr>
+      <tr><td>Background job failures</td><td>90 days</td><td>Retried</td><td>Deleted (not-yet-retried ones kept)</td><td><span class="tag">Proposed</span></td><td>Yes</td></tr>
+      <tr><td>Product analytics events</td><td>13 months (395 days)</td><td>Happened</td><td>Folded into daily totals, then deleted</td><td><span class="tag">Proposed</span></td><td>Yes</td></tr>
+      <tr><td>Support tickets</td><td>3 years</td><td>Closed</td><td>Deleted with their messages</td><td><span class="tag">Proposed</span></td><td>Yes</td></tr>
+      <tr><td>Booking chat messages</td><td>2 years</td><td>The booking ended</td><td>Deleted</td><td><span class="tag">Proposed</span></td><td>Yes</td></tr>
+      <tr><td><strong>Booking call join and leave times (<code>CALL_RECORDS</code>, new)</strong></td><td>1 year</td><td>They left the call</td><td>Deleted</td><td><span class="tag">Proposed</span></td><td>Yes</td></tr>
+      <tr><td>Privacy requests</td><td>3 years</td><td>Closed</td><td>Deleted</td><td><span class="tag">Proposed</span></td><td>Yes</td></tr>
+      <tr><td>Account deletion requests</td><td>3 years</td><td>Erased or cancelled</td><td>Deleted</td><td><span class="tag">Proposed</span></td><td>Yes</td></tr>
+      <tr><td>Identity results and legal name</td><td>While the account is open</td><td>—</td><td>Erased with the account</td><td><span class="tag">Proposed</span></td><td>No</td></tr>
+      <tr><td>Payments, receipts, refunds, payouts, ledger</td><td>7 years</td><td>End of the financial year</td><td>Kept</td><td><span class="tag">Proposed</span></td><td>No</td></tr>
+      <tr><td>Safety reports and cases</td><td>6 years</td><td>Closed</td><td>Kept (legal hold: indefinitely)</td><td><span class="tag">Proposed</span></td><td>No</td></tr>
+      <tr><td>Consents and accepted terms</td><td>6 years</td><td>Account closed</td><td>Kept</td><td><span class="tag">Proposed</span></td><td>No</td></tr>
+      <tr><td>Data breach records</td><td>5 years</td><td>Closed</td><td>Kept</td><td><span class="tag">Proposed</span></td><td>No</td></tr>
+      <tr><td>Audit log</td><td>—</td><td>—</td><td>Kept (append-only hash chain)</td><td><span class="tag">Proposed</span></td><td>No</td></tr>
+    </table></div>
+
+    <h3>The new call records row</h3>
+    <p>Booking calls now record when each side joined and left the call room, from the video provider's signed events, as evidence in no-show cases (decision 197). These records are deleted a year after the stay ended. The member's own times are in their export, and erasure unlinks them from the person while the booking keeps them as evidence.</p>
+
+    <h3>Legal holds stop a purge</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Record</th><th>Held while</th></tr>
+      <tr><td>Support tickets</td><td>The member has an open privacy request, or a safety case under legal hold</td></tr>
+      <tr><td>Booking chats</td><td>An open or legally held safety case on the booking, or the booking is disputed or under review</td></tr>
+      <tr><td>Call join and leave times</td><td>The booking's no-show report is open or can still be appealed; an open or legally held safety case on the booking; or the booking is disputed or under review</td></tr>
+    </table></div>
+
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart LR
+  A["Nightly retention job"] --> B["Each purged row of the schedule"]
+  B --> C{"Past its period?"}
+  C -->|"no"| K["Kept"]
+  C -->|"yes"| D{"Under a legal hold?"}
+  D -->|"yes"| K
+  D -->|"no"| E["Deleted, up to 5,000 per row per run"]
+  E --> F["Run recorded and audited"]
+      </pre>
+      <div class="caption">The nightly purge. Staff can also start a run, or a dry run that only counts.</div>
+    </div>
+    <p><strong>For counsel:</strong> the proposed periods and their bases; identity results (the consent says 2 years, while we keep them while the account is open); and the audit log, which keeps IP addresses, device ids and free-text reasons with no end date. <strong>Not covered yet:</strong> financial, safety and consent records have periods but no purge yet.</p>
+    <p><strong>What staff manage:</strong> <a href="admin.html#retention">Retention</a> (the schedule, the latest runs, run now).</p>
+
+    <!-- ───────────────────────────── Breaches -->
+    <h2 id="breaches">Breach register and playbooks</h2>
+    <p><strong>What it does.</strong> One staff page records every personal data breach: what happened, the risk to the people affected, and the notices due to regulators and to the people themselves (decision 193). <span class="tag on">On</span> <span class="tag">Proposed</span> The deadlines and both playbooks are drafts until counsel confirms them; counsel decides each notification, and nothing is sent from the register.</p>
+
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  A["Possible breach found"] --> B["Recorded at once, the clock starts at discovery"]
+  B --> C["Risk assessed, with a reason"]
+  C --> D{"Risk"}
+  D -->|"unlikely to harm"| E["No one told, the reason recorded"]
+  D -->|"a risk"| F["Regulator notice due"]
+  D -->|"high risk"| G["Regulator and the people affected"]
+  F --> H["Each notice sent outside the platform, then recorded"]
+  G --> H
+  E --> I["Contained, then closed"]
+  H --> I
+      </pre>
+      <div class="caption">A breach from discovery to closing. Closing waits until the risk is assessed and every notice due is recorded.</div>
+    </div>
+    <div class="table-wrap"><table>
+      <tr><th>People affected in</th><th>Risk</th><th>To whom</th><th>By when</th></tr>
+      <tr><td>EU</td><td>Not assessed, a risk, a high risk</td><td>The lead supervisory authority</td><td>72 hours from discovery</td></tr>
+      <tr><td>UK</td><td>Not assessed, a risk, a high risk</td><td>The ICO</td><td>72 hours from discovery</td></tr>
+      <tr><td>EU, UK</td><td>A high risk</td><td>The people affected</td><td>Without undue delay</td></tr>
+      <tr><td>US</td><td>A risk, a high risk</td><td>The residents affected</td><td>30 days from discovery</td></tr>
+      <tr><td>US, 500 or more</td><td>A risk, a high risk</td><td>State attorneys general</td><td>30 days from discovery</td></tr>
+      <tr><td>Any</td><td>Unlikely to harm</td><td>No one</td><td>The reason is recorded</td></tr>
+      <tr><td>Other</td><td>Any</td><td>Counsel decides</td><td>Not counted</td></tr>
+    </table></div>
+    <ul>
+      <li><strong>Audited:</strong> every list, view and change is audited, carrying the reference, never the breach's text. The staff home card shows no counts for that reason; operations metrics show counts only.</li>
+      <li><strong>The incident response playbook:</strong> the first Senior admin to pick it up leads; the privacy officer decides whether it's a breach. In the first hour: write down when it was found, contain it without destroying evidence, keep the evidence (a backup, logs, the audit export), record a breach if personal data could be involved, and tell the privacy officer and the founder. Common cases cover an account takeover, a staff account compromised, a leaked secret, a payment provider breach, a bug exposing data, and lost data.</li>
+      <li><strong>The breach notification playbook:</strong> what a notice to a regulator or to people says. Notices to people are emailed by NOBILORD, never with a link that asks them to sign in.</li>
+      <li><strong>Safety incidents</strong> (a member in danger) follow the safety desk, not this playbook.</li>
+    </ul>
+    <p><strong>Not covered:</strong> the web application firewall, security monitoring and the penetration test; per-state US rules and other countries' rules.</p>
+    <p><strong>What staff manage:</strong> <a href="admin.html#breaches">Breaches</a>.</p>
+
+    <!-- ───────────────────────────── Backups -->
+    <h2 id="backups">Backups</h2>
+    <p><strong>What it does.</strong> The staging server backs up its database and uploaded files every night and, once a week, restores the newest backup into a temporary database to check it really works (decision 193).</p>
+    <div class="table-wrap"><table>
+      <tr><th>What</th><th>When</th><th>Kept</th></tr>
+      <tr><td>Database dump, checked before it counts, and uploaded files</td><td>Nightly, 02:30 UTC</td><td>The newest 14 daily and 8 weekly sets, readable only by root</td></tr>
+      <tr><td>Restore drill: restores, checks migrations, the main tables and the audit chain, then drops the copy</td><td>Sundays, 04:00 UTC</td><td>A status file and the log</td></tr>
+    </table></div>
+    <p><span class="tag on">Built</span> The scripts exist and were tested. They run only once the schedule is installed on the server, a server change made on its own go-ahead; the doc doesn't say whether that has happened. Each run checks in with a Sentry job monitor when Sentry is set up.</p>
+    <p><strong>Restoring for real</strong> needs a go-ahead and loses everything written since the backup; payments are then reconciled with the provider, and the restore is logged as an incident (and a breach if data was lost or exposed).</p>
+    <p><strong>Not covered:</strong> off-site copies (the backups sit on the same server), point-in-time recovery (up to a day can be lost), and Redis.</p>
+
+    <!-- ───────────────────────────── Sensitive access -->
+    <h2 id="sensitive-access">Sensitive access with reasons</h2>
+    <p><strong>What it does.</strong> Staff say why before they see a member's most sensitive records, and every access is logged with that reason (decisions 108 and 109). The privacy officer has a report of who opened what. <span class="tag on">On</span></p>
+    <ul>
+      <li><strong>Reasons</strong> come from a fixed list: a case with its reference (a safety incident, a guest, no-show or review report, a booking under review, an appeal, a legal request); reviewing the member's identity check, page or a photo; or the staff member's own words (fraud or payment check, the member's own request, something else).</li>
+      <li><strong>One reason covers that member for 30 minutes</strong> and belongs to the staff member who gave it.</li>
+    </ul>
+    <div class="table-wrap"><table>
+      <tr><th>Record</th><th>Without a reason</th></tr>
+      <tr><td>ID photos, evidence files (credentials, identity documents, safety evidence, chat attachments)</td><td>Refused. Opening files also needs the staff two-step session.</td></tr>
+      <tr><td>Legal names (identity, Personality, media, booking views), legal identity in applications, a new legal name</td><td>Hidden: "Hidden · Say why to see it". Queues never show legal names.</td></tr>
+      <tr><td>Guests' names in guest reports</td><td>Hidden</td></tr>
+      <tr><td>Where a safety reporter was</td><td>Hidden</td></tr>
+      <tr><td>Messages</td><td>Staff conversation reads ask for a reason of their own</td></tr>
+    </table></div>
+    <p>Logging is strict: if the log row can't be written, the record isn't shown. Finance has no temporary access to ID images (decision 27).</p>
+    <p><strong>What staff manage:</strong> the reason page <a href="admin.html#access-reason">Access reason</a>; the privacy officer's report on <a href="admin.html#sensitive-access">Sensitive access</a>.</p>
+
+    <!-- ───────────────────────────── Audit -->
+    <h2 id="audit-log">The audit log</h2>
+    <p><strong>What it does.</strong> The audit log records security, money and staff events. Rows can't be edited or deleted, and each is chained to the one before by a hash, so changing any row breaks the chain (decision 28). <span class="tag on">On</span></p>
+    <ul>
+      <li><strong>No audit, no action:</strong> every staff write records a "started" row before it runs and a "completed" or "failed" row after. If the first can't be written, the action doesn't run.</li>
+      <li><strong>Reasons required</strong> for some actions: restricting or lifting a restriction, locking a conversation, hiding or restoring a Personality page, granting or revoking a staff role.</li>
+      <li><strong>Each row</strong> holds who acted and their roles, the permission, what was acted on, the reason, the request id and the permission policy version. It never holds secrets, codes, passwords or full contact details.</li>
+      <li><strong>Erasure:</strong> when a member is erased, only their link on the row is cleared; the chain stays intact.</li>
+      <li><strong>Checking:</strong> a background job checks new rows; staff can check the whole chain, search the log, and export a search as CSV (up to 5,000 rows). Every search and export is itself recorded.</li>
+    </ul>
+    <p><span class="tag">Proposed</span> Running the API as a database role that doesn't own the audit table (so the triggers can't be switched off) is recommended for production but not scripted.</p>
+    <p><strong>What staff manage:</strong> <a href="admin.html#audit">Audit</a>.</p>
+
+    <!-- ───────────────────────────── Log hygiene -->
+    <h2 id="log-hygiene">Log hygiene</h2>
+    <p><strong>What it does.</strong> Logs carry ids, never a person's details: no email, phone number, name, date of birth, message text, token, password or full IP address (decision 186). <span class="tag on">On</span></p>
+    <ul>
+      <li><strong>IP addresses</strong> are kept to their /24 (IPv4) or /48 (IPv6).</li>
+      <li><strong>URLs</strong> hide tokens in paths and keep query values only for paging and filters.</li>
+      <li><strong>Messages and errors</strong> are scrubbed before they're written (emails, phone numbers, tokens, secrets). A lint rule refuses code that logs a personal field.</li>
+      <li><strong>One support code:</strong> the website and the apps send their own request id with every call. On a server error the member sees it as the support code, and support can search the logs for it.</li>
+      <li><strong>Sentry</strong> (decision 187) collects ids only, with everything scrubbed again, no session replay or screenshots. <span class="tag off">Built, off</span> until its address is set.</li>
+    </ul>
+
+    <!-- ───────────────────────────── Store privacy -->
+    <h2 id="store-privacy">Store privacy declarations</h2>
+    <p><strong>What it does.</strong> The answers for the App Store's App Privacy and Google Play's Data safety, drawn from the code's data inventory. The iOS apps' privacy manifests must say the same. <span class="tag">Proposed</span> Drafts for the founder and counsel to check before they're entered.</p>
+    <ul>
+      <li><strong>No tracking:</strong> nothing is used for tracking, sold or shared with data brokers. There's no analytics or advertising SDK.</li>
+      <li><strong>Collected, linked to the member:</strong> name, email, phone, address (Personalities, for tax), payment info (Fans, through Stripe), purchase history, sensitive info (the face comparison; access needs a Fan shares), messages, photos and videos, support, other content, search history (Fans), user and device ids.</li>
+      <li><strong>Not collected:</strong> device location (members pick a city), contacts, call audio (calls are never recorded), browsing history, health and fitness data.</li>
+      <li><strong>Permissions</strong> (camera, microphone, photos, push) are asked only when used.</li>
+    </ul>
+    <p><strong>To settle before submitting:</strong> whether "Analytics" must be added as a purpose once server analytics run in production, and when app screen views or Sentry are switched on; where access needs belong (sensitive or health info); the identity vendor's own SDK declarations.</p>
+
+    <!-- ───────────────────────────── Analytics -->
+    <h2 id="analytics">Analytics consent</h2>
+    <p><strong>What it does.</strong> NOBILORD records how members move through the product on its own database, with no third-party tracker. Members appear only as a keyed hash; no email, name, phone, IP or free text is stored (decision 189).</p>
+    <div class="table-wrap"><table>
+      <tr><th>Part</th><th>What it sends</th><th>Status</th></tr>
+      <tr><td>Server events</td><td>The API records each step of the funnel itself (sign-up, identity, follows, alerts, requests, bookings, tickets, reviews, reports, Privilege), once per action</td><td><span class="tag on">On</span></td></tr>
+      <tr><td>Website page views</td><td>Each page's route pattern (never the address), plus the public thing shown on Explore, a Personality, an experience or an event. Staff pages send nothing.</td><td><span class="tag off">Built, off</span> (decision 194)</td></tr>
+      <tr><td>App screen views</td><td>Each screen's route pattern as a name (never an id), plus the same public things in the Fan app</td><td><span class="tag off">Built, off</span> (decision 196)</td></tr>
+    </table></div>
+
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart LR
+  A["A page or screen view"] --> B{"This device's choice on?"}
+  B -->|"no"| X["Nothing sent"]
+  B -->|"yes"| C{"Browser privacy signal (website)?"}
+  C -->|"yes"| X
+  C -->|"no"| D{"Signed-in member's Analytics consent on?"}
+  D -->|"no"| X
+  D -->|"yes or a visitor"| E{"Feature rule on for this place?"}
+  E -->|"no (today everywhere)"| X
+  E -->|"yes"| F["Sent to NOBILORD's own analytics"]
+      </pre>
+      <div class="caption">Every check must allow a view. The feature rule is off everywhere today, so nothing is sent.</div>
+    </div>
+    <ul>
+      <li><strong>"Your privacy choices"</strong> (linked from both website footers and the apps' legal center) has the device's switch, says why it does or doesn't send, and shows exactly what was sent.</li>
+      <li><strong>A visitor who hasn't chosen is on by default</strong> where the rule is on. Staff should switch the rule on only where counsel says an opt-out is enough.</li>
+      <li><strong>Switching off applies at once</strong> and drops anything waiting.</li>
+    </ul>
+    <p><span class="tag">Proposed</span> Switching device views on waits for counsel's answer on consent per market, the privacy notice and cookie policy updates, and the store answers.</p>
+    <p><strong>What staff manage:</strong> the rule on <a href="admin.html#feature-rules">Feature rules</a>; funnels and cohorts on <a href="admin.html#analytics">Analytics</a>.</p>
+
+    <!-- ───────────────────────────── Sources -->
+    <h2 id="sources">Sources</h2>
+    <p class="source">From <a href="../legal-documents.md">legal-documents.md</a>, <a href="../legal-pages.md">legal-pages.md</a>, <a href="../agreements.md">agreements.md</a>, <a href="../consumer-rights.md">consumer-rights.md</a>, <a href="../biometric-consent.md">biometric-consent.md</a>, <a href="../privacy-requests.md">privacy-requests.md</a>, <a href="../deletion-queue.md">deletion-queue.md</a>, <a href="../data-retention.md">data-retention.md</a>, <a href="../call-evidence.md">call-evidence.md</a>, <a href="../breach-register.md">breach-register.md</a>, <a href="../playbooks/breach-notification.md">playbooks/breach-notification.md</a>, <a href="../playbooks/incident-response.md">playbooks/incident-response.md</a>, <a href="../backups.md">backups.md</a>, <a href="../sensitive-access.md">sensitive-access.md</a>, <a href="../audit-log.md">audit-log.md</a>, <a href="../log-hygiene.md">log-hygiene.md</a>, <a href="../sentry.md">sentry.md</a>, <a href="../store-privacy.md">store-privacy.md</a>, <a href="../analytics-events.md">analytics-events.md</a>, <a href="../app-analytics.md">app-analytics.md</a>, <a href="../website-analytics.md">website-analytics.md</a> and <a href="../review-findings.md">review-findings.md</a> (item F-07, what erasure removes), and the code in <code>apps/api/src/modules/privacy</code> (the retention schedule, export limits, privacy request states) and <code>apps/api/src/modules/legal</code> (the consent types).</p>
+    <p class="source">Decisions 27, 28, 108, 109, 128, 135, 149, 150, 151, 152, 153, 154, 186, 187, 189, 192, 193, 194, 195, 196 and 197.</p>
+    <footer>NOBILORD handbook · written from the docs and code as of 6 December 2026.</footer>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="nav.js"></script>
+</body>
+</html>

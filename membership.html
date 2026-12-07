@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privilege membership · NOBILORD handbook</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout">
+  <nav class="side"></nav>
+  <main>
+    <h1>Privilege membership</h1>
+    <p class="lede">NOBILORD Privilege is the optional paid membership for Fans, sold on the website only. It never gated anything, and since alerts went to every member it has no benefit of its own: what it offers next is still to be decided. Billing runs as before meanwhile.</p>
+    <ul class="toc">
+      <li><a href="#what">What it is</a></li>
+      <li><a href="#where">Where it's sold</a></li>
+      <li><a href="#plans">Plans</a></li>
+      <li><a href="#free-month">The free month</a></li>
+      <li><a href="#joining">Joining and paying</a></li>
+      <li><a href="#renewals">Renewals and dunning</a></li>
+      <li><a href="#cancel">Cancelling and resuming</a></li>
+      <li><a href="#status">Membership status</a></li>
+      <li><a href="#receipts">Receipts</a></li>
+      <li><a href="#chargebacks">Chargebacks</a></li>
+      <li><a href="#alerts">Alerts and disclosures</a></li>
+      <li><a href="#open">To be decided</a></li>
+      <li><a href="#sources">Sources</a></li>
+    </ul>
+
+    <h2 id="what">What it is</h2>
+    <p><span class="tag on">On</span> Privilege is an optional monthly membership. Browsing, following, requesting and booking have been free for every verified Fan since NOB-101; Privilege never gated any of them, and members-only events were removed (decision 16).</p>
+    <p>Its only benefit was <strong>alerts</strong>: a new Personality approved, and news from Personalities a Fan follows, an hour before everyone else. Two founder decisions took that away:</p>
+    <ul>
+      <li><strong>Decision 167:</strong> alerts go to every member, not only Privilege members.</li>
+      <li><strong>Decision 168:</strong> there is no head start; alerts reach everyone at the same time.</li>
+    </ul>
+    <p class="note"><strong>So Privilege has no benefit of its own today, and its benefits are still to be decided</strong> (decision 169). Until then billing runs as before: subscribers are still charged, free months still start and renewals still run. The website, the Fan app and the Privilege emails still describe alerts as its benefit; that wording waits for the decision.</p>
+    <p>Staff manage: <a href="admin.html#metrics">metrics</a> (Privilege subscriptions are one of the operations figures).</p>
+
+    <h2 id="where">Where it's sold</h2>
+    <p><span class="tag on">On</span> Privilege is sold <strong>on the website only</strong>, at Membership and billing in the Fan's account.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Where</th><th>Can a Fan buy Privilege?</th></tr>
+      <tr><td>Website</td><td>Yes, by card</td></tr>
+      <tr><td>Fan app on iOS and Android</td><td><strong>No</strong> (decision 19). The app describes Privilege but has no way to buy it. Decision 19 had the app point to the website; the current release checks say it points nowhere else</td></tr>
+    </table></div>
+    <ul>
+      <li><strong>Why:</strong> the app stores expect their own in-app purchase for a subscription, and native in-app purchase (StoreKit and Play Billing) isn't built yet (NOB-1401). The app's store notes say it sells no subscriptions.</li>
+      <li><strong>Who can join:</strong> a Fan with a verified identity, who lives in a place open to paid transactions, in a market where Fan sign-up is open.</li>
+      <li><strong>Only US plans are sold</strong> (decision 40). Existing subscribers elsewhere keep renewing until they cancel.</li>
+      <li><strong>Underwriting:</strong> a new Privilege, the free month included, has its own kind of sale and waits for Stripe's subscription underwriting once a live Stripe key is in use (decision 14). Renewals never wait for it (decision 15).</li>
+    </ul>
+
+    <h2 id="plans">Plans</h2>
+    <div class="table-wrap"><table>
+      <tr><th>Plan</th><th>Price</th><th>Status</th></tr>
+      <tr><td>Privilege, monthly (US)</td><td>USD 19.99 a month, renews automatically on the same day each month</td><td><span class="tag on">On</span></td></tr>
+      <tr><td>The old USD 100 plans</td><td>Retired, kept for the records</td><td><span class="tag off">Retired</span></td></tr>
+    </table></div>
+    <p><strong>Members of a retired plan</strong> get one notice and move to USD 19.99 at renewal only if they accept the new terms. If they don't, the membership ends at renewal with no charge (decision 17). Membership and billing shows the next charge (decision 20).</p>
+
+    <h2 id="free-month">The free month</h2>
+    <p><span class="tag on">On</span> A first-time subscriber gets one free month (decision 18).</p>
+    <ul>
+      <li><strong>Who counts as first-time:</strong> someone who never had a free month and never paid a membership invoice.</li>
+      <li><strong>What happens:</strong> the card is saved and nothing is charged that day. The membership is active at once, and the first charge comes a month later.</li>
+      <li><strong>A reminder</strong> goes out 3 days before the free month ends, with the amount, the date and how to cancel.</li>
+      <li><strong>Cancelling during the free month</strong> means the Fan is never charged.</li>
+    </ul>
+
+    <h2 id="joining">Joining and paying</h2>
+    <p>Joining takes a fresh price quote, the current subscription terms, and a saved card. A paid sign-up is charged at once (not held, as experiences are). If the price changed since the quote, the Fan is asked to review it again.</p>
+    <div class="diagram">
+      <pre class="mermaid">
+sequenceDiagram
+  participant F as Fan
+  participant W as Website
+  participant N as NOBILORD
+  participant S as Stripe
+  F->>W: Joins Privilege and accepts the terms
+  W->>N: Quote, terms version and saved card
+  N->>N: Checks identity, place and underwriting
+  alt First-time subscriber
+    N-->>W: Free month starts, nothing charged
+  else Paid sign-up
+    N->>S: Charge now
+    opt The bank asks for 3-D Secure
+      S-->>W: Bank check
+      W->>N: Confirm after 3-D Secure
+    end
+    S-->>N: Paid
+    N->>N: Receipt and ledger lines
+    N-->>W: Privilege on
+  end
+      </pre>
+      <div class="caption">Joining Privilege on the website: a free month for first-timers, otherwise a charge now.</div>
+    </div>
+
+    <h2 id="renewals">Renewals and dunning</h2>
+    <p><span class="tag on">On</span> A background job renews each membership when its month ends, charging the saved card (or the Fan's default card) without the Fan present.</p>
+    <ul>
+      <li><strong>Renewal paid:</strong> a new month starts, with a receipt.</li>
+      <li><strong>Renewal failed:</strong> the membership is "past due". The Fan has 7 days of grace.</li>
+      <li><strong>Retries and reminders</strong> on day 0, day 3 and day 6.</li>
+      <li><strong>Paying it themselves:</strong> during the grace, the Fan can retry the payment, with another card if they like.</li>
+      <li><strong>Day 7:</strong> if nothing worked, the membership ends and the Fan is told.</li>
+    </ul>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  A["Month ends, renewal charged"] --> B{"Paid?"}
+  B -->|Yes| C["Active for another month, receipt sent"]
+  B -->|No| D["Past due, reminder on day 0"]
+  D --> E["Retry and reminder on day 3"]
+  E -->|Paid| C
+  E -->|Still failing| F["Retry and reminder on day 6"]
+  F -->|Paid| C
+  F -->|Still failing| G["Day 7, the membership ends"]
+  D --> H["Fan retries now, maybe with another card"]
+  H -->|Paid| C
+      </pre>
+      <div class="caption">Dunning after a failed renewal: 7 days of grace, with retries on days 3 and 6.</div>
+    </div>
+
+    <h2 id="cancel">Cancelling and resuming</h2>
+    <ul>
+      <li><strong>Cancelling</strong> is one step in Membership and billing. Renewal stops, the Fan gets a confirmation email, and Privilege stays on until the end of the paid month.</li>
+      <li><strong>Resuming</strong> is possible until the paid month ends. After that, the Fan rejoins instead.</li>
+      <li><strong>Deleting the account</strong> stops renewal at once.</li>
+      <li><strong>Changing the card</strong> is possible while active, cancelling or past due.</li>
+    </ul>
+
+    <h2 id="status">Membership status</h2>
+    <p>Each membership has one status. The Fan sees it on Membership and billing with the actions it allows.</p>
+    <div class="diagram">
+      <pre class="mermaid">
+stateDiagram-v2
+  [*] --> NONE
+  NONE --> ACTIVE : Paid sign-up or free month
+  ACTIVE --> ACTIVE : Renewal paid
+  ACTIVE --> CANCEL_AT_PERIOD_END : Fan cancels renewal
+  CANCEL_AT_PERIOD_END --> ACTIVE : Fan resumes before the month ends
+  CANCEL_AT_PERIOD_END --> EXPIRED : Paid month ends
+  ACTIVE --> PAST_DUE : Renewal fails
+  PAST_DUE --> ACTIVE : Payment recovered
+  PAST_DUE --> EXPIRED : 7 days of grace run out
+  ACTIVE --> DISPUTED : Bank dispute opens
+  PAST_DUE --> DISPUTED : Bank dispute opens
+  CANCEL_AT_PERIOD_END --> DISPUTED : Bank dispute opens
+  DISPUTED --> ACTIVE : Won or withdrawn, back to the earlier status
+  DISPUTED --> EXPIRED : Dispute lost
+  EXPIRED --> ACTIVE : Fan rejoins
+      </pre>
+      <div class="caption">Privilege membership statuses. A won dispute returns to the status it had before.</div>
+    </div>
+    <div class="table-wrap"><table>
+      <tr><th>Status</th><th>What the Fan can do</th></tr>
+      <tr><td>Active</td><td>Cancel renewal, change card</td></tr>
+      <tr><td>Cancelling at period end</td><td>Resume, change card</td></tr>
+      <tr><td>Past due</td><td>Retry payment, change card, contact support</td></tr>
+      <tr><td>Disputed</td><td>Contact support</td></tr>
+      <tr><td>Ended, or never joined</td><td>Join again</td></tr>
+    </table></div>
+    <p class="note">A "paused" status also exists in the status model, but nothing in the code pauses a membership today.</p>
+
+    <h2 id="receipts">Receipts</h2>
+    <p><span class="tag on">On</span> Each paid month makes a membership invoice. Membership invoices and experience receipts are separate lists and documents.</p>
+    <ul>
+      <li><strong>The Fan</strong> gets an email receipt with the amount, the card and the paid-until date, and can open each invoice as a printable page through a signed link that lasts 10 minutes.</li>
+      <li><strong>The ledger</strong> records each payment as NOBILORD revenue, with any sales tax kept apart.</li>
+    </ul>
+
+    <h2 id="chargebacks">Chargebacks</h2>
+    <p><span class="tag on">On</span> When a Fan's bank disputes a Privilege charge, Stripe tells NOBILORD and the dispute is recorded like any other.</p>
+    <ul>
+      <li><strong>Dispute opens:</strong> the membership becomes "disputed" and the Fan is told it is on hold. They can't retry a payment while it is open; the screen says to contact support.</li>
+      <li><strong>Won or withdrawn:</strong> the membership goes back to the status it had before.</li>
+      <li><strong>Lost:</strong> the membership ends.</li>
+      <li><strong>A lost chargeback on a booking</strong> also ends the Fan's membership.</li>
+      <li><strong>Finance</strong> sees membership chargebacks in the same queue as bookings and tickets, with what the payment was for.</li>
+    </ul>
+    <p>Staff manage: <a href="admin.html#chargebacks">chargebacks</a>.</p>
+
+    <h2 id="alerts">Alerts and disclosures</h2>
+    <div class="table-wrap"><table>
+      <tr><th>Item</th><th>Status</th><th>Why</th></tr>
+      <tr><td>Early alerts for Privilege members (an hour's head start, NOB-1203)</td><td><span class="tag no">Not needed</span></td><td>Decision 168: alerts and the feed reach everyone at the same time</td></tr>
+      <tr><td>Alerts for every member (NOB-1201, NOB-1202)</td><td><span class="tag on">On</span></td><td>Decision 167</td></tr>
+      <tr><td>Privilege disclosures in every storefront (NOB-1206)</td><td><span class="tag off">On hold</span></td><td>They would describe the benefit, which is not decided (decision 169)</td></tr>
+      <tr><td>Native subscriptions in the apps (NOB-1401)</td><td><span class="tag no">Not built</span></td><td>The apps don't sell Privilege until then</td></tr>
+      <tr><td>Store listings (NOB-1404)</td><td><span class="tag">Waiting</span></td><td>The listings don't mention Privilege while its benefits are undecided</td></tr>
+    </table></div>
+
+    <h2 id="open">To be decided</h2>
+    <p><span class="tag">Proposed</span> Decision 169 leaves these for coming tickets. Each answer becomes its own ticket.</p>
+    <ol>
+      <li>What paid membership offers, if anything, or whether it is retired.</li>
+      <li>Until then, for existing subscribers: keep charging, pause renewals, or offer a refund or cancellation, with a notice.</li>
+      <li>For new subscriptions: keep selling, or stop until there's a benefit.</li>
+      <li>The wording on the website, in the Fan app and in the emails, so nothing promises what every member already gets.</li>
+    </ol>
+
+    <h2 id="sources">Sources</h2>
+    <p class="source">From <a href="../paid-membership.md">paid-membership.md</a>, <a href="../member-alerts.md">member-alerts.md</a>, <a href="../payment-routing.md">payment-routing.md</a>, <a href="../feature-rules.md">feature-rules.md</a>, <a href="../store-review.md">store-review.md</a>, <a href="../release-test-matrix.md">release-test-matrix.md</a> and <a href="../finance-queues.md">finance-queues.md</a>, checked against the code in <code>apps/api/src/modules/membership</code>. Decisions 14 to 20, 40, 167, 168 and 169.</p>
+    <footer>NOBILORD handbook · written from the docs and code as of 6 December 2026.</footer>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="nav.js"></script>
+</body>
+</html>

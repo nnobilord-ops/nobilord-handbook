@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Online meetings, events and calls · NOBILORD handbook</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout">
+  <nav class="side"></nav>
+  <main>
+    <h1>Online meetings, events and calls</h1>
+    <p class="lede">How a Fan and a Personality meet over video, one to one or as a group event, and how they reach each other by masked voice call around a booking. The video rooms run on Daily; the calls run on LiveKit. Nothing is ever recorded.</p>
+    <ul class="toc">
+      <li><a href="#one-to-one">Online one-to-one meetings</a></li>
+      <li><a href="#meeting-completion">Completion and no-shows</a></li>
+      <li><a href="#group-events">Online group events</a></li>
+      <li><a href="#event-completion">Did the event take place?</a></li>
+      <li><a href="#calls">Masked voice calls</a></li>
+      <li><a href="#call-evidence">Call evidence</a></li>
+      <li><a href="#payment">Payment by platform</a></li>
+      <li><a href="#recording">Recording is off</a></li>
+      <li><a href="#not-built">Not built yet</a></li>
+      <li><a href="#sources">Sources</a></li>
+    </ul>
+
+    <h2 id="one-to-one">Online one-to-one meetings</h2>
+    <p><span class="tag on">On</span> A Personality can sell an experience as "Online – virtual" instead of in person. When a Fan books it, the two meet in a private Daily video room that the server creates for that booking. There is no venue, no address and no check-in at a door: being in the room is the check-in.</p>
+
+    <h3>The offer</h3>
+    <ul>
+      <li><strong>On by default.</strong> The feature rule <code>online_offers_enabled</code> is on for everyone, with no approval behind it. Staff can switch it off per country, state or platform (decision 67).</li>
+      <li><strong>No venue.</strong> An online offer has no venue types or area, and a request can't propose a venue.</li>
+      <li><strong>Camera rule.</strong> The host chooses "Both cameras on" (the default) or "Only my camera". With "Only my camera" the Fan joins with their camera off and may keep it off. Fans see the rule on the offer and on their booking.</li>
+      <li><strong>Attendance rules.</strong> The request shows the rules for a video meeting: join from the booking, the host waits 15 minutes, and no recording, screenshots or sharing the room.</li>
+    </ul>
+
+    <h3>The room and the join window</h3>
+    <div class="table-wrap"><table>
+      <tr><th>What</th><th>Rule</th></tr>
+      <tr><td>When the room is made</td><td>On the first join. Random name, private, sized for the Fan, their guests and the host.</td></tr>
+      <tr><td>Joining</td><td>From 10 minutes before the start until the end. No lobby: the Fan joins straight in, and the host owns the room (decision 68).</td></tr>
+      <tr><td>Room expiry</td><td>30 minutes after the end.</td></tr>
+      <tr><td>Who may join</td><td>The Fan, and the Personality themselves. A representative can't join for them.</td></tr>
+      <tr><td>Deleted</td><td>By a background job once the meeting ended (plus 30 minutes), or at once when it's cancelled or decided as a no-show or refund.</td></tr>
+      <tr><td>Recording</td><td>Never on, nor transcription.</td></tr>
+    </table></div>
+
+    <div class="diagram">
+      <pre class="mermaid">
+sequenceDiagram
+  participant F as Fan
+  participant A as App or website
+  participant N as NOBILORD
+  participant D as Daily
+  F->>A: Taps Join the meeting
+  A->>N: Asks to join, from 10 minutes before the start
+  N->>N: Checks the window and the booking state
+  N->>D: Creates the private room on the first join
+  N-->>A: A join token, camera off if Only my camera
+  A->>D: Opens the room with the token
+  D-->>N: participant joined
+  N->>N: Checks the Fan in, method VIDEO_ROOM
+      </pre>
+      <div class="caption">Joining an online one-to-one meeting. The room's own join record is what checks each side in.</div>
+    </div>
+
+    <h3>Finding the room</h3>
+    <ul>
+      <li><strong>Reminders.</strong> One email and push to each side 10 minutes before the start, linking to the booking.</li>
+      <li><strong>"Join now" banners</strong> on the website and in both apps include online meetings while the room is open.</li>
+      <li><strong>Website.</strong> The booking page shows a room card with the window and the camera rule, and a live page embeds the room with full screen and "Open in a new tab".</li>
+      <li><strong>Apps.</strong> The room opens in the in-app browser. The in-person reminders (sharing with a trusted contact, the masked-call reminder, venue check-in) are skipped for online meetings.</li>
+      <li><strong>US wording.</strong> In the USA a meeting is called an "event" everywhere it is shown.</li>
+    </ul>
+    <p>Staff manage: <a href="admin.html#feature-rules">feature rules</a> (switching online offers off by place or platform).</p>
+
+    <h2 id="meeting-completion">Completion and no-shows</h2>
+    <p><span class="tag on">On</span> Nothing completes by itself. After the meeting, the Fan confirms it took place (decision 175: only the Fan confirms). For an online meeting, the room's join and leave records must also back that up (decision 69, NOB-907).</p>
+    <ul>
+      <li><strong>Enough time together.</strong> Both sides must have been in the room together for at least half of the booked length. The share is a setting (<code>VIDEO_MEETING_MIN_OVERLAP_PERCENT</code>, 1 to 100, default 50). Rejoins are merged, and a stay with no recorded leave counts until the room expires.</li>
+      <li><strong>Not enough, or a side missing.</strong> The booking goes to staff review, with a reason in plain words: the Fan never joined, the Personality never joined, or the time together was too short.</li>
+      <li><strong>No-show.</strong> 15 minutes after the end, a side that never joined the room opens a no-show case by itself, once (Fan, Personality, or both). Both sides see it and can add statements. Staff decide the cause and the money with a reason, and either side can appeal once (decisions 72 to 74).</li>
+      <li><strong>Unconfirmed meetings</strong> still go to staff review 24 hours after the end.</li>
+      <li><strong>Ending for safety</strong> closes an online room, and nothing then settles by itself (decisions 79, 80).</li>
+    </ul>
+
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  A["Meeting ends"] --> B["Fan confirms it took place"]
+  B --> C{"Any case open?"}
+  C -->|Yes| R["Staff review"]
+  C -->|No| D{"Both sides joined the room?"}
+  D -->|No| R
+  D -->|Yes| E{"Together for at least half the booked time?"}
+  E -->|No| R
+  E -->|Yes| G["Completed, share held 7 days"]
+  A --> H{"15 minutes after the end, a side never joined?"}
+  H -->|Yes| I["No-show case opens for staff"]
+      </pre>
+      <div class="caption">How an online one-to-one meeting completes, goes to review, or opens a no-show case.</div>
+    </div>
+    <p>Staff manage: <a href="admin.html#booking-reviews">booking reviews</a>, <a href="admin.html#no-show-reports">no-show reports</a>, <a href="admin.html#appeals">appeals</a>.</p>
+
+    <h2 id="group-events">Online group events on Daily</h2>
+    <p><span class="tag on">On</span> A Personality can run a group event online: a private group Q&amp;A, masterclass or seminar. It runs in a private Daily room the server creates. The host joins as the room's owner, and each Fan joins through their ticket. Daily is the video vendor (decision 60).</p>
+
+    <div class="table-wrap"><table>
+      <tr><th></th><th>In person</th><th>Online</th></tr>
+      <tr><td>Feature rule</td><td><code>group_events_enabled</code></td><td>also <code>online_events_enabled</code>, on by default (decision 61)</td></tr>
+      <tr><td>Venue and venue documents</td><td>An approved venue, five documents</td><td>None</td></tr>
+      <tr><td>Capacity</td><td>Up to the venue's, else 200</td><td>Up to 199 (the room holds 200 with the host)</td></tr>
+      <tr><td>Places per Fan</td><td>Up to 3 with companions</td><td>1, no companions</td></tr>
+      <tr><td>Check-in</td><td>QR code at the door</td><td>Joining the room</td></tr>
+    </table></div>
+
+    <h3>The room</h3>
+    <ul>
+      <li><strong>Made on the first join</strong> once the window opens, once only, with a random name. It never takes more people than the capacity plus the host (decision 62).</li>
+      <li><strong>Settings.</strong> A lobby (knocking) is on. Guests start with camera and microphone off. Chat and screen sharing are on. Recording and transcription are never on.</li>
+      <li><strong>Open</strong> from 30 minutes before the start; it expires 30 minutes after the end, when everyone is removed.</li>
+      <li><strong>Deleted</strong> at once when the event is cancelled, or by a background job once it ended more than 30 minutes ago.</li>
+    </ul>
+
+    <h3>Joining</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Who</th><th>When</th><th>What they get</th></tr>
+      <tr><td>The Personality (not a representative)</td><td>From 30 minutes before the start until the end</td><td>Owner rights: admit from the lobby, mute, remove, end the call</td></tr>
+      <tr><td>A Fan with a ticket</td><td>From 15 minutes before the start until the end</td><td>A guest pass: they wait in the lobby until the host admits them</td></tr>
+    </table></div>
+    <ul>
+      <li><strong>Fans are shown by first name only</strong> (decision 63).</li>
+      <li><strong>Joining checks the Fan in</strong>: the room's join record marks the ticket checked in (decision 64).</li>
+      <li><strong>Tickets already sold keep working</strong> even if staff switch online events off later.</li>
+      <li><strong>The event comes to people</strong> (decision 66): a "join now" banner on every page and screen while their room is open, and one email and push when it opens (host 30 minutes before, Fans 15). The studio keeps the event under Live until it ends.</li>
+      <li><strong>Website</strong> embeds Daily's ready-made room, with full screen. <strong>The apps</strong> open it in the in-app browser (decision 65).</li>
+    </ul>
+
+    <div class="diagram">
+      <pre class="mermaid">
+sequenceDiagram
+  participant H as Personality
+  participant N as NOBILORD
+  participant D as Daily
+  participant F as Fan with a ticket
+  H->>N: Start the online event, from 30 minutes before
+  N->>D: Creates the private room with a lobby
+  N-->>H: Owner token
+  F->>N: Join the online event, from 15 minutes before
+  N-->>F: Guest token, first name only
+  F->>D: Knocks in the lobby
+  H->>D: Admits the Fan
+  D-->>N: participant joined
+  N->>N: Ticket checked in
+      </pre>
+      <div class="caption">Opening and joining an online group event. The host owns the room; Fans knock.</div>
+    </div>
+    <p>Staff manage: <a href="admin.html#feature-rules">feature rules</a> (switching online events off), <a href="admin.html#events">events</a>.</p>
+
+    <h2 id="event-completion">Did the event take place?</h2>
+    <p><span class="tag on">On</span> The room's records decide it: how long the host was in the room during the scheduled time (decision 71, NOB-907). Guests' stays decide only who is a no-show.</p>
+    <ul>
+      <li><strong>The host's Finish</strong> completes the event only if the host was in the room for at least half of the scheduled time (the same setting as for meetings). Otherwise it goes to staff review, and nothing is paid meanwhile.</li>
+      <li><strong>Nobody pressed Finish:</strong> 30 minutes after the end, a background job decides.</li>
+      <li><strong>Staff decide</strong> a review as "Mark completed" (ticket holders who never joined become no-shows) or "Refund everyone" (cancelled, full refunds). Each step is audited, and the host is told each outcome.</li>
+    </ul>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  A["Event ends, nobody pressed Finish"] --> B["30 minutes later, the job checks the room"]
+  B --> C{"How long was the host in the room?"}
+  C -->|Half the time or more| D["Completed, as if Finish was pressed"]
+  C -->|Joined but less| E["Staff review"]
+  C -->|Never joined| F["Host no-show: cancelled, full refunds, room deleted"]
+  E --> G["Staff: Mark completed"]
+  E --> H["Staff: Refund everyone"]
+      </pre>
+      <div class="caption">How an online group event is decided from the host's time in the room.</div>
+    </div>
+    <p>Staff manage: <a href="admin.html#event-completions">online events to check</a>.</p>
+
+    <h2 id="calls">Masked voice calls (LiveKit)</h2>
+    <p><span class="tag off">Built, off</span> A Fan and a Personality can call each other through the app about a booking, without either seeing the other's phone number. Calls run on LiveKit (decision 60 kept them there). The feature rule <code>voice_call_enabled</code> is off everywhere until a place is approved; it waits for the video-vendor approval in the approvals register. The staging deploy switches it on for testing.</p>
+
+    <h3>The call window</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Opens</th><th>Closes</th><th>Set per place</th></tr>
+      <tr><td>120 minutes before the start</td><td>30 minutes after the end</td><td>Yes: a US state's value first, then its country's, then the default (decision 171)</td></tr>
+    </table></div>
+    <ul>
+      <li><strong>Before it opens,</strong> the call button is not offered, and calling says "Calls open 2 hours before the start. Send a message until then."</li>
+      <li><strong>A booking made inside the window</strong> opens the call at once. A meeting with no city, such as an online one, uses the default.</li>
+      <li><strong>Emergency help, "Get help", safety reports and support</strong> never depend on the window.</li>
+      <li><strong>Only active bookings</strong> can be called about.</li>
+    </ul>
+
+    <h3>Ringing, answering and ending</h3>
+    <ul>
+      <li><strong>Pressing Call</strong> rings the other side's open apps and website, and sends an urgent push for a phone whose app is closed. It rings for 45 seconds.</li>
+      <li><strong>Both pressed Call at once:</strong> the second press answers the first call.</li>
+      <li><strong>Answering</strong> stops the ringing on the other devices and tells the caller.</li>
+      <li><strong>Declining</strong> tells the caller the call was declined.</li>
+      <li><strong>No answer, or the caller gives up:</strong> the ringing stops and the other side gets a "missed call" notification.</li>
+      <li><strong>Ending:</strong> either side can end the call, giving a reason: hung up, lost the network, or felt unsafe. The other side is told. An "unsafe" end is logged.</li>
+      <li><strong>Each call token</strong> lasts a few hours at most (6), never past the window; calling again gets a new one.</li>
+      <li><strong>Masked:</strong> each side shows only as "Fan" or "Personality" to the provider, never a name or number.</li>
+    </ul>
+
+    <h3>Call events from the apps</h3>
+    <p>The apps report what they saw during a call: ringing, connected, reconnecting, failed, microphone permission denied, ended, with link quality. These are for diagnostics only. A reported time far from the server's clock (more than 10 minutes) is replaced by the server's. The connected time of a call runs from the first "connected" report to the end.</p>
+
+    <div class="diagram">
+      <pre class="mermaid">
+stateDiagram-v2
+  [*] --> Ringing : Caller presses Call
+  Ringing --> Connected : Other side answers
+  Ringing --> Declined : Other side declines
+  Ringing --> Missed : No answer in 45 seconds or caller gives up
+  Connected --> Ended : Either side ends it
+  Declined --> [*]
+  Missed --> [*]
+  Ended --> [*]
+      </pre>
+      <div class="caption">A masked call from ringing to its end. A missed call leaves a notification for the other side.</div>
+    </div>
+    <p>Staff manage: <a href="admin.html#feature-rules">feature rules</a> (where calls are on), <a href="admin.html#jurisdictions">jurisdictions</a> (call and chat opening times per place), <a href="admin.html#dependencies">approvals register</a>.</p>
+
+    <h2 id="call-evidence">Call evidence from the provider (NOB-1303)</h2>
+    <p><span class="tag on">On</span> New. The apps used to mark a call "ended", and staff saw it as "connected" even when the other side never joined. Now the call provider's own signed join and leave records are kept for each stay in a booking's call room, so a no-show case shows whether the two sides were really connected (decision 197).</p>
+    <ul>
+      <li><strong>What is kept:</strong> which side (Fan or Personality), when they joined and left, and how long they stayed. Only the booking's two sides are recorded; anyone else, or another room, is ignored.</li>
+      <li><strong>Once each:</strong> a repeated delivery from the provider changes nothing, and an unsigned or forged one is refused.</li>
+      <li><strong>Which clock:</strong> the provider's time, unless it's missing or more than 24 hours from the server's; then the time it arrived.</li>
+      <li><strong>Out of order:</strong> a leave that arrives before its join still counts; the join moves the start back when it comes.</li>
+    </ul>
+    <h3>Where it is used</h3>
+    <p>No-show cases (staff and the host) now show whether each side joined the call room, the minutes both were connected in all, and each call's connected time, worded in plain sentences. When nothing was recorded (older calls), the apps' outcome is shown as before. The evidence supports a decision; it never makes it. Online meetings' completion uses the video room, not the calls.</p>
+    <h3>Privacy</h3>
+    <ul>
+      <li><strong>Export:</strong> a member's data export has their own call times, never the other side's.</li>
+      <li><strong>Erasure:</strong> the person is unlinked; the stay stays for its side, as evidence.</li>
+      <li><strong>Retention</strong> <span class="tag">Proposed</span>: deleted a year after the stay, unless a no-show case, appeal, safety case, legal hold, dispute or review on the booking still needs it.</li>
+    </ul>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart LR
+  A["Fan or Personality joins or leaves the call room"] --> B["LiveKit sends a signed event"]
+  B --> C["Webhook inbox runs it once"]
+  C --> D{"One of the booking's two sides?"}
+  D -->|No| E["Ignored, a warning is logged"]
+  D -->|Yes| F["Stay recorded with side and times"]
+  F --> G["No-show case shows who joined and minutes connected"]
+      </pre>
+      <div class="caption">How the call provider's join and leave records become no-show evidence.</div>
+    </div>
+    <p>Staff manage: <a href="admin.html#no-show-reports">no-show reports</a>.</p>
+
+    <h2 id="payment">Payment by platform for online sales</h2>
+    <p><span class="tag on">On</span> Apple and Google expect their own in-app purchase for live online content sold to many people at once, and NOBILORD doesn't have in-app purchase yet. So paid places at online group events are not sold by card in the iOS and Android apps (NOB-1306, NOB-1402).</p>
+    <div class="table-wrap"><table>
+      <tr><th>What is sold</th><th>Card on the website</th><th>Card in the apps</th></tr>
+      <tr><td>Online one-to-one meeting</td><td>Yes</td><td>Yes, by default (Apple's person-to-person rule)</td></tr>
+      <tr><td>Paid place at an online group event</td><td>Yes</td><td><strong>No</strong>, by default</td></tr>
+      <tr><td>Free place at an online group event</td><td>Yes</td><td>Yes</td></tr>
+    </table></div>
+    <ul>
+      <li><strong>In the apps,</strong> paid online events are left out of event lists and the feed. Reached by a link, the page shows no price and no way to buy, and one line: "This event isn't available to buy in the app."</li>
+      <li><strong>The message never mentions the website,</strong> because Apple forbids pointing to another way to buy.</li>
+      <li><strong>A place already held</strong> still opens in the app.</li>
+      <li><strong>Paid online sales</strong> also pass checkout's underwriting check for their kind (virtual one-to-one or virtual group), which applies only with a live Stripe key.</li>
+    </ul>
+    <p>The full rules are on <a href="money.html#routing">Payments: routing by platform</a>. Staff manage: <a href="admin.html#feature-rules">feature rules</a> (card checkout per platform, which needs a second staff member to switch on).</p>
+
+    <h2 id="recording">Recording is off</h2>
+    <p><span class="tag no">Not built</span> Nothing is recorded: not one-to-one meetings, not online events, not voice calls.</p>
+    <ul>
+      <li>Daily rooms never have recording or transcription on (decision 62). Recording and transcripts (NOB-1305) stay off.</li>
+      <li>Every call answer says the call is not recorded, and phone numbers are never exchanged.</li>
+      <li>The attendance rules shown to the Fan forbid recording, screenshots and sharing the room.</li>
+    </ul>
+
+    <h2 id="not-built">Not built yet</h2>
+    <ul>
+      <li><span class="tag no">Not built</span> <strong>Guests in one-to-one meetings.</strong> A Fan's companions are counted in the room's size but can't join yet.</li>
+      <li><span class="tag no">Not built</span> <strong>Booking voice calls on Daily.</strong> They stay on LiveKit.</li>
+      <li><span class="tag no">Not built</span> <strong>Moderation records.</strong> Who the host muted or removed isn't stored.</li>
+      <li><span class="tag no">Not built</span> <strong>Representatives as co-hosts.</strong> Only the Personality hosts.</li>
+      <li><span class="tag no">Not built</span> <strong>A native video SDK in the apps.</strong> The apps use the in-app browser.</li>
+      <li><span class="tag no">Not built</span> <strong>In-app purchase</strong> for online sales (NOB-1401).</li>
+      <li><strong>The door console</strong> is still offered for online events, though it has nothing to scan.</li>
+    </ul>
+
+    <h2 id="sources">Sources</h2>
+    <p class="source">From <a href="../online-meetings.md">online-meetings.md</a>, <a href="../online-events-video.md">online-events-video.md</a>, <a href="../call-evidence.md">call-evidence.md</a>, <a href="../masked-contact-windows.md">masked-contact-windows.md</a>, <a href="../payment-routing.md">payment-routing.md</a>, <a href="../light-confirmations.md">light-confirmations.md</a>, <a href="../no-show-process.md">no-show-process.md</a>, <a href="../feature-rules.md">feature-rules.md</a> and <a href="../release-test-matrix.md">release-test-matrix.md</a>, checked against the code in <code>apps/api/src/modules/video</code>, <code>rtc</code> and <code>bookings</code>. Decisions 60 to 69, 71 to 74, 79, 80, 171, 175 and 197.</p>
+    <footer>NOBILORD handbook · written from the docs and code as of 6 December 2026.</footer>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="nav.js"></script>
+</body>
+</html>

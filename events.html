@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Group events · NOBILORD handbook</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout">
+  <nav class="side"></nav>
+  <main>
+    <h1>Group events</h1>
+    <p class="lede">A group event is a small event a Personality hosts for many Fans at once: a reading, a salon, a Q&amp;A, a workshop or a meet-and-greet, in person at an approved public venue or online. The host builds it in the studio, staff review it, and Fans ask for a place or buy one. This page covers the whole life of an event and of each Fan's place. <span class="tag on">On</span> (feature rule <code>group_events_enabled</code>, on by default).</p>
+    <ul class="toc">
+      <li><a href="#overview">The life of an event</a></li>
+      <li><a href="#create">Creating and publishing</a></li>
+      <li><a href="#tickets">Tiers, modes and free events</a></li>
+      <li><a href="#places">A Fan's place</a></li>
+      <li><a href="#waitlist">The waitlist</a></li>
+      <li><a href="#roster">Named guests</a></li>
+      <li><a href="#passes">Passes</a></li>
+      <li><a href="#door">Admission at the door</a></li>
+      <li><a href="#finish">Finishing and auto-finish</a></li>
+      <li><a href="#refunds">Refunds and cancellations</a></li>
+      <li><a href="#disputes">Bank disputes on tickets</a></li>
+      <li><a href="#guest-reports">Guest reports</a></li>
+      <li><a href="#online">In person and online</a></li>
+      <li><a href="#sources">Sources</a></li>
+    </ul>
+
+    <!-- ───────────────────────────────────────────── -->
+    <h2 id="overview">The life of an event</h2>
+    <p>An event goes from a draft the host fills in, through staff review, to live sales, the day itself and the payout. Its status is one of ten, as the code has them (<code>EventStatus</code>):</p>
+    <div class="diagram">
+      <pre class="mermaid">
+stateDiagram-v2
+  [*] --> DRAFT : host creates it
+  DRAFT --> IN_REVIEW : submitted
+  CHANGES_REQUESTED --> IN_REVIEW : submitted again
+  IN_REVIEW --> APPROVED : staff approve
+  IN_REVIEW --> CHANGES_REQUESTED : staff ask for changes
+  IN_REVIEW --> REJECTED : staff reject
+  APPROVED --> LIVE : host publishes
+  LIVE --> PAUSED : host pauses sales
+  PAUSED --> LIVE : published again
+  LIVE --> COMPLETED : finished
+  PAUSED --> COMPLETED : finished
+  IN_REVIEW --> CANCELLED
+  APPROVED --> CANCELLED
+  LIVE --> CANCELLED : host cancels, full refunds
+  PAUSED --> CANCELLED
+  COMPLETED --> ARCHIVED
+  CANCELLED --> ARCHIVED
+  REJECTED --> ARCHIVED
+  DRAFT --> ARCHIVED
+  CHANGES_REQUESTED --> ARCHIVED
+      </pre>
+      <div class="caption">Event statuses and the moves the code allows. Details, venue, documents and tickets can be edited only in DRAFT or CHANGES_REQUESTED.</div>
+    </div>
+    <p>From submission until it ends or is cancelled, an event <strong>holds the host's time</strong>: no one-to-one booking can overlap it, and the database refuses an overlap too (decision 123).</p>
+    <p><strong>Staff:</strong> <a href="admin.html#events">events</a>.</p>
+
+    <!-- ───────────────────────────────────────────── -->
+    <h2 id="create">Creating and publishing</h2>
+    <p>The host builds an event in the <strong>Group Event Studio</strong>: on the website (<code>/studio/events</code>) or in the Personality app. A representative needs the <code>manage_events</code> permission; prices, submitting, publishing, pausing and cancelling are the Personality's alone.</p>
+
+    <h3>What the studio asks for</h3>
+    <ul>
+      <li><strong>First, in person or online.</strong> It is fixed once published; changing it means duplicating the event.</li>
+      <li><strong>Details:</strong> a title (5 to 80 characters), a description (50 to 2,000), what will happen and at least one line on what won't, the format, category, language, accessibility, photo and recording rules, and a cover photo from the host's approved gallery.</li>
+      <li><strong>When:</strong> at least <strong>14 days ahead</strong>, lasting 30 minutes to 6 hours, in the venue's time zone.</li>
+      <li><strong>Where</strong> (in person): an approved venue in one of the host's cities. The host can propose a new venue for staff to approve, but never a home, hotel room or private vehicle.</li>
+      <li><strong>Documents</strong> (in person): a venue agreement, a permit, insurance that covers the whole event, an emergency plan and a staffing plan. Staff approve each one. An approved document can then be changed only by staff.</li>
+      <li><strong>Capacity and tickets</strong> (see <a href="#tickets">tiers</a>).</li>
+      <li><strong>The fee disclosure:</strong> the host acknowledges the split (75% to the host, 25% to NOBILORD under the current fee definition, decision 1).</li>
+    </ul>
+    <p>The host's page must be approved before they create events, and they can keep up to 10 open drafts.</p>
+
+    <h3>Submitting, review and publishing</h3>
+    <ul>
+      <li><strong>Submitting</strong> needs every checklist step done (details, venue and permits, capacity and tickets, valid documents, the fee acknowledgement), the host's application approved, their page visible and the Host Agreement accepted. The event must still be at least 14 days away, and the host's time must be free.</li>
+      <li><strong>Staff review</strong> each document, then the event. They approve only when every required document is approved; otherwise they ask for changes or reject, with feedback. The host is told the outcome.</li>
+      <li><strong>Publishing</strong> is the host's step after approval, before the start. Followers see the new event in their feed. Fans find events on the Events tab of Explore (decision 183).</li>
+      <li><strong>No unapproved host</strong> may publish events or scan tickets (decision 21).</li>
+    </ul>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  A["Draft: in person or online"] --> B["Details and time (14+ days ahead)"]
+  B --> C["Venue and documents (in person)"]
+  C --> D["Capacity, tiers, mode, waitlist"]
+  D --> E["Fee acknowledged, submit"]
+  E --> F{"Staff review documents, then the event"}
+  F -->|"Changes requested"| B
+  F -->|"Rejected"| G["REJECTED"]
+  F -->|"Approved"| H["Host publishes: LIVE"]
+      </pre>
+      <div class="caption">From draft to live sales. An online event skips the venue and documents.</div>
+    </div>
+    <p><strong>Staff:</strong> <a href="admin.html#events">events</a> (the review queue, documents and decisions), <a href="admin.html#venues">venues</a> (proposed venues).</p>
+
+    <!-- ───────────────────────────────────────────── -->
+    <h2 id="tickets">Tiers, modes and free events</h2>
+    <h3>Capacity and tiers</h3>
+    <ul>
+      <li><strong>Capacity:</strong> at least 2, and no more than the venue allows (200 when the venue has no capacity set; 199 for an online event). It can't go below the places already sold.</li>
+      <li><strong>Tiers</strong> (for example Standard and VIP): up to 4, each with a name, a price, a quantity and optional sale dates that end before the event starts. Their quantities can't add up to more than the capacity. Without tiers there is one "General admission" ticket. <span class="tag on">On</span> (<code>ticket_tiers_enabled</code>).</li>
+      <li><strong>Prices</strong> are free, or between USD 5 and 5,000 equivalent in the event's currency (decision 131). <strong>Prices lock</strong> once any ticket is sold.</li>
+      <li><strong>Cancellation terms</strong> may be the host's own (decision 6). Unlike prices, they can change after sales: each place keeps the terms it was asked for with.</li>
+    </ul>
+
+    <h3>Two modes</h3>
+    <p>Both modes use the same marketplace model: the Fan's card is <strong>authorised when they ask</strong> and <strong>charged when they are admitted</strong>.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Mode</th><th>How a Fan gets a place</th></tr>
+      <tr><td><strong>Request to attend</strong> (<code>REQUEST_TO_ATTEND</code>, the default)</td><td>The Fan asks, with an optional message. The host approves (the card is charged) or declines (the hold is released), one by one or several at once.</td></tr>
+      <tr><td><strong>Buy ticket</strong> (<code>BUY_TICKET</code>)</td><td>The Fan is admitted at once while places remain, and charged then.</td></tr>
+    </table></div>
+    <ul>
+      <li><strong>Who can take a place:</strong> every Fan with a verified identity. Members-only events are gone (decision 16). Group events must also be open where the Fan lives and where the event is.</li>
+      <li><strong>One active place per Fan</strong> per event. Two taps from two devices give one place.</li>
+      <li><strong>The last places:</strong> when several buyers race for the last places, those who lose get "the event is full" with nothing left behind: their card hold is released and their request ends.</li>
+    </ul>
+
+    <h3>Free events</h3>
+    <p>A free ticket skips the card entirely: no hold, no charge, no ledger lines. A free place goes straight to ticketed when admitted. With nothing owed, there is no payout to hold.</p>
+    <p><strong>Staff:</strong> <a href="admin.html#events">events</a>.</p>
+
+    <!-- ───────────────────────────────────────────── -->
+    <h2 id="places">A Fan's place</h2>
+    <p>Each Fan's place at an event has its own status (<code>EventAttendeeState</code>):</p>
+    <div class="diagram">
+      <pre class="mermaid">
+stateDiagram-v2
+  [*] --> REQUESTED : asks, card authorised
+  [*] --> WAITLISTED : joins the waitlist
+  REQUESTED --> TICKETED : approved or bought, card charged
+  REQUESTED --> DENIED : host declines
+  REQUESTED --> CANCELLED : Fan cancels, sold out or event over
+  WAITLISTED --> APPROVED : offered a place
+  WAITLISTED --> DENIED : host declines
+  APPROVED --> TICKETED : Fan pays in time
+  APPROVED --> CANCELLED : not paid in time
+  TICKETED --> CHECKED_IN : admitted at the door
+  CHECKED_IN --> TICKETED : undone within 60 seconds
+  TICKETED --> NO_SHOW : event finished, never came
+  TICKETED --> CANCELLED : Fan or event cancels
+  TICKETED --> REMOVED : host removes, full refund
+  CHECKED_IN --> CANCELLED : event cancelled, full refund
+      </pre>
+      <div class="caption">A place's statuses. The host can also remove a Fan who is still requested, offered or waitlisted; a waitlist entry ends as cancelled when the Fan leaves it.</div>
+    </div>
+    <div class="diagram">
+      <pre class="mermaid">
+sequenceDiagram
+  participant F as Fan
+  participant N as NOBILORD
+  participant C as Card provider
+  participant P as Personality
+  F->>N: Asks for a place, names guests
+  N->>N: Checks identity, capacity and tier under the event lock
+  N->>C: Authorise the total (manual capture)
+  C-->>N: Authorised
+  N->>P: New request to attend
+  P->>N: Approves
+  N->>C: Capture the held amount
+  C-->>N: Captured
+  N-->>F: Place confirmed, Experience Pass
+  Note over N,P: In buy-ticket mode NOBILORD admits and charges at once, with no host step
+      </pre>
+      <div class="caption">Asking for a place in request-to-attend mode.</div>
+    </div>
+    <p><strong>Staff:</strong> <a href="admin.html#events">events</a>, <a href="admin.html#refunds">refunds</a>.</p>
+
+    <!-- ───────────────────────────────────────────── -->
+    <h2 id="waitlist">The waitlist</h2>
+    <p><span class="tag on">On</span> (<code>waitlist_enabled</code>). The host chooses whether an event has a waitlist, how long it is (up to 100), and whether places are offered automatically.</p>
+    <ul>
+      <li><strong>Joining:</strong> only when the event is full. With places left, the Fan is told to ask for one instead. A waitlist entry keeps the guests it joined with.</li>
+      <li><strong>Order:</strong> first come, first served.</li>
+      <li><strong>Offering a place:</strong> when a place frees up, the first waiting Fan whose party fits is offered it, automatically if the host chose that, or when the host promotes them. Publishing again after a pause runs the same automatic offer.</li>
+      <li><strong>Paying:</strong> an offered Fan has <strong>12 hours</strong> to pay (the default window). If they don't, the offer lapses and the next Fan is offered the place. A background job checks this.</li>
+    </ul>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  A["Event full: Fan joins the waitlist"] --> B["A place frees up (cancel, removal, lost dispute)"]
+  B --> C{"Auto-offer on?"}
+  C -->|"Yes"| D["First waiting Fan whose party fits is offered it"]
+  C -->|"No"| E["Host promotes someone"]
+  E --> D
+  D --> F{"Paid within 12 h?"}
+  F -->|"Yes"| G["TICKETED"]
+  F -->|"No"| H["Offer lapses"]
+  H --> D
+      </pre>
+      <div class="caption">How a freed place reaches the waitlist.</div>
+    </div>
+
+    <!-- ───────────────────────────────────────────── -->
+    <h2 id="roster">Named guests</h2>
+    <p>A place names <strong>everyone coming with the Fan</strong>, with the same details as a one-to-one companion: legal name, own email, date of birth or age (18 by the event), country of residence, and an optional relationship (decision 164).</p>
+    <ul>
+      <li><strong>Party size</strong> is the Fan plus the named guests, up to the event's per-Fan limit, priced per place. A number of places without names is refused.</li>
+      <li><strong>Renaming:</strong> the Fan can name or rename guests until the event starts, but not change how many. A bigger party is a new request. A guest kept with the same name and email keeps their pass.</li>
+      <li><strong>Older places</strong> sold before named rosters keep their size; their guests must be named before they can enter.</li>
+      <li><strong>The host sees</strong> guests' names and check-ins only. Never their email, age, country or relationship. Staff see everything.</li>
+    </ul>
+    <p class="note"><span class="tag off">Built, off</span> A per-Fan limit above 1, or allowing companions, needs the feature rule <code>companions_enabled</code>, which is off by default. Until it is switched on for a place, each event place is for the Fan alone. Online events always take one person per ticket.</p>
+
+    <!-- ───────────────────────────────────────────── -->
+    <h2 id="passes">Passes</h2>
+    <p>Every confirmed event place has an <strong>Experience Pass</strong>, the same as a booking's. A place that is only asked for, offered or waitlisted has no pass yet; the Fan sees it under "Waiting for confirmation".</p>
+    <ul>
+      <li><strong>The code:</strong> the same opaque <code>NBP1</code> code as bookings, with no IDs inside. It never changes and doesn't rotate (decision 143). Older <code>NBT1</code> codes still admit until their event ends.</li>
+      <li><strong>Each named guest</strong> has their own pass and QR. The guest rule on the pass reads one of: "This place is for you alone." / "Each person in your party has their own pass: everyone shows theirs at the door." / "Name the N people coming with you: nobody gets in without their own pass."</li>
+      <li><strong>Statuses:</strong> valid (ticketed, not over), checked in, ended (a no-show or past its end), no longer valid (cancelled, removed or declined).</li>
+      <li><strong>Offline:</strong> the Fan app keeps passes that still admit the Fan, so the QR shows without signal.</li>
+      <li><strong>Printable:</strong> a PDF with one page per person, each with their own QR, marked with the place's revision. Renaming a guest makes a new revision (decision 166).</li>
+    </ul>
+
+    <!-- ───────────────────────────────────────────── -->
+    <h2 id="door">Admission at the door</h2>
+    <p>The door runs in the Personality app's event-day console, or on the website's door page (<code>/studio/events/{id}/door</code>) for a live in-person event.</p>
+    <ul>
+      <li><strong>Scanning:</strong> a scan admits the pass's own person. A guest's pass checks in that guest, not the Fan. A one-to-one booking pass, or another event's pass, is refused.</li>
+      <li><strong>By name:</strong> the host can admit a listed Fan or guest by name.</li>
+      <li><strong>Who gets in:</strong> only listed people of an admitted place. The Fan needs a verified identity. Guests show photo ID in the name on their pass; there is no remote ID check for events.</li>
+      <li><strong>Undo:</strong> an admission can be undone within 60 seconds.</li>
+      <li><strong>Counters</strong> count people: expected, checked in, remaining.</li>
+      <li><strong>Closing admission</strong> stops further admissions.</li>
+      <li><strong>After the end,</strong> the door refuses every code (<code>PASS_EXPIRED</code>).</li>
+    </ul>
+    <h3>Offline at the door</h3>
+    <p>The console downloads a signed <strong>admission list</strong>: who may enter, with a hash of each pass code (never documents or contact details). It expires after 6 hours by default; the host opens the console again for a fresh one. The app checks scans against it with no signal and sends them in a batch later. A scan made offline before the end still counts when it syncs. One-to-one scans always need a connection.</p>
+    <p><strong>Help on the day:</strong> the host has the same <a href="bookings.html#meeting-help">Get help</a> chat during their event.</p>
+    <p><strong>Staff:</strong> <a href="admin.html#safety">safety</a>.</p>
+
+    <!-- ───────────────────────────────────────────── -->
+    <h2 id="finish">Finishing and auto-finish</h2>
+    <p>When the event is over, it is <strong>finished</strong>: admitted Fans who never checked in become no-shows, open requests and waitlist entries end with their card holds released, and the host's share is held.</p>
+    <ul>
+      <li><strong>The host's Finish is optional</strong> for an in-person event (decision 176). It keeps the host's side light: a forgotten tap no longer holds up the payout.</li>
+      <li><strong>2 hours after the end,</strong> an in-person event the host didn't finish is finished for them, and the host is told: "It was marked completed after it ended. Your share is paid after the usual hold."</li>
+      <li><strong>Nobody checked in:</strong> when people had tickets but nobody was checked in at the door, staff check it first, since the host may not have come (reason <code>NO_CHECK_INS</code>). Staff decide <strong>complete</strong> or <strong>refund all</strong>. The event stays live and nothing is paid meanwhile.</li>
+      <li><strong>Online events</strong> are decided from the room's records 30 minutes after the end (decision 71): see <a href="online.html">online</a>.</li>
+      <li><strong>The payout:</strong> the host's share of the event is paid as one unit. It is held for 7 days after the event is finished, and never before 7 days after the scheduled end (decision 9). Then it is paid as for bookings.</li>
+    </ul>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  A["In-person event ends"] --> B{"Host pressed Finish?"}
+  B -->|"Yes"| D["COMPLETED"]
+  B -->|"No, 2 h passed"| C{"Ticket holders but nobody checked in?"}
+  C -->|"No"| D
+  C -->|"Yes"| E["Staff check it (NO_CHECK_INS)"]
+  E -->|"Complete"| D
+  E -->|"Refund all"| F["CANCELLED, every ticket refunded in full"]
+  D --> G["No-shows marked, share held 7 days"]
+      </pre>
+      <div class="caption">How an in-person event is finished.</div>
+    </div>
+    <p><strong>Staff:</strong> <a href="admin.html#event-completions">event completions</a>, <a href="admin.html#holds">holds</a>.</p>
+
+    <!-- ───────────────────────────────────────────── -->
+    <h2 id="refunds">Refunds and cancellations</h2>
+    <div class="table-wrap"><table>
+      <tr><th>What happens</th><th>Money</th><th>Who decides</th></tr>
+      <tr><td>The Fan cancels a request or leaves the waitlist</td><td>The card hold is released. Nothing was charged.</td><td>The Fan</td></tr>
+      <tr><td>The Fan cancels a ticketed place</td><td>Refunded by the place's own terms: the host's terms if the event has them; otherwise the standard rule, 75% back at any time, with the 25% kept split 75/25, host/NOBILORD (decision 3). Places sold before 16 November 2026 keep the older 24-hour tiers.</td><td>The Fan</td></tr>
+      <tr><td>The host declines a request</td><td>The card hold is released.</td><td>The host</td></tr>
+      <tr><td>The host removes an attendee (with a reason)</td><td>A ticketed place is refunded in full; otherwise the hold is released.</td><td>The host</td></tr>
+      <tr><td>The host cancels the event</td><td>Every paid place refunded in full, no commission. Holds released, the waitlist ends. It also counts towards a repeat-incident review.</td><td>The host, after confirming every attendee is refunded in full</td></tr>
+      <tr><td>Staff refund all after a completion check</td><td>The event is cancelled with full refunds.</td><td>Staff</td></tr>
+      <tr><td>A ticket holder who never came</td><td>Marked a no-show when the event is finished; the host's share is held as usual.</td><td>Automatic</td></tr>
+    </table></div>
+    <ul>
+      <li><strong>A freed place</strong> goes to the <a href="#waitlist">waitlist</a>.</li>
+      <li><strong>Changes at the same moment</strong> (the Fan cancels while the host removes them) give exactly one result and one refund: a place is claimed before any money moves (decision 122). A place the Fan cancelled a moment before the event is cancelled isn't refunded twice.</li>
+      <li><strong>An event payout</strong> already paid isn't paused or clawed back.</li>
+    </ul>
+    <p><strong>Staff:</strong> <a href="admin.html#refunds">refunds</a>, <a href="admin.html#event-completions">event completions</a>.</p>
+
+    <!-- ───────────────────────────────────────────── -->
+    <h2 id="disputes">Bank disputes on tickets</h2>
+    <p>A Fan can dispute a ticket's charge with their bank (a chargeback). Because an event pays out as one transfer, <strong>the whole event's payout pauses</strong> while any ticket is disputed, unless it was already sent. The host is told, and that their other payouts aren't affected; the notice never says which Fan disputed (decision 104).</p>
+    <div class="table-wrap"><table>
+      <tr><th>When the dispute is lost</th><th>What happens</th></tr>
+      <tr><td>After the event (or for a ticket already refunded, or an event cancelled)</td><td>NOBILORD absorbs the loss. The host is still paid their full share, because they delivered.</td></tr>
+      <tr><td>Before the event</td><td>The bank already returned the money, so the ticket ends and its shares are reversed. No refund is sent. The seat goes to the waitlist (decision 105).</td></tr>
+    </table></div>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  A["Fan's bank disputes a ticket"] --> B["Whole event payout paused, host told"]
+  B --> C{"Outcome"}
+  C -->|"Won"| E["Payout resumes"]
+  C -->|"Lost, after the event"| D["NOBILORD absorbs the loss, host paid in full"]
+  C -->|"Lost, before the event"| F["Ticket ends, shares reversed, seat to waitlist"]
+  D --> E
+  F --> E
+  E --> G["Paid on its usual date, never earlier, once no ticket is disputed"]
+      </pre>
+      <div class="caption">A ticket chargeback pauses the event's payout until the last dispute closes.</div>
+    </div>
+    <p><strong>Staff:</strong> <a href="admin.html#chargebacks">chargebacks</a>, <a href="admin.html#holds">holds</a>.</p>
+
+    <!-- ───────────────────────────────────────────── -->
+    <h2 id="guest-reports">Guest reports</h2>
+    <p>As for one-to-one bookings, the host (or a representative who manages events) can report one Fan's place at an in-person event: extra people came with the Fan, or a named guest was swapped for someone else, optionally saying which one (decision 165).</p>
+    <ul>
+      <li><strong>When:</strong> for a place that is ticketed or checked in, from 30 minutes before the start until 24 hours after the end. One report per place. Never for an online event, and never for places that were only asked for, waitlisted or cancelled.</li>
+      <li><strong>What it keeps:</strong> the place's named guests at the time, how many people the place was for, and the Fan's own check-in. Each guest's check-in is shown as it is now, because the door may admit them later.</li>
+      <li><strong>The Fan</strong> is told neutrally and has <strong>72 hours</strong> to give their side. Staff decide only after that, with a reason both sides see. A confirmed report may carry a warning or a suspension, only through the escalation ladder (decisions 92–94).</li>
+      <li><strong>Appeals:</strong> either side, once, within 14 days, decided by a different staff member.</li>
+      <li><strong>Nothing is charged</strong> because of a report.</li>
+    </ul>
+    <p>Event reports sit in the same staff queue as booking reports, marked "Event place". Guests' names stay hidden until the staff member gives a reason (decision 108).</p>
+    <p><strong>Staff:</strong> <a href="admin.html#guest-reports">guest reports</a>, <a href="admin.html#appeals">appeals</a>.</p>
+
+    <!-- ───────────────────────────────────────────── -->
+    <h2 id="online">In person and online</h2>
+    <p>An event is chosen as in person or online at the start, and that can't change once published. Online events run in a private video room: the video side is on <a href="online.html">Online meetings, events and calls</a>. <span class="tag on">On</span> (<code>online_events_enabled</code>, on by default, decision 61).</p>
+    <div class="table-wrap"><table>
+      <tr><th></th><th>In person</th><th>Online</th></tr>
+      <tr><td>Where</td><td>An approved public venue in one of the host's cities</td><td>A video room, created when the join window opens</td></tr>
+      <tr><td>Documents for review</td><td>Venue agreement, permit, insurance, emergency plan, staffing plan</td><td>None</td></tr>
+      <tr><td>Capacity</td><td>2 up to the venue's capacity (200 without one)</td><td>Up to 199 guests (decision 64)</td></tr>
+      <tr><td>Party</td><td>The Fan plus named guests, up to the per-Fan limit</td><td>One person per ticket</td></tr>
+      <tr><td>Getting in</td><td>Scanned or admitted by name at the door</td><td>Joining the room checks the Fan in. The host opens the room 30 minutes early, Fans join from 15 minutes before (decision 63)</td></tr>
+      <tr><td>Finishing</td><td>The host's Finish, or automatically 2 hours after the end; staff check when nobody was checked in</td><td>From the room's records, 30 minutes after the end: the host must have been there for at least half of it, a host who never joined means full refunds, anything in between goes to staff (decision 71)</td></tr>
+      <tr><td>Guest reports</td><td>Yes</td><td>No (there is no door)</td></tr>
+      <tr><td>Paid tickets by card</td><td>Yes</td><td>Yes on the website; not in the iOS and Android apps, where the stores want their in-app purchase</td></tr>
+    </table></div>
+    <p><strong>Staff:</strong> <a href="admin.html#event-completions">event completions</a> (online and in person), <a href="admin.html#feature-rules">feature rules</a>.</p>
+
+    <!-- ───────────────────────────────────────────── -->
+    <h2 id="sources">Sources</h2>
+    <p class="source">From
+      <a href="../light-confirmations.md">light-confirmations.md</a>,
+      <a href="../event-named-roster.md">event-named-roster.md</a>,
+      <a href="../guest-roster-fields.md">guest-roster-fields.md</a>,
+      <a href="../event-disputes.md">event-disputes.md</a>,
+      <a href="../event-guest-reports.md">event-guest-reports.md</a>,
+      <a href="../experience-pass.md">experience-pass.md</a>,
+      <a href="../pass-scanning.md">pass-scanning.md</a>,
+      <a href="../printable-pass.md">printable-pass.md</a>,
+      <a href="../offline-passes.md">offline-passes.md</a>,
+      <a href="../meeting-help.md">meeting-help.md</a>,
+      <a href="../payout-holds.md">payout-holds.md</a>,
+      <a href="../concurrency.md">concurrency.md</a>,
+      <a href="../online-events-video.md">online-events-video.md</a>,
+      <a href="../decision-log-2026-11-16-17.md">decision-log-2026-11-16-17.md</a>,
+      and the code: <code>apps/api/src/modules/events</code> (<code>domain/event.policy.ts</code>, <code>events-studio.service.ts</code>, <code>event-review.service.ts</code>, <code>event-attendance.service.ts</code>, <code>event-day.service.ts</code>, <code>event-completion.service.ts</code>, <code>event-disputes.service.ts</code>), <code>app-config/domain/feature-flags.ts</code> and <code>packages/database/prisma/schema.prisma</code>.</p>
+    <p class="source">Decisions 1, 3, 6, 9, 16, 21, 61, 63, 64, 71, 92–94, 104, 105, 108, 122, 123, 131, 143, 164–166, 176, 183.</p>
+    <footer>NOBILORD handbook · written from the docs and code as of 6 December 2026.</footer>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="nav.js"></script>
+</body>
+</html>

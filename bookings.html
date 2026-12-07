@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>One-to-one bookings · NOBILORD handbook</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout">
+  <nav class="side"></nav>
+  <main>
+    <h1>One-to-one bookings</h1>
+    <p class="lede">The whole life of an in-person meeting between one Fan (with any guests) and one Personality: from the request and the card hold, through the host's answer, the pass and the meeting, to the payout, and everything that can change or go wrong on the way. Online meetings follow the same booking, with a video room instead of a venue: see <a href="online.html">Online meetings, events and calls</a>.</p>
+    <ul class="toc">
+      <li><a href="#overview">The life of a booking</a></li>
+      <li><a href="#statuses">Booking statuses</a></li>
+      <li><a href="#request">The request</a></li>
+      <li><a href="#decision">Card authorised and the host's decision</a></li>
+      <li><a href="#confirmed">Confirmed</a></li>
+      <li><a href="#passes">Passes and check-in</a></li>
+      <li><a href="#meeting">On the day</a></li>
+      <li><a href="#completion">Completion and review cases</a></li>
+      <li><a href="#payout-hold">The payout hold</a></li>
+      <li><a href="#cancellations">Cancellations and refunds</a></li>
+      <li><a href="#reschedules">Reschedules</a></li>
+      <li><a href="#venue-changes">Venue changes</a></li>
+      <li><a href="#extensions">Late extension</a></li>
+      <li><a href="#roster-changes">Roster changes</a></li>
+      <li><a href="#meeting-help">Get help during a meeting</a></li>
+      <li><a href="#safety-end">End now for safety</a></li>
+      <li><a href="#no-shows">No-shows</a></li>
+      <li><a href="#issues">Issues, disruptions and bank disputes</a></li>
+      <li><a href="#guest-reports">Undeclared or extra guests</a></li>
+      <li><a href="#high-value">High-value bookings</a></li>
+      <li><a href="#journalistic">Journalistic encounters</a></li>
+      <li><a href="#access-support">Access support</a></li>
+      <li><a href="#sources">Sources</a></li>
+    </ul>
+
+    <!-- ───────────────────────────────────────────── -->
+    <h2 id="overview">The life of a booking</h2>
+    <p>A booking starts as a <strong>request</strong>. The Fan picks a time, says who they are and why they want to meet, accepts the terms, and their card is authorised (held, not charged). The host has a set time to answer. If the host accepts, the card is charged and the request becomes a <strong>booking</strong>. The Fan then gets an Experience Pass, the exact venue a day before, and on the day both sides check in. After the meeting the Fan confirms it happened, and the host's share is held for 7 days before it can be paid.</p>
+    <p>Two records sit behind this: the <code>BookingRequest</code> (the asking and answering) and the <code>Booking</code> (everything after the host accepts). Each agreed state of a booking is also sealed in an <strong>order version</strong>, so there is always one frozen record of what both sides agreed.</p>
+
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  A["Fan picks a time (10-minute hold)"] --> B["Request: purpose, introduction, terms accepted"]
+  B --> C["Card authorised, not charged"]
+  C --> D{"Host answers"}
+  D -->|"Accepts"| E["Card charged, booking CONFIRMED"]
+  D -->|"Declines, or time runs out"| F["Card hold released"]
+  D -->|"Counteroffer"| G["Fan accepts or declines"]
+  G -->|"Accepts"| E
+  E --> H["Experience Pass, venue 24 h before"]
+  H --> I["Check-in and the meeting"]
+  I --> J["Fan confirms it happened"]
+  J --> K["Host's share held 7 days, then payable"]
+      </pre>
+      <div class="caption">The usual path of a one-to-one booking, from the Fan's first tap to the host being paid.</div>
+    </div>
+    <p>Two rules protect the money at every step. <strong>Every write carries an idempotency key</strong>, so a retried tap never charges, refunds or cancels twice (decision 120). And <strong>the host's time is locked</strong>: a per-host lock and a database constraint stop two bookings or a booking and a group event from overlapping, so two Fans can never get the same slot (decisions 123, 124).</p>
+    <p><strong>Staff:</strong> <a href="admin.html#requests">requests</a>, <a href="admin.html#approvals">four-eyes approvals</a>.</p>
+
+    <!-- ───────────────────────────────────────────── -->
+    <h2 id="statuses">Booking statuses</h2>
+    <p>Once the host accepts, the booking moves through the statuses below. These are exactly the statuses in the code (<code>BookingStatus</code> in the database schema), and the arrows are the moves the code allows. The picture is split in two to stay readable: the first shows the meeting's normal path, the second what happens when it doesn't go as booked. The table under them lists every allowed move.</p>
+
+    <div class="diagram">
+      <pre class="mermaid">
+stateDiagram-v2
+  [*] --> CONFIRMED : host accepts, card charged
+  CONFIRMED --> CHECKED_IN_PARTIAL : one side checks in
+  CHECKED_IN_PARTIAL --> CHECKED_IN : both are in
+  CONFIRMED --> IN_PROGRESS
+  CHECKED_IN_PARTIAL --> IN_PROGRESS
+  CHECKED_IN --> IN_PROGRESS
+  IN_PROGRESS --> COMPLETED : Fan confirms
+  CONFIRMED --> COMPLETED : Fan confirms
+  CHECKED_IN --> COMPLETED : Fan confirms
+  COMPLETED --> PAYOUT_SCHEDULED
+  PAYOUT_SCHEDULED --> PAID_OUT
+  IN_PROGRESS --> REVIEW_REQUIRED : not confirmed in 24 h, discrepancy or open case
+  IN_PROGRESS --> ENDED_SAFETY : either side ends it
+  ENDED_SAFETY --> REVIEW_REQUIRED : at once
+  REVIEW_REQUIRED --> COMPLETED : staff decide
+  REVIEW_REQUIRED --> REFUNDED : staff decide
+  REVIEW_REQUIRED --> NO_SHOW_FAN : staff decide
+  REVIEW_REQUIRED --> NO_SHOW_PERSONALITY : staff decide
+  CONFIRMED --> RESCHEDULE_PENDING : new time proposed
+  RESCHEDULE_PENDING --> RESCHEDULED : both agree
+  RESCHEDULED --> CONFIRMED : same moment, new times
+  RESCHEDULE_PENDING --> CONFIRMED : declined or lapsed
+      </pre>
+      <div class="caption">The meeting's normal path. Check-in is optional evidence, so a booking can complete from any live status. The same review and safety moves exist from every live status, drawn here from one.</div>
+    </div>
+
+    <div class="diagram">
+      <pre class="mermaid">
+stateDiagram-v2
+  direction LR
+  CONFIRMED --> CANCELLED_BY_FAN
+  CONFIRMED --> CANCELLED_BY_PERSONALITY
+  CONFIRMED --> CANCELLED_BY_PLATFORM
+  CONFIRMED --> NO_SHOW_FAN : staff decide a no-show case
+  CONFIRMED --> NO_SHOW_PERSONALITY : staff decide a no-show case
+  CANCELLED_BY_FAN --> PARTIALLY_REFUNDED : part refunded
+  CANCELLED_BY_FAN --> REFUNDED : all refunded
+  CANCELLED_BY_PERSONALITY --> REFUNDED
+  CANCELLED_BY_PLATFORM --> REFUNDED
+  NO_SHOW_FAN --> PARTIALLY_REFUNDED
+  NO_SHOW_FAN --> REFUNDED : appeal overturned
+  NO_SHOW_PERSONALITY --> REFUNDED
+  CONFIRMED --> DISPUTED : issue or bank dispute
+  DISPUTED --> CONFIRMED : back to where it was
+  DISPUTED --> REFUNDED
+  COMPLETED --> DISPUTED
+  CONFIRMED --> SUSPENDED : put on hold
+  SUSPENDED --> CONFIRMED : lifted
+  SUSPENDED --> CANCELLED_BY_PLATFORM
+      </pre>
+      <div class="caption">When it doesn't go as booked: cancellations, no-shows, disputes and holds. Drawn from CONFIRMED; the table gives each status's own moves.</div>
+    </div>
+
+    <div class="table-wrap"><table>
+      <tr><th>Status</th><th>What it means</th><th>Can move to</th></tr>
+      <tr><td><code>CONFIRMED</code></td><td>The host accepted and the card was charged.</td><td>CHECKED_IN_PARTIAL, IN_PROGRESS, COMPLETED, REVIEW_REQUIRED, ENDED_SAFETY, RESCHEDULE_PENDING, CANCELLED_BY_FAN, CANCELLED_BY_PERSONALITY, CANCELLED_BY_PLATFORM, NO_SHOW_FAN, NO_SHOW_PERSONALITY, DISPUTED, SUSPENDED</td></tr>
+      <tr><td><code>CHECKED_IN_PARTIAL</code></td><td>One side has checked in.</td><td>CHECKED_IN, IN_PROGRESS, COMPLETED, REVIEW_REQUIRED, ENDED_SAFETY, NO_SHOW_FAN, NO_SHOW_PERSONALITY, CANCELLED_BY_FAN, CANCELLED_BY_PERSONALITY, CANCELLED_BY_PLATFORM, DISPUTED, SUSPENDED</td></tr>
+      <tr><td><code>CHECKED_IN</code></td><td>Both sides have checked in.</td><td>IN_PROGRESS, COMPLETED, REVIEW_REQUIRED, ENDED_SAFETY, CANCELLED_BY_PERSONALITY, CANCELLED_BY_PLATFORM, DISPUTED, SUSPENDED</td></tr>
+      <tr><td><code>IN_PROGRESS</code></td><td>The meeting is under way.</td><td>COMPLETED, REVIEW_REQUIRED, ENDED_SAFETY, CANCELLED_BY_PERSONALITY, CANCELLED_BY_PLATFORM, NO_SHOW_FAN, NO_SHOW_PERSONALITY, DISPUTED, SUSPENDED</td></tr>
+      <tr><td><code>COMPLETED</code></td><td>The Fan confirmed (or staff decided). The payout hold starts.</td><td>PAYOUT_SCHEDULED, DISPUTED, REFUNDED (a no-show decision overturned on appeal)</td></tr>
+      <tr><td><code>PAYOUT_SCHEDULED</code></td><td>The host's share is due.</td><td>PAID_OUT, DISPUTED</td></tr>
+      <tr><td><code>PAID_OUT</code></td><td>The share was paid.</td><td>DISPUTED</td></tr>
+      <tr><td><code>RESCHEDULE_PENDING</code></td><td>A new time is waiting for the other side.</td><td>RESCHEDULED, CONFIRMED, CANCELLED_BY_FAN, CANCELLED_BY_PERSONALITY, CANCELLED_BY_PLATFORM, SUSPENDED</td></tr>
+      <tr><td><code>RESCHEDULED</code></td><td>Passing state: confirmed again in the same moment, with the new times.</td><td>CONFIRMED</td></tr>
+      <tr><td><code>CANCELLED_BY_FAN</code></td><td>The Fan cancelled.</td><td>PARTIALLY_REFUNDED, REFUNDED, DISPUTED</td></tr>
+      <tr><td><code>CANCELLED_BY_PERSONALITY</code></td><td>The host cancelled.</td><td>REFUNDED, DISPUTED</td></tr>
+      <tr><td><code>CANCELLED_BY_PLATFORM</code></td><td>NOBILORD cancelled.</td><td>REFUNDED, DISPUTED</td></tr>
+      <tr><td><code>NO_SHOW_FAN</code></td><td>Staff decided the Fan didn't come.</td><td>PARTIALLY_REFUNDED, DISPUTED, REFUNDED</td></tr>
+      <tr><td><code>NO_SHOW_PERSONALITY</code></td><td>Staff decided the host didn't come.</td><td>REFUNDED, DISPUTED</td></tr>
+      <tr><td><code>DISPUTED</code></td><td>An issue or a bank dispute is open. The status before it is kept.</td><td>Back to the kept status, or a refund state, a platform cancellation or completion (REVIEW_REQUIRED, any live status, COMPLETED, PAYOUT_SCHEDULED, PAID_OUT, PARTIALLY_REFUNDED, REFUNDED, any cancelled or no-show status)</td></tr>
+      <tr><td><code>PARTIALLY_REFUNDED</code></td><td>Final: part of the money came back.</td><td>DISPUTED</td></tr>
+      <tr><td><code>REFUNDED</code></td><td>Final: everything came back.</td><td>none</td></tr>
+      <tr><td><code>SUSPENDED</code></td><td>On hold ("On hold" on screen).</td><td>Back to CONFIRMED, RESCHEDULE_PENDING, CHECKED_IN_PARTIAL, CHECKED_IN or IN_PROGRESS, or CANCELLED_BY_PLATFORM</td></tr>
+      <tr><td><code>REVIEW_REQUIRED</code></td><td>Staff decide the meeting (see <a href="#completion">review cases</a>). The payout stays on hold.</td><td>COMPLETED, REFUNDED, NO_SHOW_FAN, NO_SHOW_PERSONALITY, DISPUTED</td></tr>
+      <tr><td><code>ENDED_SAFETY</code></td><td>Either side ended the meeting for safety.</td><td>REVIEW_REQUIRED (straight away)</td></tr>
+    </table></div>
+    <p class="note">While a booking is CONFIRMED, CHECKED_IN_PARTIAL, CHECKED_IN, IN_PROGRESS, RESCHEDULE_PENDING, SUSPENDED or DISPUTED, it holds the host's time: no other booking can overlap it. The sources don't say which action puts a booking in SUSPENDED; the code only allows the move and shows "On hold".</p>
+    <p><strong>Staff:</strong> <a href="admin.html#booking-reviews">booking reviews</a>, <a href="admin.html#requests">requests</a>.</p>
+
+    <!-- ───────────────────────────────────────────── -->
+    <h2 id="request">The request</h2>
+    <p>The Fan builds a request on the website or in the Fan app. It is a draft until they send it, and nothing reaches the host before then.</p>
+
+    <h3>Time and quote</h3>
+    <ul>
+      <li><strong>The slot.</strong> The Fan picks a free time from the offer. The draft holds that time for 10 minutes, with one extension of the same length. An untouched draft is discarded after 7 days.</li>
+      <li><strong>The quote.</strong> Before sending, the Fan sees the full price breakdown, the cancellation terms with their deadline, the attendance rules and what they must acknowledge. A quote is valid for 5 minutes. The card amount is authorised now "and charged only if the Personality accepts".</li>
+      <li><strong>The reply deadline.</strong> Fixed when the request is sent: the earlier of 72 hours after sending and the start minus the offer's notice period.</li>
+    </ul>
+
+    <h3>What the Fan must say</h3>
+    <ul>
+      <li><strong>A purpose</strong> for the meeting.</li>
+      <li><strong>An introduction:</strong> a 60 to 90 second intro video, or a <strong>written introduction</strong> of 300 to 2,000 characters with a reason (accessibility, no camera, privacy or other). The written one needs no staff approval, and the host sees that it replaced the video (decision 138). Older videos under 60 seconds can't be used for a new request.</li>
+      <li><strong>Needs</strong> for that meeting, optional: accessibility, security (up to 500 characters each) and an interpreter language.</li>
+      <li><strong>A media declaration:</strong> whether they act for the media, and if so their role and outlet (see <a href="#journalistic">journalistic encounters</a>).</li>
+      <li><strong>Contact details are refused</strong> in the message, the introduction, the needs and the outlet.</li>
+    </ul>
+
+    <h3>Acknowledgements</h3>
+    <p>When sending, the Fan accepts the price, the cancellation terms, the conduct rules and the agreements in force, each at its current version, and the card is authorised then. The host's acceptance completes the booking: there is <strong>no second confirmation step</strong> for the Fan after the host accepts. Only a counteroffer needs the Fan's acceptance again (decision 192).</p>
+
+    <h3>Companions and attendees</h3>
+    <p><span class="tag off">Built, off</span> Companions are behind the feature rule <code>companions_enabled</code>, off by default. Where it's on:</p>
+    <ul>
+      <li><strong>The host's companion policy</strong> decides who may come: just the Fan, a spouse or partner, one adult, adult family, family and other adults, or relationships the host lists. The host sets how many (1 to 10) and can set the venue's capacity, which companions never exceed (decision 162). Policies with children are refused until a place approves them (<code>minor_companions_enabled</code>, off).</li>
+      <li><strong>Each companion is listed</strong> with their legal name as on their ID, their own email, their date of birth or age (18 by the day of the meeting), their country of residence, and the relationship when the policy needs it (decision 163). Gender and phone numbers are never asked for. The Fan consents to share these details.</li>
+      <li><strong>The host sees</strong> names and verification status, and the relationship only where the policy needs it. Never email, age or country.</li>
+      <li><strong>Each companion verifies</strong> their identity through an invitation. Their verified name and date of birth must match what the Fan gave (an age may be a year out).</li>
+    </ul>
+    <p>People coming as <a href="#access-support">access support</a> are not companions: never charged and allowed on any offer.</p>
+
+    <div class="table-wrap"><table>
+      <tr><th>Sending is refused when</th><th>Why</th></tr>
+      <tr><td>No purpose</td><td>A purpose is required.</td></tr>
+      <tr><td>No intro video and no written introduction</td><td>An introduction is required.</td></tr>
+      <tr><td>The video is outside 60–90 seconds</td><td>The intro video range.</td></tr>
+      <tr><td>No media declaration</td><td>Every request must answer it.</td></tr>
+      <tr><td>The Fan declares a media role and the host doesn't accept journalistic encounters</td><td>The host's setting.</td></tr>
+    </table></div>
+    <p><span class="tag no">Not built</span> The website can't record an intro video yet (the Fan app does), and staff's request page doesn't show the written introduction or the needs yet. App versions that don't ask for a purpose, an introduction or the media declaration can save drafts but not send them.</p>
+    <p><strong>Staff:</strong> <a href="admin.html#requests">requests</a>.</p>
+
+    <!-- ───────────────────────────────────────────── -->
+    <h2 id="decision">Card authorised and the host's decision</h2>
+    <p>Sending the request <strong>authorises</strong> the Fan's card for the total, with manual capture: the money is held, not taken. If the card needs 3-D Secure, the Fan completes it first. A request worth USD 50,000 or more goes to an <a href="#high-value">additional review</a> before the host sees it.</p>
+
+    <h3>What the host can do</h3>
+    <ul>
+      <li><strong>Accept.</strong> The card is charged at once. When the charge succeeds, the request becomes a booking (CONFIRMED) and order version 1 is sealed.</li>
+      <li><strong>Decline.</strong> The card hold is released.</li>
+      <li><strong>Ask a question.</strong> Up to 3. The Fan answers within 24 hours, or the request goes back to waiting for the host. Time spent waiting for the answer extends the host's deadline, never past the start minus the notice period.</li>
+      <li><strong>Counteroffer.</strong> The Fan has 48 hours, or until 24 hours before the proposed start, whichever is first. A Fan who declines it, or lets it lapse, ends the request as withdrawn. The host can withdraw a counteroffer.</li>
+      <li><strong>Do nothing.</strong> At the deadline the request expires and the hold is released.</li>
+    </ul>
+    <p>Representatives prepare answers for the Personality to approve. Letting them answer directly is the feature rule <code>delegate_can_accept</code>, off by default.</p>
+
+    <h3>When the charge fails</h3>
+    <p>If the charge fails on acceptance, the request becomes PAYMENT_FAILED. The Fan has 30 minutes and up to 3 attempts to pay (plus 5 minutes while 3-D Secure is pending), or the request expires and the time is freed. If the database finds the host's time was taken meanwhile, the request expires and any captured payment is refunded in full. When the authorisation would lapse before the host must answer and has 48 hours or less left, the Fan is asked to refresh it.</p>
+
+    <div class="diagram">
+      <pre class="mermaid">
+sequenceDiagram
+  participant F as Fan
+  participant N as NOBILORD
+  participant C as Card provider
+  participant P as Personality
+  F->>N: Sends request, accepts terms
+  N->>C: Authorise the total (manual capture)
+  C-->>N: Authorised (or 3-D Secure first)
+  N->>P: New request, reply by the deadline
+  P->>N: Accepts
+  N->>C: Capture the held amount
+  C-->>N: Captured
+  N->>N: Booking CONFIRMED, order version 1 sealed
+  N-->>F: Booking confirmed, Experience Pass
+  N-->>P: Booking confirmed
+      </pre>
+      <div class="caption">Card authorised at the request, charged only when the host accepts.</div>
+    </div>
+
+    <div class="diagram">
+      <pre class="mermaid">
+stateDiagram-v2
+  [*] --> DRAFT
+  DRAFT --> REQUESTED : sent
+  DRAFT --> HIGH_VALUE_REVIEW : sent, USD 50,000 or more
+  HIGH_VALUE_REVIEW --> REQUESTED : review passed
+  HIGH_VALUE_REVIEW --> DECLINED : review failed
+  REQUESTED --> QUESTION_PENDING : host asks
+  QUESTION_PENDING --> REQUESTED : answered or lapsed
+  REQUESTED --> COUNTEROFFERED : host counteroffers
+  QUESTION_PENDING --> COUNTEROFFERED
+  COUNTEROFFERED --> REQUESTED : host withdraws it
+  COUNTEROFFERED --> ACCEPTED_PENDING_PAYMENT : Fan accepts
+  COUNTEROFFERED --> WITHDRAWN : Fan declines or lapses
+  REQUESTED --> ACCEPTED_PENDING_PAYMENT : host accepts
+  ACCEPTED_PENDING_PAYMENT --> CONVERTED_TO_BOOKING : charge succeeds
+  ACCEPTED_PENDING_PAYMENT --> PAYMENT_FAILED : charge fails
+  PAYMENT_FAILED --> ACCEPTED_PENDING_PAYMENT : Fan retries
+  PAYMENT_FAILED --> EXPIRED : payment window ends
+  REQUESTED --> DECLINED : host declines
+  REQUESTED --> EXPIRED : deadline passes
+  REQUESTED --> WITHDRAWN : Fan withdraws
+      </pre>
+      <div class="caption">Request statuses (<code>BookingRequestStatus</code>). Not drawn: a request also expires if the host's page becomes unavailable or the host's time is taken, and is withdrawn if an account is restricted.</div>
+    </div>
+    <p class="note">The same request accepted three times at once (several devices) gives one booking and one charge: the request is read again under the host's lock (concurrency tests, NOB-2203).</p>
+    <p><strong>Staff:</strong> <a href="admin.html#requests">requests</a>, <a href="admin.html#high-value-bookings">high-value bookings</a>.</p>
+
+    <!-- ───────────────────────────────────────────── -->
+    <h2 id="confirmed">Confirmed</h2>
+    <p>A confirmed booking gives both sides one agreed record and the tools for the day.</p>
+    <ul>
+      <li><strong>The order version.</strong> Version 1 freezes the offer and its version, the times, the venue, the roster, the price, the fee rules, the cancellation terms, what the Fan acknowledged and what they disclosed. The database hashes each version and chains it to the one before, and refuses any change. Each later change that both sides agree (a reschedule, a venue change, an extension, a roster change, an access-support decision) writes the next version.</li>
+      <li><strong>The Experience Pass</strong> (see <a href="#passes">passes</a>).</li>
+      <li><strong>The exact venue</strong> is shown to the Fan 24 hours before the start. Before that, only the area. The host and staff always see it, and a booking made inside the 24 hours shows it at once (decision 133).</li>
+      <li><strong>Messages.</strong> The masked chat opens at confirmation (a country or US state can open it later instead) and closes 48 hours after the end. A new message is also emailed, never with its text, at most once per conversation every 15 minutes (decisions 171, 172).</li>
+      <li><strong>Calls.</strong> <span class="tag off">Built, off</span> The masked call opens 120 minutes before the start and closes 30 minutes after the end. It is behind <code>voice_call_enabled</code>, off everywhere until a place is approved.</li>
+      <li><strong>Trusted contacts.</strong> The Fan can share the meeting with up to 3 trusted contacts at a time. A shared link stops working 2 hours after the end.</li>
+    </ul>
+    <p><strong>Staff:</strong> <a href="admin.html#jurisdictions">jurisdictions</a> (contact windows per place).</p>
+
+    <!-- ───────────────────────────────────────────── -->
+    <h2 id="passes">Passes and check-in</h2>
+    <h3>The Experience Pass</h3>
+    <p>Every confirmed booking has an Experience Pass. It shows the host, the people attending by their verified legal names, where and when, the QR code, one sentence of cancellation terms, the guest rules, accessibility, and how to get help (the local emergency number first). It is built from the current order version, so it shows exactly what both sides agreed. The host's side sees the same pass and whether it has been checked in, but never the QR.</p>
+    <ul>
+      <li><strong>The QR</strong> (<code>NBP1</code>) is a signed random reference: no booking ID, user ID or name. It is issued the first time the Fan opens the pass and never changes. It shows only on the Fan's own pass, only while the pass is valid or checked in, and only in person (decision 142).</li>
+      <li><strong>Pass statuses:</strong> valid, checked in, ended (completed, a no-show, disputed or past its end) and no longer valid (cancelled or refunded).</li>
+      <li><strong>Everyone has their own pass.</strong> Each companion and each person coming as access support has their own QR and their own check-in. Scanning it checks in that person only. Someone without a phone is admitted by name. Only listed people can be admitted, and a pass stops working once its person is taken off the booking (decision 160).</li>
+      <li><strong>Offline.</strong> The Fan app keeps every pass that still admits the Fan (up to 20) in the phone's secure storage, so the QR shows with no signal. Copies are deleted after the meeting and on sign-out.</li>
+      <li><strong>Printable.</strong> The Fan can download, print or share the pass as a PDF: one page per person, each with their own QR, marked with its revision (the order version). Shared links work for 10 minutes. The host never gets the PDF (decision 166).</li>
+    </ul>
+
+    <h3>Check-in</h3>
+    <p>Check-in is kept simple: there is no method to choose, and the host doesn't set one in advance (decisions 143, 174). It works from 30 minutes before the start to 15 minutes after.</p>
+    <div class="table-wrap"><table>
+      <tr><th>How</th><th>Who it checks in</th></tr>
+      <tr><td>The host scans the Fan's pass</td><td>Both: a scan shows they're together</td></tr>
+      <tr><td>The Fan enters the host's 6-digit code</td><td>Both, for the same reason</td></tr>
+      <tr><td>The Fan taps "I'm here"</td><td>The Fan only</td></tr>
+      <tr><td>The host taps "I'm here"</td><td>The host only</td></tr>
+      <tr><td>The host scans a companion's or access support's pass, or admits them by name</td><td>That person only</td></tr>
+    </table></div>
+    <ul>
+      <li><strong>The host's code</strong> changes every 60 seconds. Five wrong entries in 10 minutes lock entry for 10 minutes. Wrong entries are kept as no-show evidence.</li>
+      <li><strong>Each side sees who is there</strong>: the Fan only, the host only, or both. After the 15-minute wait, a side that is there can say the other hasn't come, which opens a <a href="#no-shows">no-show report</a>.</li>
+      <li><strong>How each check-in happened</strong> (scan, code or tap) is recorded for staff. Participants see no difference.</li>
+      <li><strong>Representatives</strong> can't scan or check in. Scanning on the website uses the browser's built-in QR reader where there is one; elsewhere it points to the app.</li>
+      <li><strong>A guest's absence</strong> is not a no-show. The booking's status follows the Fan and the host only.</li>
+    </ul>
+
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  A["Check-in window opens (30 min before)"] --> B{"How?"}
+  B -->|"Host scans Fan's pass"| C["Both checked in"]
+  B -->|"Fan enters host's code"| C
+  B -->|"Fan taps I'm here"| D["Fan only"]
+  B -->|"Host taps I'm here"| E["Host only"]
+  D --> F{"Other side in by 15 min after start?"}
+  E --> F
+  F -->|"Yes"| C
+  F -->|"No"| G["Side that is there can report a no-show"]
+  C --> H["CHECKED_IN"]
+      </pre>
+      <div class="caption">Every check-in method counts the same, and none is required for the meeting to complete.</div>
+    </div>
+    <p><strong>Staff:</strong> check-in evidence appears in <a href="admin.html#no-show-reports">no-show reports</a> and <a href="admin.html#booking-reviews">booking reviews</a>.</p>
+
+    <!-- ───────────────────────────────────────────── -->
+    <h2 id="meeting">On the day</h2>
+    <ul>
+      <li><strong>The live screen</strong> shows the phase: before the start, waiting (the 15-minute wait when someone hasn't arrived), in progress, ending (the last 10 minutes) and ended.</li>
+      <li><strong>Running late.</strong> The Fan can send a late notice from 2 hours before the start until the end, for a delay of 5 to 90 minutes. Late notices are kept as no-show evidence.</li>
+      <li><strong>The host waits 15 minutes.</strong> That is the waiting window the attendance rules state and the no-show rules use.</li>
+      <li><strong>Help and safety</strong> are always one tap away: <a href="#meeting-help">Get help</a> and <a href="#safety-end">End now for safety</a>.</li>
+    </ul>
+    <p>There are no START or END presses on the day (decision 174).</p>
+
+    <!-- ───────────────────────────────────────────── -->
+    <h2 id="completion">Completion and review cases</h2>
+    <p>After the scheduled end, <strong>only the Fan confirms the meeting happened</strong> (decision 175). With nothing open, the Fan's confirmation completes the booking at once. The Personality is told "Meeting completed" with their share and the date it's released. The Personality is not asked to confirm and gets no completion reminders, but can still report a problem. This keeps the host's side light (decisions 173–176).</p>
+    <ul>
+      <li><strong>The Fan's prompts:</strong> 15 minutes after the end, then nudges at 11 and 20 hours.</li>
+      <li><strong>24 hours after the end,</strong> a meeting the Fan hasn't confirmed goes to staff review. Nothing completes by itself any more.</li>
+      <li><strong>A Fan who says it didn't go as agreed</strong> also sends it to staff review.</li>
+      <li><strong>An open case</strong> (a report or a safety case) blocks completion until every case is closed (decision 10).</li>
+      <li><strong>Online meetings</strong> also need the video room's records to show both together for at least half the meeting (decision 69, see <a href="online.html">online</a>).</li>
+    </ul>
+
+    <h3>Review cases</h3>
+    <p>A meeting in REVIEW_REQUIRED has one staff case (reference BRV-…), with every reason it was opened for. The queue has assignment, a working status and staff-only comments (decision 7). The payout stays on hold meanwhile.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Reason</th><th>When</th></tr>
+      <tr><td><code>FAN_NOT_CONFIRMED</code></td><td>The Fan didn't confirm within 24 hours of the end.</td></tr>
+      <tr><td><code>FAN_DISCREPANCY</code></td><td>The Fan confirmed with a discrepancy.</td></tr>
+      <tr><td><code>CASE_OPEN</code></td><td>A report or safety case about the meeting is open.</td></tr>
+      <tr><td><code>SAFETY_ENDED</code></td><td>Either side ended the meeting for safety.</td></tr>
+      <tr><td><code>FAN_NOT_IN_ROOM</code>, <code>PERSONALITY_NOT_IN_ROOM</code>, <code>ROOM_TIME_SHORT</code></td><td>Online meetings: from the video room's records.</td></tr>
+      <tr><td><code>PERSONALITY_NOT_CONFIRMED</code></td><td>No longer raised (decision 175). Old cases keep it.</td></tr>
+    </table></div>
+    <p><strong>Staff decide</strong> one of four outcomes, always with a reason of at least 10 characters that both sides see: <strong>completed</strong> (the payout hold starts), <strong>a full refund</strong>, <strong>a Fan no-show</strong> or <strong>a host no-show</strong> (each settled as in <a href="#no-shows">no-shows</a>).</p>
+    <p><strong>Reviews.</strong> Only a completed meeting can be reviewed (decision 84). A Fan's review stays sealed until the host gives their private feedback, or until they no longer can (14 days), and then both are revealed at once (decision 85). See <a href="trust-safety.html">Trust and safety</a>.</p>
+
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  A["Scheduled end"] --> B{"Fan confirms?"}
+  B -->|"As agreed, nothing open"| C["COMPLETED, host told"]
+  B -->|"Not as agreed"| R["REVIEW_REQUIRED"]
+  B -->|"No answer in 24 h"| R
+  A --> D{"Case open?"}
+  D -->|"Yes"| R
+  R --> S{"Staff decide, with a reason"}
+  S --> C
+  S --> F["Full refund"]
+  S --> G["Fan no-show"]
+  S --> H["Host no-show"]
+      </pre>
+      <div class="caption">The Fan's confirmation completes the meeting; anything else goes to a staff case.</div>
+    </div>
+    <p><strong>Staff:</strong> <a href="admin.html#booking-reviews">booking reviews</a>, <a href="admin.html#reviews">reviews</a>, <a href="admin.html#review-disputes">review disputes</a>.</p>
+
+    <!-- ───────────────────────────────────────────── -->
+    <h2 id="payout-hold">The payout hold</h2>
+    <p>The host's share is <strong>held for 7 days after completion</strong>, and is never released before the meeting's issue window closes, 7 days after the scheduled end. That way every complaint window closes before anyone is paid (decision 9). A share settled by a cancellation or a staff decision is held the same way from that moment.</p>
+    <p>After the hold, the share becomes available in the Personality's NOBILORD balance until they (or a representative with the "Withdraw earnings" permission) withdraw it, always to the Personality's own verified account. Automatic payouts are a switch the Personality can turn on, off by default (decision 178).</p>
+    <div class="table-wrap"><table>
+      <tr><th>What pauses a booking's payout</th><th>Until</th></tr>
+      <tr><td>An issue raised by the Fan (the booking becomes DISPUTED)</td><td>Staff close the issue</td></tr>
+      <tr><td>A bank dispute (chargeback) on the booking's charge</td><td>The dispute closes</td></tr>
+      <tr><td>A safety case about the meeting, or an end for safety</td><td>Every case is closed and staff have decided (decision 10)</td></tr>
+      <tr><td>An appeal of a no-show decision</td><td>The appeal is decided</td></tr>
+      <tr><td>A staff hold on the booking, the host or the payout account (legal, policy, regulatory, safety, high-value, fraud review)</td><td>Staff end it. Legal, policy, regulatory and high-value holds need a second staff member to end (decisions 113, 114)</td></tr>
+    </table></div>
+    <p>The host is told the kind of hold in plain words, never staff's reason. A pause resumes on the share's usual date, never earlier. A share already paid can't be held; reserves for that case are deferred. See <a href="money.html">Payments, refunds and payouts</a>.</p>
+
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart LR
+  A["Meeting completed"] --> B["Share HELD"]
+  B --> C{"7 days passed and issue window closed?"}
+  C -->|"No"| B
+  C -->|"Yes"| D["Available in balance"]
+  D --> E["Withdrawn to the host's own account"]
+  B -.->|"Issue, chargeback, safety case, appeal or staff hold"| P["Paused"]
+  P -.->|"Closed or ended"| B
+      </pre>
+      <div class="caption">The host's share waits out the complaint window, and any open case pauses it.</div>
+    </div>
+    <p><strong>Staff:</strong> <a href="admin.html#holds">holds</a>, <a href="admin.html#payout-exceptions">payout exceptions</a>, <a href="admin.html#chargebacks">chargebacks</a>.</p>
+
+    <!-- ───────────────────────────────────────────── -->
+    <h2 id="cancellations">Cancellations and refunds</h2>
+    <p>Either side can cancel a booking that is CONFIRMED, RESCHEDULE_PENDING or CHECKED_IN_PARTIAL. The Fan can cancel until the start; after it, they report an issue instead. The host can cancel until the end. The Fan sees a quote of their refund first, valid for 5 minutes; if the terms changed meanwhile, they are shown the new refund. Refunds reach the card in 5 to 10 business days.</p>
+    <p>Every sale settles by the fee definition it was sold under (decision 2). Sales from 16 November 2026 use the current one: 25% commission in every market (decision 1).</p>
+
+    <div class="table-wrap"><table>
+      <tr><th>What happens</th><th>The Fan gets back</th><th>Who keeps the rest</th><th>Who decides</th></tr>
+      <tr><td>The Fan cancels after acceptance (current rule)</td><td>75% of the experience price plus companion fees, at any time. Undelivered extras in full, taxes pro rata (decisions 3, 4)</td><td>The 25% kept is split 75/25, host/NOBILORD</td><td>Automatic</td></tr>
+      <tr><td>The Fan cancels, sale under the older rule (before 16 Nov 2026)</td><td>Half of the base at least 24 hours before the start; nothing of the base later</td><td>Split by that sale's commission (70/30)</td><td>Automatic</td></tr>
+      <tr><td>The Fan cancels, under the host's own terms</td><td>The host's percentage before their deadline, and their other percentage after it (decision 6)</td><td>The host keeps their share of the kept part</td><td>Automatic</td></tr>
+      <tr><td>A Fan no-show</td><td>The same as the latest cancellation (75% under the current rule)</td><td>As for a cancellation</td><td>Staff, from the evidence</td></tr>
+      <tr><td>The host cancels</td><td>Everything</td><td>Nobody: the host is paid nothing, no commission</td><td>Automatic</td></tr>
+      <tr><td>A host no-show</td><td>Everything</td><td>Nobody</td><td>Staff, from the evidence</td></tr>
+      <tr><td>NOBILORD cancels, a disruption refund, or access support refused</td><td>Everything</td><td>Nobody</td><td>Staff, or the Fan after a refusal</td></tr>
+      <tr><td>An emergency exception on a late cancellation</td><td>The part kept, or a share of it, on top</td><td>The host keeps their part. NOBILORD funds the waiver (decision 5)</td><td>Staff approve the Fan's claim</td></tr>
+      <tr><td>An approved consumer right (force majeure, non-performance, mistake, disability accommodation, fraudulent charge)</td><td>Everything (for force majeure, staff may let the host keep documented costs)</td><td>NOBILORD keeps nothing</td><td>Staff, within 5 days (decision 153)</td></tr>
+    </table></div>
+    <ul>
+      <li><strong>The host's own terms:</strong> a deadline between 1 and 720 hours before the start, and refund percentages between 0 and 100 before and after it.</li>
+      <li><strong>An emergency claim:</strong> a Fan who cancels late with the reason "emergency" can attach their own files. Staff decide it. The sources don't name an admin page for it; staff decide it through the staff API (<code>booking.decide</code>).</li>
+      <li><strong>Consumer rights</strong> are <span class="tag">Proposed</span> defaults for counsel: a Fan claims before the start or within 30 days of cancelling. No 14-day withdrawal right is offered (decision 154).</li>
+      <li><strong>Late host cancellations.</strong> A host who cancels less than 48 hours before the start gets a written warning, counted with host no-shows for 12 months. Two active warnings open a staff review; at three, staff may pause new bookings (30 days by default). Nothing is suspended automatically, and the host may appeal once within 14 days (decisions 75–77). The Fan's outcome is the same either way.</li>
+      <li><strong>A refund is never lost</strong> to a payment-provider outage: it is sent again automatically after 5 minutes, 30 minutes and 2 hours, then goes to the staff finance queue (decision 185).</li>
+      <li><strong>Large decisions.</strong> Staff refunds and waivers on a booking of USD 20,000 or more need a second staff member (decision 11).</li>
+      <li><strong>Both sides at once.</strong> If the Fan and the host cancel at the same moment, there is one cancellation and one refund.</li>
+    </ul>
+
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  A["Who cancels?"] --> B["Fan"]
+  A --> C["Personality"]
+  A --> D["NOBILORD"]
+  B --> E{"Which terms was it sold with?"}
+  E -->|"Current rule"| F["75% back, any time"]
+  E -->|"Host's own terms"| G["Host's percentage, before or after their deadline"]
+  E -->|"Older rule"| H["Half back 24 h ahead, else none of the base"]
+  F --> W["Late: may claim an emergency exception"]
+  G --> W
+  H --> W
+  C --> I["Full refund, host paid nothing"]
+  I --> J{"Less than 48 h before start?"}
+  J -->|"Yes"| K["Written warning for the host"]
+  D --> L["Full refund"]
+      </pre>
+      <div class="caption">How a cancellation's refund is decided.</div>
+    </div>
+    <p><strong>Staff:</strong> <a href="admin.html#refunds">refunds</a>, <a href="admin.html#consumer-rights">consumer rights</a>, <a href="admin.html#conduct-reviews">conduct reviews</a>, <a href="admin.html#appeals">appeals</a>, <a href="admin.html#approvals">approvals</a>.</p>
+
+    <!-- ───────────────────────────────────────────── -->
+    <h2 id="reschedules">Reschedules</h2>
+    <p>A new time keeps the same booking, the same charge and the same price. Because a new time moves the cancellation deadline with it, <strong>each side confirms afresh</strong> that the price and terms of the current order version carry over: the proposer when proposing, the other side when accepting (decision 129).</p>
+    <div class="table-wrap"><table>
+      <tr><th></th><th>The Fan</th><th>The host (or a representative)</th></tr>
+      <tr><td>How far ahead</td><td>At least 48 hours</td><td>At least 24 hours</td></tr>
+      <tr><td>How many times</td><td>At most 2 per booking</td><td>No limit in the code, one proposal open at a time</td></tr>
+      <tr><td>What they propose</td><td>One of the offer's free times</td><td>Up to three of their free times, with a reason</td></tr>
+    </table></div>
+    <ul>
+      <li><strong>The answer window:</strong> 48 hours, or until 24 hours before the earlier start, whichever is first. Declined or lapsed, the booking keeps its time.</li>
+      <li><strong>Each side ticks:</strong> "The price and terms stay as agreed. I confirm them for the new time." The page shows the cancellation deadline at each new time.</li>
+      <li><strong>Staff can propose a time.</strong> That counts as the host's side, so only the Fan's assent is needed, and the host can't withdraw it.</li>
+      <li><strong>After a disruption,</strong> the Fan choosing one of the times staff offered is their assent.</li>
+      <li><strong>The record:</strong> each assent is kept with who, the order version and its hash, and can't be changed. The accepted time writes a new order version naming both.</li>
+    </ul>
+    <div class="diagram">
+      <pre class="mermaid">
+sequenceDiagram
+  participant F as Fan
+  participant N as NOBILORD
+  participant P as Personality
+  F->>N: Proposes a new time, confirms version N carries over
+  N->>N: Booking RESCHEDULE_PENDING
+  N->>P: New time to answer within 48 h
+  P->>N: Accepts, confirms version N carries over
+  N->>N: New times applied, order version N+1 names both assents
+  N-->>F: Booking confirmed at the new time
+      </pre>
+      <div class="caption">A reschedule proposed by the Fan. The same steps work the other way round.</div>
+    </div>
+    <p><strong>Staff:</strong> no admin page; staff propose a time through the staff API. Related: <a href="admin.html#requests">requests</a>.</p>
+
+    <!-- ───────────────────────────────────────────── -->
+    <h2 id="venue-changes">Venue changes</h2>
+    <p>The Personality, or a representative with booking access, can propose another approved venue in the same city, with a reason (the venue is closed then, easier to get into, not enough room, something else) and an optional note. The time and price stay the same.</p>
+    <ul>
+      <li><strong>It applies once the Personality, the Fan and staff agree.</strong> Approved venues already carry staff's approval. A representative's proposal also needs the Personality to confirm.</li>
+      <li><strong>Everyone has 48 hours.</strong> A rejection or a lapse leaves the booking as it was.</li>
+      <li><strong>Before the venue is released</strong> (24 hours before the start), the Fan sees the current and proposed venues by area only (decision 184).</li>
+      <li><strong>Keeping the current venue</strong> asks first, because it can't be undone. A confirmed change writes a new order version.</li>
+      <li>The website studio and the Personality app propose and answer; the Fan answers on the website or in the Fan app.</li>
+    </ul>
+    <p><span class="tag no">Not built</span> Venues proposed by the Fan or by staff: the API has no route for them yet.</p>
+    <p><strong>Staff:</strong> <a href="admin.html#venues">venues</a>.</p>
+
+    <!-- ───────────────────────────────────────────── -->
+    <h2 id="extensions">Late extension</h2>
+    <p><span class="tag off">Built, off</span> Extra time during a meeting is behind the feature rule <code>extensions_enabled</code>, off by default.</p>
+    <ul>
+      <li>The Fan asks for 30 or 60 more minutes while both are checked in or the meeting is under way, before the end.</li>
+      <li>At most 2 per booking, one at a time. The host answers within 5 minutes.</li>
+      <li>The extension is paid. When the host accepts, it is added to the price and writes a new order version with the later end.</li>
+    </ul>
+
+    <!-- ───────────────────────────────────────────── -->
+    <h2 id="roster-changes">Roster changes</h2>
+    <p>The companions on a booking are <strong>frozen at acceptance</strong>. Adding, removing or swapping one is a request the host accepts or declines (decision 161). It depends on companions, so it is <span class="tag off">Built, off</span> wherever <code>companions_enabled</code> is off (removing someone is always possible).</p>
+    <ul>
+      <li><strong>When:</strong> on a confirmed booking, until 24 hours before the start, one change open at a time. Inside 24 hours, a change goes through support.</li>
+      <li><strong>The money:</strong> each companion costs the companion price agreed with the booking. A higher total is authorised when the Fan agrees and taken when the change applies; a lower one is refunded then. A later cancellation refunds across all the booking's charges.</li>
+      <li><strong>New companions verify</strong> their identity through an invitation before anything applies. Removed companions' passes stop working; new ones get their own pass.</li>
+      <li><strong>Name corrections</strong> still go through a support ticket.</li>
+    </ul>
+    <div class="diagram">
+      <pre class="mermaid">
+stateDiagram-v2
+  [*] --> PENDING_HOST : Fan asks
+  PENDING_HOST --> AWAITING_FAN : host accepts
+  PENDING_HOST --> DECLINED : host declines
+  AWAITING_FAN --> REQUIRES_ACTION : card needs authentication
+  REQUIRES_ACTION --> AWAITING_VERIFICATION
+  AWAITING_FAN --> AWAITING_VERIFICATION : Fan agrees to the new total
+  AWAITING_VERIFICATION --> APPLIED : every new companion verified
+  AWAITING_VERIFICATION --> PAYMENT_FAILED : payment not taken
+  AWAITING_FAN --> WITHDRAWN : Fan withdraws
+  AWAITING_FAN --> EXPIRED : deadline passed
+  PAYMENT_FAILED --> CLOSED_BY_STAFF
+      </pre>
+      <div class="caption">A roster change's steps. The host answers within 48 hours (no later than 24 hours before the start), the Fan agrees by 12 hours before, and new companions verify by 2 hours before. The Fan can withdraw, and a step can expire, at any point before it applies.</div>
+    </div>
+    <p><strong>Staff:</strong> <a href="admin.html#roster-changes">roster changes</a> (failed payments and changes that lapsed after the Fan agreed; staff can close one with a note the Fan reads).</p>
+
+    <!-- ───────────────────────────────────────────── -->
+    <h2 id="meeting-help">Get help during a meeting</h2>
+    <p>"Get help" is a text chat with NOBILORD's on-duty team, tied to the booking, for both sides (decision 144). It is open from 30 minutes before the start to 2 hours after the end. Outside that, "Report a problem" is the way in.</p>
+    <ul>
+      <li><strong>The emergency number comes first,</strong> every time, with NOBILORD's on-call line where one is set up.</li>
+      <li><strong>Every help request is urgent.</strong> The first message opens an urgent case, the on-call team is paged, and the first response is due within 5 minutes. Later messages continue the same case.</li>
+      <li><strong>Private:</strong> each side has its own thread, and the other side never sees it.</li>
+      <li><strong>Two one-tap reports:</strong> "Someone not on the pass is here" (for the host it also files a <a href="#guest-reports">guest report</a>, once per booking) and "I feel threatened", a life-safety case. The threat button works at any time until 7 days after the meeting.</li>
+    </ul>
+    <p><strong>Staff:</strong> <a href="admin.html#safety">safety</a> (urgent cases first, with the thread, replies and internal notes).</p>
+
+    <!-- ───────────────────────────────────────────── -->
+    <h2 id="safety-end">End now for safety</h2>
+    <p>Either the Fan or the Personality can end a live meeting at once for safety, from 30 minutes before the start until 30 minutes after the end. Representatives can't. The apps and website always ask for confirmation first (decision 78).</p>
+    <ol>
+      <li><strong>An urgent safety case</strong> opens and on-call staff are paged. This happens first, so staff are alerted even if a later step fails.</li>
+      <li><strong>The booking</strong> moves ENDED_SAFETY → REVIEW_REQUIRED, with the reason <code>SAFETY_ENDED</code>.</li>
+      <li><strong>The host's payout is held</strong> until the safety case is closed and staff have decided.</li>
+      <li><strong>An online room</strong> closes for everyone.</li>
+      <li><strong>The other side</strong> is told in neutral words. The person who ended it gets the case reference, the emergency number and the on-call line (decision 79).</li>
+    </ol>
+    <p class="note">Nothing settles by itself after a safety end: no completion, no 24-hour job, no room records, no no-show report and no late-cancellation warning applies. The person who ended it is never charged automatically for doing so. Staff decide with a reason both sides see (decision 80).</p>
+    <p><strong>Staff:</strong> <a href="admin.html#safety">safety</a>, <a href="admin.html#booking-reviews">booking reviews</a>.</p>
+
+    <!-- ───────────────────────────────────────────── -->
+    <h2 id="no-shows">No-shows</h2>
+    <p>A no-show is <strong>never decided by a button</strong>. A report opens a case both sides see; staff decide it from the evidence, with a reason; and either side can appeal once (decisions 72–74).</p>
+    <ul>
+      <li><strong>Reporting:</strong> the host reports a Fan no-show, and the Fan a host no-show, from 15 minutes after the start until 24 hours after the end. A host who didn't check in adds a note of 20 or more characters. For online meetings, the system opens a case for a side that never joined the room.</li>
+      <li><strong>The case:</strong> a thread with each side's statements and evidence (up to 5 photos or PDFs, seen only by staff), staff questions and answers, the decision and the appeal.</li>
+    </ul>
+    <h3>Evidence</h3>
+    <p>Gathered automatically and shown to staff. It <strong>supports the decision but never makes it</strong>:</p>
+    <ul>
+      <li>each side's check-in time and method, and wrong check-in codes;</li>
+      <li>masked call attempts, with their outcome;</li>
+      <li><strong>call evidence</strong> (new): from the call provider's own join and leave records, whether the Fan and the Personality each joined the booking's call room, and how long both were connected, in all and per call. Before, a call the apps marked "ended" showed as "connected" even when the other side never joined (decision 197);</li>
+      <li>who sent messages and when, from 2 hours before the start to 1 hour after the end (not the content);</li>
+      <li>late notices, and for online meetings the video room's records.</li>
+    </ul>
+    <p>Call records are kept for a year after the stay (<span class="tag">Proposed</span> retention), longer while a no-show report is open or can be appealed, a safety case is open, or the booking is disputed or under review. A member's export shows only their own call times.</p>
+
+    <div class="table-wrap"><table>
+      <tr><th>Staff find</th><th>Money</th><th>Booking</th><th>Also</th></tr>
+      <tr><td>The Fan didn't come</td><td>The usual Fan cancellation rule; the host keeps their share</td><td>NO_SHOW_FAN</td><td>—</td></tr>
+      <tr><td>The host didn't come</td><td>Full refund</td><td>NO_SHOW_PERSONALITY</td><td>A warning for the host</td></tr>
+      <tr><td>Both</td><td>Staff choose: the Fan rule, a full refund or completed</td><td>By the choice</td><td>A warning for the host</td></tr>
+      <tr><td>Unclear</td><td>Staff choose</td><td>By the choice</td><td>—</td></tr>
+    </table></div>
+    <ul>
+      <li><strong>The reason</strong> is at least 10 characters, shown to both sides and audited.</li>
+      <li><strong>Large bookings:</strong> a decision on a booking of USD 20,000 or more needs a second staff member.</li>
+      <li><strong>Appeals:</strong> once each, within 14 days. The host's payout waits. A different staff member decides. Overturned for the Fan, they are refunded the rest; overturned for the host, their warning is withdrawn.</li>
+    </ul>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  A["15 min after start: one side reports"] --> B["Case opens, other side told"]
+  B --> C["Evidence gathered: check-ins, codes, calls, call room, messages"]
+  C --> D["Statements and staff questions"]
+  D --> E{"Staff decide, with a reason"}
+  E -->|"Fan"| F["Fan rule, host keeps share"]
+  E -->|"Host"| G["Full refund, host warned"]
+  E -->|"Both or unclear"| H["Staff choose the money"]
+  F --> I{"Appeal within 14 days?"}
+  G --> I
+  H --> I
+  I -->|"Yes"| J["Payout waits, another staff member decides"]
+  I -->|"No"| K["Decision stands"]
+      </pre>
+      <div class="caption">A no-show case: reported by a side, decided by staff, appealable once.</div>
+    </div>
+    <p><span class="tag no">Not built</span> A signal from the venue (venue confirmation), and attestations.</p>
+    <p><strong>Staff:</strong> <a href="admin.html#no-show-reports">no-show reports</a>, <a href="admin.html#appeals">appeals</a>, <a href="admin.html#conduct-reviews">conduct reviews</a>.</p>
+
+    <!-- ───────────────────────────────────────────── -->
+    <h2 id="issues">Issues, disruptions and bank disputes</h2>
+    <h3>Issues</h3>
+    <p>The Fan can report an issue from the start until <strong>7 days after the scheduled end</strong>, not the spec's 48 hours, so the complaint window closes before any payout (decision 9). The host can report a problem too. An issue puts the booking in DISPUTED (the status before is kept) and pauses only this booking's payout. Staff close it with <strong>no change</strong> (back to where it was, the payout resumes) or <strong>a full refund</strong>.</p>
+    <h3>Disruptions</h3>
+    <p>The host can report a disruption (something that stops the meeting going ahead as planned) from confirmation until 24 hours after the end. Staff decide: <strong>a full refund now</strong> (a platform cancellation), or <strong>a choice for the Fan</strong> between a full refund and new times staff offer, to answer within 48 hours. Choosing a new time is the Fan's assent to it.</p>
+    <h3>Bank disputes</h3>
+    <p>A chargeback puts the booking in DISPUTED and pauses only that booking's payout. Won, it goes back to where it was and the hold resumes. Lost when the meeting took place, NOBILORD absorbs the loss and the host is still paid; otherwise the split is reversed.</p>
+    <p><span class="tag no">Not built</span> A dedicated admin page for disruption decisions; staff decide them through the staff API (<code>booking.decide</code>).</p>
+    <p><strong>Staff:</strong> <a href="admin.html#booking-reviews">booking reviews</a>, <a href="admin.html#chargebacks">chargebacks</a>, <a href="admin.html#refunds">refunds</a>.</p>
+
+    <!-- ───────────────────────────────────────────── -->
+    <h2 id="guest-reports">Undeclared or extra guests</h2>
+    <p>The host (or a representative who manages bookings) can report that more people came than the Fan declared, or that a declared guest was swapped, from 30 minutes before the start until 24 hours after the end, once per booking (decision 92). <strong>Nothing is charged</strong> because of a report.</p>
+    <ul>
+      <li><strong>The Fan is told neutrally</strong> and has <strong>72 hours</strong> to give their side (decision 93). Staff decide only after that.</li>
+      <li><strong>Staff compare</strong> the report with the guests the Fan declared on the request, then find it not confirmed, confirmed (minor) or confirmed (serious), with a reason both sides see.</li>
+      <li><strong>A confirmed finding</strong> may carry a warning or a suspension for the Fan, only through the escalation ladder, with its own notice and appeal (decision 94).</li>
+      <li><strong>Appeals:</strong> either side, once, within 14 days, decided by a different staff member.</li>
+    </ul>
+    <p><strong>Staff:</strong> <a href="admin.html#guest-reports">guest reports</a>, <a href="admin.html#appeals">appeals</a>.</p>
+
+    <!-- ───────────────────────────────────────────── -->
+    <h2 id="high-value">High-value bookings</h2>
+    <p>A request whose total is at or above the <strong>USD 50,000 equivalent</strong> waits in an additional review before the host can answer it (decision 132). The card is authorised but nothing is captured.</p>
+    <ol>
+      <li><strong>Staff call the Fan</strong> (a phone check) and record pass or fail with a note.</li>
+      <li><strong>Finance and compliance each approve</strong>, in either order, as two different people. The same person can't give both, Senior admins included.</li>
+      <li><strong>Both approved:</strong> the host gets the usual "new request", and their reply deadline is extended by the time the review took, capped at the notice cutoff.</li>
+      <li><strong>A failed check or a refusal</strong> declines the request and releases the card hold. A review not finished by the start minus the notice period lets the request expire.</li>
+    </ol>
+    <p>While in review, the request holds its time, the Fan can withdraw it, and the host sees "Additional review" with no actions. Wording to both sides is neutral, never the reason. The threshold uses the exchange-rate snapshot the request was priced with; a currency without a rate counts as high value.</p>
+    <p class="note">Two other thresholds are separate: staff decisions on a booking of USD 20,000 or more need a second staff member (decision 11), and bookings of USD 20,000 or more also need Stripe's high-value underwriting before live checkout (decision 15).</p>
+    <p><strong>Staff:</strong> <a href="admin.html#high-value-bookings">high-value bookings</a>, <a href="admin.html#requests">requests</a> (the "High-value review" tab).</p>
+
+    <!-- ───────────────────────────────────────────── -->
+    <h2 id="journalistic">Journalistic encounters</h2>
+    <p>Each host has one public setting: <strong>journalistic encounters accepted</strong> (the default) or <strong>not accepted</strong>. It applies at once, without review, to all their offers (decision 137).</p>
+    <ul>
+      <li><strong>Every request answers</strong> whether the Fan acts for the media (journalist, interviewer, reporter, blogger, researcher, documentarian or media outlet), and if so names the outlet ("Independent" is an answer).</li>
+      <li><strong>A Fan acting for the media can't send a request</strong> to a host who doesn't accept that. It is checked on the draft and again when sending, in case the host changed the setting.</li>
+      <li><strong>The answer is fixed once sent.</strong> The host sees it on the request and the booking, and the order version records it.</li>
+      <li><strong>Not verified:</strong> NOBILORD doesn't verify occupations. The forms say so, and ask for a truthful answer.</li>
+    </ul>
+
+    <!-- ───────────────────────────────────────────── -->
+    <h2 id="access-support">Access support</h2>
+    <p>A Fan can bring <strong>up to two people as access support</strong>: a personal assistant, a carer, a sign-language interpreter, a sighted guide or other support (decision 159). They are an accommodation, not companions:</p>
+    <ul>
+      <li><strong>Never charged,</strong> never counted in the companion allowance or the venue capacity, and allowed on any offer, one-person and online ones included.</li>
+      <li><strong>Minimal data:</strong> the kind, the person's name as on their ID (checked at entry), and an optional note for staff. The Fan confirms they have the person's agreement.</li>
+      <li><strong>The host sees only</strong> that the Fan comes with access support, and the names. Never the kind or the note.</li>
+      <li><strong>The host can't decline because of it.</strong> They can raise a concern (venue access, capacity, safety or other), which staff decide. Staff also check any decline of a request that had access support.</li>
+      <li><strong>Each person has their own pass</strong> and check-in.</li>
+    </ul>
+    <div class="table-wrap"><table>
+      <tr><th>Staff review</th><th>Outcomes</th></tr>
+      <tr><td>A host's concern</td><td>Upheld (comes as planned), an alternative arrangement both sides are told, or refused (doesn't come, and the Fan may cancel with everything back)</td></tr>
+      <tr><td>A decline of a request with access support</td><td>Cleared, or queried with the host</td></tr>
+    </table></div>
+    <p>A decision on a concern for an upcoming booking writes a new order version. <span class="tag no">Not built</span> Access support at group events.</p>
+    <p><strong>Staff:</strong> <a href="admin.html#access-support">access support</a>.</p>
+
+    <!-- ───────────────────────────────────────────── -->
+    <h2 id="sources">Sources</h2>
+    <p class="source">From
+      <a href="../request-disclosures.md">request-disclosures.md</a>,
+      <a href="../light-confirmations.md">light-confirmations.md</a>,
+      <a href="../experience-pass.md">experience-pass.md</a>,
+      <a href="../pass-scanning.md">pass-scanning.md</a>,
+      <a href="../printable-pass.md">printable-pass.md</a>,
+      <a href="../offline-passes.md">offline-passes.md</a>,
+      <a href="../attendee-passes.md">attendee-passes.md</a>,
+      <a href="../booking-venue-change.md">booking-venue-change.md</a>,
+      <a href="../reschedule-assent.md">reschedule-assent.md</a>,
+      <a href="../roster-changes.md">roster-changes.md</a>,
+      <a href="../meeting-help.md">meeting-help.md</a>,
+      <a href="../end-for-safety.md">end-for-safety.md</a>,
+      <a href="../no-show-process.md">no-show-process.md</a>,
+      <a href="../call-evidence.md">call-evidence.md</a>,
+      <a href="../guest-reports.md">guest-reports.md</a>,
+      <a href="../high-value-bookings.md">high-value-bookings.md</a>,
+      <a href="../journalistic-encounters.md">journalistic-encounters.md</a>,
+      <a href="../access-support.md">access-support.md</a>,
+      <a href="../companion-policy.md">companion-policy.md</a>,
+      <a href="../guest-roster-fields.md">guest-roster-fields.md</a>,
+      <a href="../payout-holds.md">payout-holds.md</a>,
+      <a href="../order-versions.md">order-versions.md</a>,
+      <a href="../concurrency.md">concurrency.md</a>,
+      <a href="../idempotency.md">idempotency.md</a>,
+      <a href="../masked-contact-windows.md">masked-contact-windows.md</a>,
+      <a href="../decision-log-2026-11-16-17.md">decision-log-2026-11-16-17.md</a>,
+      and the code: <code>apps/api/src/modules/bookings</code> (<code>domain/booking.machine.ts</code>, <code>request.machine.ts</code>, <code>lifecycle.ts</code>, <code>timing.ts</code>, <code>settlement.ts</code>), <code>payments/domain/money.ts</code>, <code>app-config/domain/feature-flags.ts</code> and <code>packages/database/prisma/schema.prisma</code>.</p>
+    <p class="source">Decisions 1–7, 9–12, 15, 69, 72–80, 84, 85, 92–94, 113, 114, 120, 123, 124, 129, 132, 133, 137, 138, 142–144, 153, 154, 159–163, 166, 171–175, 178, 184, 185, 192, 197.</p>
+    <footer>NOBILORD handbook · written from the docs and code as of 6 December 2026.</footer>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="nav.js"></script>
+</body>
+</html>
